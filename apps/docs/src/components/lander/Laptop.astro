@@ -1,0 +1,96 @@
+---
+interface Props {
+  owner: "bibi" | "arthur";
+}
+const { owner } = Astro.props;
+const bibi = owner === "bibi";
+const lid = bibi
+  ? "M197 302Q193 284 210 284L393 276Q410 275 414 292L450 427Q454 444 437 444H252Q235 444 232 430Z"
+  : "M195 300Q191 292 201 292L400 284Q407 284 409 291L453 433Q456 444 444 444H251Q240 444 238 436Z";
+---
+
+<g class="laptop">
+  <defs>
+    <linearGradient id={owner + "-metal"} x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color={bibi ? "#577fa9" : "#528487"}></stop>
+      <stop offset=".18" stop-color={bibi ? "#33598a" : "#225361"}></stop>
+      <stop offset=".68" stop-color={bibi ? "#18396a" : "#123a4b"}></stop>
+      <stop offset="1" stop-color={bibi ? "#0a2247" : "#082439"}></stop>
+    </linearGradient>
+  </defs>
+  <ellipse cx="260" cy="457" rx="219" ry="11" fill="#8b341c" opacity=".35"></ellipse>
+  <path d="M57 444L84 402H376L441 444V451Q438 459 419 459H84Q60 459 57 444Z" fill="#051b38"></path>
+  <path d="M56 441L87 399H385L446 444L435 453H74Q58 452 56 441Z" fill={bibi ? "#6888a8" : "#3c5367"}
+  ></path>
+  <path d="M62 439L91 400H379L444 442H60Z" fill={bibi ? "#bed7e4" : "#799eab"}></path>
+  <path d="M71 433L95 401H269L244 434Z" fill="#436181"></path>
+  <g fill="#0b2847" stroke="#99b4c7" stroke-width="1" transform="translate(94 401) skewX(-32)">
+    {
+      Array.from({ length: 4 }, (_, row) =>
+        Array.from({ length: 9 }, (_, col) => (
+          <rect x={col * 19 + (row % 2) * 7} y={row * 8} width="18" height="7" rx="1.7" />
+        )),
+      )
+    }
+  </g>
+  <path d="M58 442H437" stroke="#e3f6ff" stroke-width="2"></path>
+  <path
+    d="M73 447H92M101 447H115M134 447H138"
+    stroke="#0c2340"
+    stroke-width="4"
+    stroke-linecap="round"></path>
+  <path d="M150 448H161" stroke="#a6ffe5" stroke-width="2.5" stroke-linecap="round"></path>
+  <path d="M180 454V450H351" stroke="#06192f" stroke-width="5" fill="none"></path>
+  <slot />
+  <!-- The dark inset is the screen, seen at a grazing angle. -->
+  <path d={lid} transform="translate(-10 1)" fill="#061932" stroke="#092849" stroke-width="4"
+  ></path>
+  <path d="M189 308L225 431" stroke="#79aff0" stroke-width="2.4"></path>
+  <path
+    d={lid}
+    fill={"url(#" + owner + "-metal)"}
+    stroke={bibi ? "#4a739b" : "#47767c"}
+    stroke-width="2.5"></path>
+  <path
+    d={bibi
+      ? "M197 304Q193 285 211 285L394 277Q410 277 414 294"
+      : "M195 301Q192 293 202 293L400 285Q407 285 409 292"}
+    fill="none"
+    stroke="#fff1ce"
+    stroke-width="2.6"
+    stroke-linecap="round"></path>
+  <path d="M203 303L226 387 296 291Z" fill="#b3e2fa" opacity=".075"></path>
+  <path d="M445 427L430 377 365 441H436Q450 441 445 427" fill="url(#thread)"></path>
+  {
+    bibi ? (
+      <g
+        transform="translate(390 312) rotate(13)"
+        stroke="#fff2d5"
+        stroke-width="3.5"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M-7-8C-13-28 8-27 7-10C21-23 32-5 13 1C34 6 19 24 7 12C9 30-12 30-7 10C-23 25-32 5-13 1C-32-8-18-23-7-8Z"
+          fill="#ff6437"
+        />
+        <circle r="7" fill="#ffca40" stroke-width="2" />
+      </g>
+    ) : (
+      <g transform="translate(402 414) rotate(-10)" stroke-linejoin="round">
+        <path
+          d="M-22-10H-13V-18H14V-10H22V13H14V19H6V12H-6V19H-14V13H-22Z"
+          fill="#29c8b5"
+          stroke="#edfff0"
+          stroke-width="3.5"
+        />
+        <path d="M-12-5H-6V2H-12ZM6-5H12V2H6Z" fill="#082438" />
+        <path d="M-5 5H5" stroke="#062747" stroke-width="3" />
+      </g>
+    )
+  }
+  <g transform={bibi ? "translate(251 414) rotate(-13)" : "translate(223 315) rotate(12)"}>
+    <path d="M0-13L3-3 13 0 3 3 0 13-3 3-13 0-3-3Z" stroke="#fff8de" fill="#ffb518" stroke-width="2"
+    ></path>
+    <path d="M17-18L18-13 23-12 18-11 17-6 16-11 11-12 16-13Z" fill="#fffbd3"></path>
+  </g>
+</g>

@@ -1,0 +1,83 @@
+---
+import Bibi from "./Bibi.astro";
+import Arthur from "./Arthur.astro";
+---
+
+<svg class="people" aria-hidden="true" viewBox="0 0 1200 492">
+  <defs>
+    <pattern
+      id="thread"
+      width="7"
+      height="8"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(26)"
+    >
+      <path d="M1 0V8" stroke="#09264c" stroke-width="2" opacity=".36"></path>
+    </pattern>
+    <pattern
+      id="lines"
+      width="9"
+      height="9"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(50)"
+    >
+      <path d="M1 0V9" stroke="#ff9459" stroke-width="1.5"></path>
+    </pattern>
+    <linearGradient id="oak" x2=".2" y2="1">
+      <stop stop-color="#fff0bf"></stop><stop offset="1" stop-color="#ffb658"></stop>
+    </linearGradient>
+    <pattern id="wood" width="420" height="32" patternUnits="userSpaceOnUse">
+      <path
+        d="M0 10Q130 17 270 11T420 13M0 25Q90 21 125 24T420 20"
+        stroke="#c06731"
+        stroke-width="1.6"
+        fill="none"></path>
+    </pattern>
+  </defs>
+
+  <g id="table">
+    <!-- The tabletop lines continue across the entire frame. -->
+    <path d="M-200 400H1400V510H-200Z" fill="url(#oak)"></path>
+    <rect width="1200" y="406" height="94" fill="url(#wood)" opacity=".32"></rect>
+    <path d="M-200 400H1400V410H-200Z" fill="#fff0c7"></path>
+    <path
+      d="M-200 423L332 416 141 426ZM620 451L974 444 1124 456ZM-30 475L455 465 391 472ZM1212 480L741 470 815 481Z"
+      fill="#f2a355"
+      opacity=".7"></path>
+    <path d="M0 487H1200V502H0Z" fill="#d88049"></path>
+    <path
+      d="M15 420L390 426 466 451 0 456ZM1150 418L890 422 706 453 1200 461Z"
+      fill="#c86e3c"
+      opacity=".65"></path>
+  </g>
+  <g id="left"><Bibi /></g>
+  <g id="right"><Arthur /></g>
+</svg>
+
+<style>
+  .people {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  #right {
+    transform: translateX(1200px) scaleX(-1);
+  }
+  .people :global(.blink) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @container (max-width: 610px) {
+    #table {
+      transform: translateY(-93px) scaleY(1.18);
+    }
+    #left {
+      transform: translate(-58px, -77px) scale(1.14);
+    }
+    #right {
+      transform: translate(1258px, -77px) scale(-1.14, 1.14);
+    }
+  }
+</style>

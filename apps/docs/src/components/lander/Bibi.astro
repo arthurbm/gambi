@@ -1,0 +1,217 @@
+---
+import Laptop from "./Laptop.astro";
+---
+
+<defs>
+  <linearGradient id="bibiSkin" x2=".94" y2=".4">
+    <stop stop-color="#833328"></stop><stop offset=".57" stop-color="#b75030"></stop><stop
+      offset="1"
+      stop-color="#e57940"></stop>
+  </linearGradient>
+  <radialGradient id="rouge">
+    <stop stop-color="#ec3e24" stop-opacity=".7"></stop><stop
+      offset="1"
+      stop-color="#dc402c"
+      stop-opacity="0"></stop>
+  </radialGradient>
+  <linearGradient id="saffron" x1=".1" x2=".9" y2=".7">
+    <stop stop-color="#ffde64"></stop><stop offset=".55" stop-color="#ffb722"></stop><stop
+      offset="1"
+      stop-color="#ed7313"></stop>
+  </linearGradient>
+  <g id="coil">
+    <path
+      d="M-24 0C-21-36 27-27 22 2C20 20-4 28-16 12Q-22 4-14-6Q-8-13 3-8Q-9-10-9 0Q-9 8-2 9Q11 10 12-2Q13-14 2-17Q-16-21-24 0Z"
+      fill="#214774"></path>
+    <path d="M-27-4Q-19-30 4-23Q18-21 22-9Q-1-36-27-4" fill="#41709a"></path>
+  </g>
+  <pattern
+    id="petals"
+    width="40"
+    height="37"
+    patternUnits="userSpaceOnUse"
+    patternTransform="rotate(-20)"
+  >
+    <path
+      d="M6 0Q7 9 15 10Q6 11 6 21Q4 11-4 10Q4 9 6 0M26 19Q27 28 35 29Q26 30 26 39Q24 30 16 29Q24 28 26 19"
+      fill="#fff3b7"></path>
+    <circle cx="25" cy="10" r="1.8" fill="#fff6c7"></circle>
+  </pattern>
+</defs>
+<path d="M-40 315Q14 249 87 238L152 239Q201 239 224 311L242 417H-40Z" fill="url(#saffron)"></path>
+<path d="M80 248Q182 249 202 299L227 394H58Z" fill="url(#petals)"></path>
+<path d="M116 184L183 217 163 274Q127 303 72 252Z" fill="#a3442d"></path>
+<path d="M125 188L182 221 173 245Q143 236 125 188Z" fill="#672335"></path>
+<g id="bibiHead">
+  <!-- Backlit curls and the gathered puff behind the scarf. -->
+  <g fill="#091f40">
+    <path d="M52 248C-30 238-53 170 15 106C15 28 151 1 203 69Q244 112 191 146L142 210Z"></path>
+    {
+      [
+        [9, 113, 39],
+        [11, 74, 38],
+        [48, 50, 43],
+        [83, 42, 36],
+        [114, 60, 40],
+        [38, 146, 72],
+        [3, 211, 52],
+        [57, 202, 53],
+        [84, 164, 54],
+        [109, 212, 33],
+        [33, 244, 36],
+      ].map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)
+    }
+  </g>
+  <path
+    d="M-8 149C-37 84 3 35 42 35Q65-11 113 17Q132 17 143 43M-2 265Q-38 197 10 179M9 167C-22 131 46 112 34 152Q19 168 13 149"
+    stroke="#0c2949"
+    stroke-width="4"
+    fill="none"></path>
+  {
+    [
+      [12, 73, 1.23, 10],
+      [72, 45, 1, -25],
+      [49, 103, 1.12, 29],
+      [9, 147, 0.94, -30],
+      [56, 178, 1.2, 25],
+      [21, 220, 1.04, -70],
+      [100, 194, 0.7, 120],
+      [42, 42, 0.63, -42],
+      [111, 61, 0.75, -50],
+    ].map(([x, y, s, a]) => (
+      <use href="#coil" transform={`translate(${x} ${y}) scale(${s}) rotate(${a})`} />
+    ))
+  }
+  <path
+    d="M124 107Q161 49 214 82Q239 96 230 133Q225 146 234 159L250 178Q254 186 237 187L231 199Q225 223 210 231Q197 240 171 222Q137 200 114 163Z"
+    fill="url(#bibiSkin)"></path>
+  <path
+    d="M216 87Q241 95 230 132Q226 141 230 151L250 178Q254 185 241 186L229 184L235 178 224 155Q218 142 222 130L208 113Z"
+    fill="#f49250"></path>
+  <path
+    d="M231 156L249 178Q254 185 241 186M237 189L230 204M229 207Q221 229 207 232"
+    fill="none"
+    stroke="#ffca72"
+    stroke-width="3"></path>
+  <path d="M134 179Q177 218 207 232Q194 241 158 212Z" fill="#863531"></path>
+  <ellipse cx="194" cy="176" rx="34" ry="25" fill="url(#rouge)"></ellipse>
+  <path d="M215 186q5-5 10 1Q219 185 215 186" fill="#713032"></path>
+  <path d="M195 191Q210 197 233 191Q223 214 207 205Z" fill="#681e32"></path>
+  <path d="M199 193Q214 197 231 192Q223 201 212 200Z" fill="#fff4d5"></path>
+  <path d="M209 205Q221 209 228 200Q223 212 209 205" fill="#ff7c5b"></path>
+  <path d="M192 196Q190 188 198 189" stroke="#923727" fill="none" stroke-width="2.4"></path>
+  <path d="M186 129C191 118 216 114 224 134Q208 124 192 133Q186 135 186 129Z" fill="#241c35"></path>
+  <g class="blink">
+    <path d="M192 146Q209 134 221 154Q211 161 192 146" fill="#fff1d1"></path>
+    <ellipse cx="212" cy="150" rx="6.4" ry="8" fill="#221d32"></ellipse>
+    <path
+      d="M184 138Q190 144 199 141Q214 137 223 155Q210 143 202 147Q189 151 184 138"
+      fill="#121c35"></path>
+    <path d="M191 138l7 6M188 149l9-2" stroke="#121c35" stroke-width="2.6" stroke-linecap="round"
+    ></path>
+    <circle cx="214" cy="148" r="1.9" fill="#fffcdf"></circle>
+  </g>
+  <path d="M184 166l10 2-9 2-10-1z" fill="#ffb164"></path>
+  <g fill="#78232a"
+    >{
+      [
+        [174, 175],
+        [181, 173],
+        [187, 176],
+        [191, 171],
+        [197, 176],
+        [198, 165],
+        [179, 181],
+      ].map(([cx, cy]) => <circle cx={cx} cy={cy} r="1.5" />)
+    }</g
+  >
+  <path
+    d="M101 150C64 118 94 32 154 36C214 26 243 76 229 107Q209 128 186 101Q173 124 148 124L142 153Z"
+    fill="#091f40"></path>
+  <path
+    d="M142 79C161 28 234 60 222 94Q216 109 201 98Q229 101 207 80C193 65 177 84 180 96Q166 87 181 73Q167 67 142 79"
+    fill="#214774"></path>
+  <path
+    d="M181 100Q201 108 186 119Q174 122 175 112M207 50Q238 58 232 83M191 96Q210 128 231 109"
+    stroke="#102444"
+    stroke-width="4"
+    fill="none"
+    stroke-linecap="round"></path>
+  <path d="M144 144Q132 126 117 138Q101 156 128 176Q146 178 146 160Z" fill="#d5643b"></path>
+  <path
+    d="M120 154Q118 140 131 147Q140 155 131 161L136 165"
+    fill="none"
+    stroke="#91332c"
+    stroke-width="3.6"
+    stroke-linecap="round"></path>
+  <path d="M81 185C71 117 101 48 161 38C171 34 178 37 182 45Q121 67 112 155Z" fill="#eb4124"></path>
+  <path d="M88 160Q100 62 171 40Q122 71 105 147Z" fill="#ff9c34"></path>
+  <path
+    d="M132 67Q103 73 87 20Q124 18 139 50Q157 17 200 21Q198 55 148 62Z"
+    fill="#ff5630"
+    stroke="#c4341e"
+    stroke-width="2"></path>
+  <path d="M103 32L126 53 107 43ZM147 54L186 30 164 49Z" fill="#ae2820"></path>
+  <path d="M127 49L146 43 153 60 137 72 125 64Z" fill="#ff9826"></path>
+  <path
+    d="M93 128L105 136M101 100L113 109M116 77L126 87M101 24L92 31M179 25L187 43"
+    stroke="#ffed9a"
+    stroke-width="4"></path>
+  <g id="hoop">
+    <ellipse cx="131" cy="193" rx="15" ry="23" fill="none" stroke="#7d3320" stroke-width="7"
+    ></ellipse>
+    <ellipse cx="132" cy="191" rx="15" ry="23" fill="none" stroke="#ffbf2a" stroke-width="5"
+    ></ellipse>
+    <path d="M118 185Q112 210 132 214M142 174L146 181" fill="none" stroke="#fff4a4" stroke-width="4"
+    ></path>
+    <circle cx="133" cy="169" r="5" fill="#fff6a4"></circle>
+  </g>
+</g>
+<path d="M61 234Q110 273 166 247L174 272Q122 307 45 264Z" fill="#df541a"></path>
+<path
+  d="M62 243Q107 283 169 254M61 254Q111 293 172 264"
+  stroke="#ff9d28"
+  stroke-width="3"
+  fill="none"></path>
+<path d="M-36 308Q43 224 107 306Q123 329 93 366L170 385 142 426H-42Z" fill="url(#saffron)"></path>
+<path d="M-26 322Q44 236 99 301Q107 328 86 357L124 370 101 408H-13Z" fill="url(#petals)"></path>
+<path d="M2 384L85 350 61 370 90 363 116 381 98 421H-20Z" fill="#de651d"></path>
+<Laptop owner="bibi">
+  <g id="bibiFarHand">
+    <path
+      d="M73 366L138 380 178 366Q186 362 195 368L226 390Q235 400 226 402L201 391 209 405 156 408 79 399Z"
+      fill="#94392d"></path>
+    <path d="M122 383L179 367Q187 363 196 370L216 384" fill="none" stroke="#f68e45" stroke-width="3"
+    ></path>
+  </g>
+  <g id="bibiHand">
+    <path
+      d="M52 374L124 393 160 386Q169 384 179 391L205 401 217 415Q218 423 210 422L192 411 202 424Q202 433 192 429L179 418 174 418 185 428Q185 436 176 433L161 424Q140 427 124 420L58 421Z"
+      fill="url(#bibiSkin)"></path>
+    <path
+      d="M125 394L160 387Q169 385 179 391L204 402 214 413"
+      fill="none"
+      stroke="#ffa95a"
+      stroke-width="3"></path>
+    <path
+      d="M191 411L177 402 158 402M173 417L159 411 150 412"
+      fill="none"
+      stroke="#90302a"
+      stroke-width="2.5"></path>
+    <path
+      d="M208 417l6 3M194 425l5 3M177 429l5 3"
+      stroke="#ffb487"
+      stroke-linecap="round"
+      stroke-width="3"></path>
+    <path d="M170 413l4-5" stroke="#ffe878" stroke-width="4"></path>
+  </g>
+  <path d="M-31 355Q9 353 59 359L108 381 91 431-20 440Z" fill="url(#saffron)"></path>
+  <path d="M-20 363L73 367 56 427-30 437Z" fill="url(#petals)"></path>
+  <path d="M65 365Q81 370 97 379L82 434 48 432Z" fill="#f37d1d"></path>
+  <path d="M56 425L72 372M64 427L80 375M72 429L88 379" stroke="#ffc744" stroke-width="4"></path>
+  <path
+    d="M97 383Q90 395 90 423M106 387Q98 402 100 425"
+    stroke="#ffdf61"
+    stroke-width="4"
+    fill="none"></path>
+</Laptop>

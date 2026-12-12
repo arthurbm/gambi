@@ -1,0 +1,138 @@
+---
+/** Assemble the print at build time. All ripples in a layer share one path. */
+function ripples(count: number, offset: number) {
+  return Array.from({ length: count }, (_, i) => {
+    const n = i + offset;
+    const y = (n * 37) % 112;
+    const x = Math.round((593 * n + Math.cos(n) * 67) % 1250) - 28;
+    return `M${x} ${294 + y}h${((n * 17) % 36) + 6}`;
+  }).join("");
+}
+const buildings = Array.from({ length: 48 }, (_, i) => ({
+  x: i * 26 - 26,
+  y: Math.round(235 + 25 * Math.sin(i * 31) + 18 * Math.cos(i * 3)),
+  width: 24 + ((i * 11) % 19),
+}));
+---
+
+<svg viewBox="0 0 1200 492" preserveAspectRatio="none" aria-hidden="true" class="waterfront">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="var(--bay)"></stop><stop offset="1" stop-color="var(--depth)"></stop>
+    </linearGradient>
+    <pattern id="windows" patternUnits="userSpaceOnUse" width="9" height="12">
+      <rect width="5" height="6" x="3" y="3" fill="var(--glass)"></rect>
+    </pattern>
+    <g id="palm" fill="var(--near)">
+      <path
+        d="M0 0Q-5-45 10-87L13-88Q1-50 8 0ZM10-84Q-5-113-34-85Q-18-92 10-84Q-21-85-22-57Q-13-73 10-84Q2-80 0-57Q7-65 12-83Q21-65 36-64Q36-79 13-86Q38-92 50-80Q42-108 14-89Q13-111-13-122Q2-107 10-84"
+      ></path>
+    </g>
+    <path id="bird" d="M-16-7Q-8-9 0 0Q6-8 13-7Q6-5 0 4Q-8-4-16-7"></path>
+  </defs>
+  <g class="disk">
+    <circle cx="886" cy="134" r="59" fill="var(--disc)"></circle>
+    <g fill="var(--vapor)">
+      <path d="M756 152q64-12 144 0M885 145q74-14 177 0M849 149q60-9 96 0"></path>
+      <path d="M200 180q45-8 105 0M234 175q71-14 205 0M288 188q122-11 175 0"></path>
+    </g>
+  </g>
+  <g class="flock" fill="var(--wing)">
+    <use href="#bird" transform="translate(265 83) scale(.8)"></use>
+    <use href="#bird" transform="translate(304 65) rotate(12)"></use>
+    <use href="#bird" transform="translate(337 89) scale(.62)"></use>
+    <use href="#bird" transform="translate(297 104) scale(.48)"></use>
+  </g>
+  <path
+    fill="var(--haze)"
+    d="M0 247L136 212 233 231 295 207 349 219 496 184 622 230 776 213 839 237 1007 211 1200 229V300H0Z"
+  ></path>
+  <g>
+    {
+      buildings.map(({ x, y, width }, i) => (
+        <g transform={`translate(${x},${y})`} fill={i % 3 ? "var(--far)" : "var(--haze)"}>
+          <rect y="-5" x="3" width={width / 2} height="7" />
+          <rect width={width} height={300 - y} />
+          <path fill="var(--near)" opacity=".4" d={`M0 0h8v${300 - y}H0Z`} />
+          <rect x="9" width={width - 9} height={300 - y} fill="url(#windows)" />
+        </g>
+      ))
+    }
+  </g>
+  <path
+    fill="var(--near)"
+    d="M0 281L187 270 268 282 366 268 479 286 570 274 685 282 804 270 943 284 1200 260V301H0Z"
+  ></path>
+  <use href="#palm" transform="translate(293 280) scale(.77)"></use>
+  <use href="#palm" transform="translate(330 280) scale(-.5 .52)"></use>
+  <use href="#palm" transform="translate(913 287) scale(-.7 .69)"></use>
+  <path fill="url(#water)" d="M0 292H1200V430H0Z"></path>
+  <g fill="none" stroke-linecap="round">
+    <path d={ripples(169, 0)} stroke="var(--depth)" stroke-width="3" opacity=".55"></path>
+    <path class="foam" d={ripples(112, 188)} stroke="var(--foam)" stroke-width="2" opacity=".6"
+    ></path>
+    <path
+      class="foam"
+      stroke="#ffdd91"
+      stroke-width="3"
+      d="M851 299h57m-78 6h60m-22 6h58m-49 7h19m-63 7h42m-17 10h36m-21 14h74m-88 13h23m-32 13h54"
+    ></path>
+  </g>
+  <g class="boat" transform="translate(463 341) scale(.8)">
+    <path d="M-34-3h70L25 4H-24Z" fill="#112f51"></path>
+    <path d="M-4-55L24-7H-18Z" fill="#ff5838"></path><path
+      d="M-11-33L10-30L14-22L-13-26Z"
+      fill="#fff0c2"></path>
+    <path stroke="#183453" stroke-width="1.7" d="M-5-58V0"></path>
+    <path d="M-6-56l-13 4h13" fill="#143453"></path>
+  </g>
+</svg>
+
+<style>
+  .waterfront {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(transparent, var(--sky) 37%, var(--dusk) 70%);
+    --disc: #ff7042;
+    --wing: #39628b;
+    --vapor: #fff9e1aa;
+    --sky: #c5e7f6;
+    --dusk: #ffdfac;
+    --near: #33658c;
+    --far: #78a4c6;
+    --glass: #cde9f07d;
+    --haze: #a0c2d7;
+    --bay: #85c7db;
+    --depth: #4289b6;
+    --foam: #e3fcff;
+  }
+  :global([data-theme="dark"]) .waterfront {
+    --disc: #fff4c4;
+    --wing: #ffc685;
+    --vapor: #728fac99;
+    --sky: #153972;
+    --dusk: #fca15c;
+    --near: #122b50;
+    --far: #244982;
+    --glass: #ffda9177;
+    --haze: #425d92;
+    --bay: #346c99;
+    --depth: #122f56;
+    --foam: #7ec5df;
+  }
+  @container (max-width:610px) {
+    .waterfront {
+      height: 67%;
+      top: 33%;
+      overflow: visible;
+    }
+    .disk {
+      transform: translate(148px, -144px) scale(1, 0.78);
+    }
+    .flock {
+      transform: translate(-138px, -128px);
+    }
+  }
+</style>

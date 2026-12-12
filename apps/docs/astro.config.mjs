@@ -153,7 +153,7 @@ export default defineConfig({
           attrs: {
             property: "og:image:alt",
             content:
-              "Agent tools are built for one person. With Gambi, you build for many. Six people's agents and models connected to one hub.",
+              "People and AI, together in your app. Gambi connects your app to Bibi’s model and Arthur’s coding agent.",
           },
         },
         {

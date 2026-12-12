@@ -1,0 +1,223 @@
+---
+import { setupPrompt, integrationPrompt } from "../../prompts";
+import CheckIcon from "../../assets/lander/check.svg";
+import CopyIcon from "../../assets/lander/copy.svg";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const prefix = locale ? `/${locale}` : "";
+const options = [
+  {
+    id: "try",
+    title: t("landing.start.try"),
+    note: t("landing.start.tryNote"),
+    prompt: setupPrompt(locale),
+  },
+  {
+    id: "integrate",
+    title: t("landing.start.integrate"),
+    note: t("landing.start.integrateNote"),
+    prompt: integrationPrompt(locale),
+  },
+];
+---
+
+<section id="start" aria-labelledby="start-title">
+  <div class="wrap start-layout">
+    <div>
+      <h2 id="start-title">{t("landing.start.title")}</h2>
+      <p>{t("landing.start.intro")}</p>
+    </div>
+    <fieldset>
+      <legend class="sr-only">{t("landing.start.choice")}</legend>
+      {
+        options.map(({ id, title }, i) => (
+          <label>
+            <input name="getting-started" type="radio" value={id} checked={i === 0} />
+            {title}
+          </label>
+        ))
+      }
+      {
+        options.map(({ id, note, prompt }) => (
+          <div class={id} data-instructions>
+            <p>{note}</p>
+            <button
+              class="primary"
+              type="button"
+              hidden
+              data-success={t("agentPrompt.copied")}
+              data-failure={t("agentPrompt.failed")}
+            >
+              <>
+                <CopyIcon />
+                <CheckIcon />
+                <span>{t("landing.start.copy")}</span>
+              </>
+            </button>
+            <details>
+              <summary>{t("landing.start.preview")}</summary>
+              <pre tabindex="0"><code>{prompt}</code></pre>
+            </details>
+            <span class="feedback" role="status" />
+          </div>
+        ))
+      }
+      <div class="manual">
+        <a href={prefix + "/start/quickstart/"}>{t("landing.start.manual")}</a>
+        <a href={prefix + "/guides/bring-your-harness/"}>{t("landing.start.manualAgent")}</a>
+        <a href={prefix + "/reference/sdk/"}>{t("landing.start.sdk")}</a>
+      </div>
+    </fieldset>
+  </div>
+</section>
+<script>
+  for (const block of document.querySelectorAll("[data-instructions]")) {
+    const button = block.querySelector("button");
+    const label = button?.querySelector("span");
+    const details = block.querySelector("details");
+    const code = block.querySelector("code");
+    const status = block.querySelector(".feedback");
+    if (!(button && label && details && code && status)) continue;
+    const idle = label.textContent;
+    let timer: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        status.classList.add("sr-only");
+        status.textContent = button.dataset.success ?? "";
+        label.textContent = status.textContent;
+        button.classList.add("copied");
+      } catch {
+        label.textContent = idle;
+        button.classList.remove("copied");
+        details.open = true;
+        status.classList.remove("sr-only");
+        status.textContent = button.dataset.failure ?? "";
+        window.getSelection()?.selectAllChildren(code);
+      }
+      timer = setTimeout(() => {
+        label.textContent = idle;
+        status.textContent = "";
+        button.classList.remove("copied");
+      }, 3500);
+    });
+  }
+</script>
+<style>
+  #start {
+    background: var(--band);
+    padding-block: var(--space);
+  }
+  .start-layout {
+    display: grid;
+    grid-template-columns: 4fr 6fr;
+    gap: 5vw;
+  }
+  h2 + p {
+    margin-top: 1.2em;
+    max-width: 36ch;
+    color: var(--secondary);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+  label {
+    cursor: pointer;
+    position: relative;
+    text-align: center;
+    display: grid;
+    align-items: center;
+    font-weight: 580;
+    padding: 0.75em 0.2em;
+    border-bottom: 3px solid var(--rule);
+    line-height: 1.24;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+  }
+  label:has(:checked) {
+    border-color: var(--sea);
+    color: var(--sea);
+  }
+  fieldset > div {
+    grid-column: 1/-1;
+  }
+  fieldset:has([value="try"]:checked) .integrate,
+  fieldset:has([value="integrate"]:checked) .try {
+    display: none;
+  }
+  [data-instructions] p {
+    margin-block: 1.25em;
+  }
+  .primary {
+    font-size: 0.95em;
+  }
+  .primary[hidden],
+  .primary:not(.copied) :global(svg:nth-child(2)),
+  .copied :global(svg:first-child) {
+    display: none;
+  }
+  details {
+    margin-block: 1em;
+  }
+  summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: 0.94em;
+  }
+  pre {
+    font: 0.86rem/1.55 var(--e-mono);
+    max-height: 20rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 1rem;
+    background: var(--sheet);
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+  .manual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em 1.25em;
+    margin-top: 0.8em;
+    font-size: 0.94em;
+  }
+  .manual a {
+    text-decoration: underline;
+  }
+  @media (max-width: 850px) {
+    .start-layout {
+      grid-template-columns: 1fr;
+      gap: 1.5em;
+    }
+    h2 + p {
+      max-width: 52ch;
+    }
+    label {
+      font-size: 0.95rem;
+    }
+    .primary {
+      font-size: 0.91rem;
+      padding-inline: 1rem;
+    }
+  }
+</style>

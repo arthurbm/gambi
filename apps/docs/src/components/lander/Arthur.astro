@@ -1,0 +1,194 @@
+---
+import Laptop from "./Laptop.astro";
+---
+
+<defs>
+  <linearGradient id="skin" x2=".95" y2=".3">
+    <stop stop-color="#cb5432"></stop><stop offset=".55" stop-color="#f58751"></stop><stop
+      offset="1"
+      stop-color="#ffb471"></stop>
+  </linearGradient>
+  <linearGradient id="coral" x2=".98" y2=".35">
+    <stop stop-color="#ae2330"></stop><stop offset=".6" stop-color="#f04126"></stop><stop
+      offset="1"
+      stop-color="#ff7342"></stop>
+  </linearGradient>
+  <linearGradient id="headset" x1=".1" x2=".85" y2="1">
+    <stop stop-color="#b3faf0"></stop><stop offset=".25" stop-color="#4cbdb6"></stop><stop
+      offset="1"
+      stop-color="#12647c"></stop>
+  </linearGradient>
+  <linearGradient id="lens" x1=".94" x2=".22" y2="1">
+    <stop stop-color="#a0edff" stop-opacity=".6"></stop><stop
+      offset="1"
+      stop-color="#ddfbff"
+      stop-opacity="0"></stop>
+  </linearGradient>
+</defs>
+<path d="M-38 284Q-4 235 76 234L134 244Q201 247 216 331L234 416H-35Z" fill="url(#coral)"></path>
+<path d="M20 268Q104 272 139 303L109 319 34 299Z" fill="#d73224"></path>
+<path d="M55 166L148 173 133 259Q92 288 31 244Z" fill="url(#skin)"></path>
+<path d="M65 178L159 195 136 246Z" fill="#a8342b"></path>
+<g id="arthurHead">
+  <path
+    d="M63 138Q40 55 131 48C196 30 228 70 220 121Q215 140 225 153L246 174Q248 181 226 182L222 209Q212 243 180 237L96 196Z"
+    fill="url(#skin)"></path>
+  <path
+    d="M192 92Q206 109 199 126L191 142 222 150 242 176 224 180 197 177 174 208 135 192 149 92Z"
+    fill="#ffae72"></path>
+  <path d="M224 156L244 175Q247 180 227 181L218 177Z" fill="#ff995a"></path>
+  <path
+    d="M224 154L246 174Q247 179 237 180M222 119L219 135"
+    stroke="#ffde9e"
+    fill="none"
+    stroke-width="3.2"></path>
+  <path d="M210 178Q213 173 221 178Q215 177 210 178" fill="#a63829"></path>
+  <path d="M173 128Q197 109 215 124Q217 133 212 133Q193 127 173 128Z" fill="#1c2338"></path>
+  <g class="blink">
+    <path d="M183 146Q199 132 211 149Q198 157 183 146" fill="#fffbe2"></path>
+    <ellipse cx="203" cy="146" rx="6.4" ry="7.6" fill="#1b2338"></ellipse>
+    <path
+      d="M182 146Q200 130 213 149Q199 139 182 146"
+      fill="#162543"
+      stroke="#162543"
+      stroke-width="2"></path>
+    <circle cx="205" cy="144" r="2" fill="white"></circle>
+  </g>
+  <path
+    d="M126 128L151 117C162 162 165 182 190 181Q204 177 224 183Q230 186 226 193Q219 196 203 192Q207 201 225 200Q228 211 222 229Q215 245 189 244Q148 246 120 210Q108 187 126 128Z"
+    fill="#0c213b"></path>
+  <path d="M151 137Q156 180 174 185L157 180 145 166 144 202 129 178Z" fill="#1d4363"></path>
+  <path
+    d="M159 181L163 191M172 189L175 198M184 189L188 197M193 207L196 214M178 209L183 220M168 204L172 212M208 210L210 214"
+    stroke="#386282"
+    stroke-linecap="round"
+    stroke-width="2.6"></path>
+  <path d="M202 192Q217 196 224 193Q215 200 202 192" fill="#fff3c8"></path>
+  <path
+    d="M45 189C16 165 4 111 30 89Q25 59 55 48Q64 19 118 31C154 43 184 44 216 18Q223 40 204 50Q227 49 248 33Q259 99 185 101L151 95 150 147 85 179 58 215Z"
+    fill="#0a203c"></path>
+  <path
+    d="M117 53C160 85 211 59 235 48C208 88 161 90 139 77Q165 94 214 81Q189 102 125 78M20 132Q19 84 62 80L28 113 65 102Z"
+    fill="#21466d"></path>
+  <path
+    d="M149 51Q187 62 208 35M37 80Q63 56 94 64M159 69Q203 82 240 49M18 125Q7 104 28 80M36 159Q41 176 55 182"
+    stroke="#3b6384"
+    stroke-width="3"
+    stroke-linecap="round"
+    fill="none"></path>
+  <path
+    d="M184 101Q237 108 247 66M139 30Q196 48 219 19M124 91Q162 92 174 106"
+    stroke="#102441"
+    fill="none"
+    stroke-width="3.4"></path>
+  <path d="M118 99Q131 105 142 134L148 150 140 170 123 169Z" fill="#fc9c60"></path>
+  <g stroke="#091e39" stroke-width="5" stroke-linejoin="round">
+    <path d="M121 137L170 142M219 139L230 137Q236 147 230 157" fill="none"></path>
+    <path d="M169 134Q191 129 221 134L219 151Q217 173 195 172Q172 172 169 134Z" fill="url(#lens)"
+    ></path>
+  </g>
+  <path id="glint" d="M178 139L189 162M187 137L194 153" stroke="#fffcd8" stroke-width="3.5" opacity=".35"
+  ></path>
+  <path d="M172 133L204 132" stroke="#437388" stroke-width="2.3"></path>
+  <!-- Adjustable headband, padded cup and pivot. -->
+  <path d="M62 147Q33 30 113 25Q131 25 143 34" fill="none" stroke="#041a34" stroke-width="27"
+  ></path>
+  <path d="M64 140C41 60 75 6 134 26C82 21 72 61 86 118Z" fill="url(#headset)"></path>
+  <path d="M59 104Q48 13 121 23" fill="none" stroke="#a7efe3" stroke-width="3"></path>
+  <path d="M62 91L79 85 92 133 74 142Z" fill="#16546d" stroke="#052742" stroke-width="3"></path>
+  <path d="M65 94L75 126M71 91L81 123" stroke="#9cdddc" stroke-width="2.5"></path>
+  <g transform="translate(94 154) rotate(-18)">
+    <rect x="-31" y="-48" width="74" height="101" rx="33" fill="#061931"></rect>
+    <rect x="-32" y="-45" width="64" height="94" rx="30" fill="#204762"></rect>
+    <rect
+      x="-43"
+      y="-45"
+      width="66"
+      height="88"
+      rx="30"
+      fill="url(#headset)"
+      stroke="#08253c"
+      stroke-width="3"></rect>
+    <rect
+      x="-35"
+      y="-37"
+      width="50"
+      height="72"
+      rx="24"
+      fill="#218d98"
+      stroke="#6bd8cb"
+      stroke-width="2"></rect>
+    <path
+      d="M-39-6Q-43-49-5-42M0 35Q11 34 16 20"
+      stroke="#b2f4d4"
+      stroke-width="3"
+      fill="none"
+      stroke-linecap="round"></path>
+    <path
+      d="M-20 3V-3M-13 10V-12M-6 5V-6M1 2V-3"
+      stroke="#97f3d3"
+      stroke-width="3.6"
+      stroke-linecap="round"></path>
+  </g>
+</g>
+<path d="M103 196C104 268 5 260 32 356" stroke="#12253b" stroke-width="5" fill="none"></path>
+<path d="M28 223Q56 265 126 246L142 264Q53 291 10 241Z" fill="#bf2b21"></path>
+<path d="M23 229Q55 272 132 254" fill="none" stroke="#ff8240" stroke-width="4"></path>
+<path d="M-46 313Q21 217 74 280Q123 339 80 401L79 420H-38Z" fill="url(#coral)"></path>
+<path d="M-11 308Q20 260 64 284Q92 304 92 332L13 370Z" fill="url(#lines)"></path>
+<path d="M-15 394Q29 365 56 309L36 369 85 348 68 420H-24Z" fill="#b82a25"></path>
+<Laptop owner="arthur">
+  <g id="arthurHand">
+    <path
+      d="M62 353L122 381 155 382 181 377Q190 375 202 385L235 404 218 416 198 409 202 420Q200 425 194 423L174 409 164 409 178 419Q186 428 175 428L150 415 98 416 47 408Z"
+      fill="url(#skin)"></path>
+    <path
+      d="M161 408L141 402M195 407L174 397 163 399"
+      fill="none"
+      stroke="#a9412a"
+      stroke-width="2.7"></path>
+    <path d="M141 382L181 377 196 382" fill="none" stroke="#ffcf87" stroke-width="3"></path>
+  </g>
+  <g id="thinking">
+    <path
+      d="M-21 380Q26 332 79 345L146 277 166 303 100 417Q82 450 46 443L-19 424Z"
+      fill="url(#coral)"></path>
+    <path d="M5 382L85 350 40 387 94 372 67 406 107 391Q89 457 22 438L-17 421Z" fill="#c32d25"
+    ></path>
+    <path d="M7 374L58 332 102 312 70 411Z" fill="url(#lines)"></path>
+    <path
+      d="M105 303L144 252Q149 238 154 226Q158 218 166 218L188 215Q196 216 193 224L174 232 200 230Q211 230 209 238L194 244Q209 249 198 257L188 261Q193 268 183 273L167 277 137 334Z"
+      fill="url(#skin)"></path>
+    <path
+      d="M163 233L174 231M166 250L175 246 195 244M168 264L187 260M153 241Q147 249 151 261"
+      fill="none"
+      stroke="#bd4b34"
+      stroke-width="2.6"
+      stroke-linecap="round"></path>
+    <path
+      d="M182 220L189 219M199 235L204 235M190 251L195 251"
+      stroke="#ffca97"
+      stroke-width="4"
+      stroke-linecap="round"></path>
+    <path d="M119 280L156 304 145 325 105 302Z" fill="#08273e"></path>
+    <g transform="translate(131 299) rotate(34)">
+      <rect
+        x="-16"
+        y="-16"
+        width="32"
+        height="33"
+        rx="9"
+        fill="#0a203d"
+        stroke="#5998ab"
+        stroke-width="2"></rect>
+      <circle r="10" stroke="#6fdccb" stroke-width="2" fill="#132d44"></circle>
+      <path d="M-2-7L0 0 6 2" fill="none" stroke="#ffcf63" stroke-width="2.5"></path>
+    </g>
+    <path d="M99 296L150 327 130 359 71 331Z" fill="#fb552d"></path>
+    <path
+      d="M98 302L78 328M107 308L89 334M116 311L100 340M124 318L109 344M134 323L120 349"
+      stroke="#ff9b59"
+      stroke-width="4"></path>
+    <path d="M78 331Q101 349 128 357" stroke="#ae241f" stroke-width="4" fill="none"></path>
+  </g>
+</Laptop>
