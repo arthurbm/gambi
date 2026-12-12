@@ -73,7 +73,7 @@
   "landing.start.integrate": "Integrar ao meu projeto",
   "landing.start.tryNote": "Cole as instruções no seu agente de código. Ele vai ajudar na configuração e verificar se você recebeu uma resposta ou um arquivo.",
   "landing.start.integrateNote": "Abra seu projeto no agente de código. Ele vai ler o código, sugerir onde conectar o Gambi e testar a integração com você.",
-  "landing.start.copy": "Copiar instruções para meu agente",
+  "landing.start.copy": "Copiar para meu agente",
   "landing.start.preview": "Ler instruções",
   "landing.start.manual": "Configurar manualmente",
   "landing.start.manualAgent": "Conectar um agente",

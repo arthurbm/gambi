@@ -2,6 +2,7 @@
 import Wordmark from "./Wordmark.astro";
 import Display from "./lander/Display.astro";
 import Examples from "./lander/Examples.astro";
+import Harbor from "./lander/Harbor.astro";
 import Start from "./lander/Start.astro";
 import "../styles/landing.css";
 
@@ -14,7 +15,16 @@ const other = locale
   ? { href: "/", lang: "en" }
   : { href: "/pt-br/", lang: "pt-BR" };
 
-const questions = ["what", "solo", "where", "access", "cost"] as const;
+const questions = [
+  { key: "what", path: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" },
+  {
+    key: "solo",
+    path: "M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-1a7 6 0 0 1 14 0v1M17 5a4 4 0 0 1 0 7m1 3q4 1 4 6",
+  },
+  { key: "where", path: "M2 8q10-9 20 0M5 12q7-7 14 0M8 16q4-4 8 0M12 20h.01" },
+  { key: "access", path: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2" },
+  { key: "cost", path: "M3 7h18v13H3zM4 7l13-4v4m4 4h-6v5h6m-3-2.5h.1" },
+] as const;
 ---
 
 <div class="landing not-content">
@@ -68,15 +78,29 @@ const questions = ["what", "solo", "where", "access", "cost"] as const;
     <h2 id="faq">{t("landing.faq.title")}</h2>
     <div>
       {
-        questions.map((key) => (
-          <details>
-            <summary>{t(`landing.faq.${key}`)}</summary>
+        questions.map(({ key, path }, i) => (
+          <details open={i === 0}>
+            <summary>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.9"
+                aria-hidden="true"
+              >
+                <path d={path} />
+              </svg>
+              <span>{t(`landing.faq.${key}`)}</span>
+            </summary>
             <p>{t(`landing.faq.${key}Text`)}</p>
           </details>
         ))
       }
     </div>
   </section>
+  <Harbor />
   <footer class="ed-footer">
     <div class="footer-grid">
       <div class="footer-brand">

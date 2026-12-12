@@ -52,7 +52,7 @@
 .landing {
   --space: clamp(3.75rem, 7vw, 7.75rem);
   --gutter: clamp(1.25rem, 5vw, 5rem);
-  --measure: 76rem;
+  --measure: 82rem;
   font-family: var(--e-text);
   font-size: clamp(1rem, 1.3vw, 1.25rem);
   color: var(--ink);
@@ -171,10 +171,9 @@
   background: var(--sea);
 }
 .landing .stage {
-  max-width: 76rem;
+  --scene-width: clamp(68rem, 76vw, 86rem);
   margin: 1.25rem auto 0;
   overflow: hidden;
-  border-radius: 0 0 1.6rem 1.6rem;
 }
 .landing h2 {
   font-size: clamp(2.25rem, 4.6vw, 4.375rem);
@@ -193,7 +192,7 @@
   display: grid;
   grid-template-columns: 4fr 6fr;
   gap: 5vw;
-  padding-block: var(--space);
+  padding-block: var(--space) clamp(1.75rem, 4vw, 4rem);
 }
 .questions summary {
   padding: 1.05em 0;
@@ -210,14 +209,30 @@
 .questions summary::-webkit-details-marker {
   display: none;
 }
+.questions summary svg {
+  width: 1.22em;
+  flex: none;
+  color: var(--sea);
+}
+.questions summary span {
+  flex: 1;
+}
 .questions summary::after {
   content: "+";
-  font-size: 1.45em;
-  line-height: 0.8;
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  background: var(--band);
+  border-radius: 50%;
+  font-size: 1.3em;
+  line-height: 1;
   font-weight: 400;
 }
 .questions [open] summary::after {
   content: "−";
+  color: var(--paper);
+  background: var(--ink);
 }
 .questions details {
   border-bottom: 1px solid var(--rule);
@@ -227,6 +242,7 @@
 }
 .questions p {
   padding-bottom: 1.45em;
+  padding-left: 2.4em;
   color: var(--secondary);
   max-width: 60ch;
   text-wrap: pretty;
@@ -284,14 +300,10 @@
     margin: 0.95em auto;
   }
   .landing .stage {
-    max-width: clamp(58rem, 132vh, 71rem);
+    --scene-width: clamp(58rem, 132vh, 71rem);
   }
 }
-@media (max-width: 76rem) {
-  .landing .stage {
-    border-radius: 0;
-  }
-}
+
 @media (max-width: 850px) {
   .landing h1 {
     font-size: 8.65vw;
@@ -321,6 +333,12 @@
   }
   .landing h1 span {
     display: block;
+  }
+  .questions p {
+    padding-left: 0;
+  }
+  .questions summary {
+    gap: 0.65em;
   }
   .landing .intro {
     padding-top: 1.5rem;

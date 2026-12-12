@@ -37,12 +37,12 @@
       const style = page.createElement("style");
       style.textContent = `
           .mast, .intro p, .actions, .story, .possibilities, #start,
-          .questions, .ed-footer, .sl-skip-link { display:none!important }
-          .landing .intro { padding: 40px 0 0; height: 138px; }
+          .questions, .still-life, .harbor, .ed-footer, .sl-skip-link { display:none!important }
+          .landing .intro { padding: 51px 0 0; height: 162px; }
           .landing h1 { font-size: 74px; }
           .landing h1 br { display:none; }
           .landing h1 span { display:inline; }
-          .landing .stage { margin:0; max-width:none; border-radius:0 }
+          .landing .stage { margin:0; --scene-width:1142px; }
         `;
       page.querySelector("h1 br").replaceWith(" ");
       page.head.append(style);

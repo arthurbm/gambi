@@ -1,4 +1,6 @@
 ---
+import Print from "./Print.astro";
+
 const { t } = Astro.locals;
 const { locale } = Astro.locals.starlightRoute;
 const prefix = locale ? `/${locale}` : "";
@@ -10,111 +12,29 @@ const examples = [
 ---
 
 <section class="possibilities wrap" aria-labelledby="examples-title">
-  <h2 id="examples-title">{t("landing.examples.title")}</h2>
-  <p class="lead">{t("landing.examples.intro")}</p>
+  <header>
+    <h2 id="examples-title">{t("landing.examples.title")}</h2>
+    <p>{t("landing.examples.intro")}</p>
+  </header>
   <div class="ideas">
     {
       examples.map(({ key, path }) => (
         <article>
-          <svg viewBox="0 0 240 152" aria-hidden="true" fill="#102f57">
-            <ellipse cx="118" cy="135" rx="91" ry="6" fill="#3879a4" opacity=".17" />
-            {key === "compare" && (
-              <>
-                <g transform="rotate(-12 105 84)">
-                  <rect x="38" y="18" rx="7" width="97" height="108" fill="#154a8c" />
-                  <path
-                    d="M57 47H94M57 63H115M57 74H109M57 85H88"
-                    stroke="#fff5d8"
-                    stroke-width="5"
-                    stroke-linecap="round"
-                  />
-                </g>
-                <g class="float" transform="rotate(10 157 88)">
-                  <rect
-                    x="101"
-                    y="24"
-                    width="97"
-                    height="104"
-                    rx="7"
-                    fill="#ffac3b"
-                    stroke="#122f58"
-                    stroke-width="2"
-                  />
-                  <path
-                    stroke="#122f58"
-                    d="M120 50H169M120 65H178M120 76H144"
-                    stroke-width="5"
-                    stroke-linecap="round"
-                  />
-                  <circle cx="179" cy="109" r="24" fill="#fc5029" />
-                  <path
-                    d="M167 108l8 8 15-17"
-                    fill="none"
-                    stroke="#fff8d5"
-                    stroke-width="5"
-                    stroke-linejoin="round"
-                  />
-                </g>
-              </>
-            )}
-            {key === "debate" && (
-              <>
-                <path
-                  fill="#0a508f"
-                  d="M36 25Q70 4 137 23Q162 33 152 71Q145 92 102 94L58 119 66 93Q12 90 20 54Q21 34 36 25Z"
-                />
-                <g fill="#fff3ce">
-                  {[57, 83, 109].map((x) => (
-                    <circle cx={x} cy="55" r="7" />
-                  ))}
-                </g>
-                <g class="float">
-                  <path
-                    fill="#f8552e"
-                    d="M106 71Q134 40 201 55Q238 70 213 105Q207 115 183 117L191 138 150 119Q81 121 106 71"
-                  />
-                  <path
-                    d="M125 81H196M129 95H166"
-                    stroke="#fff1c5"
-                    stroke-linecap="round"
-                    stroke-width="6"
-                  />
-                </g>
-                <path stroke="#ffa51d" d="M165 37l12-19M179 41l22-12" stroke-width="5" />
-              </>
-            )}
-            {key === "make" && (
-              <>
-                <path fill="#11529a" d="M27 40Q25 29 38 29H86L100 43H196L190 127H36Z" />
-                <g class="float">
-                  <path d="M69 24L162 8 182 109 86 124Z" fill="#ff6632" />
-                  <path
-                    d="M90 16L186 27 173 120 76 111Z"
-                    fill="#fffbda"
-                    stroke="#112f58"
-                    stroke-width="2"
-                  />
-                  <path
-                    d="M107 39L151 44M106 53L165 60"
-                    stroke="#174c87"
-                    stroke-width="5"
-                    stroke-linecap="round"
-                  />
-                </g>
-                <path
-                  d="M35 131L53 69Q54 64 63 64H214L195 126Q193 132 183 132Z"
-                  fill="#ffb32c"
-                  stroke="#112f58"
-                  stroke-width="2"
-                />
-                <path d="M142 88l49-46 9 10-50 45-13 4z" fill="#f6542a" />
-                <path d="M142 88l8 9-13 4zM177 56l10-10 9 10-10 9z" />
-              </>
-            )}
-          </svg>
+          <Print scene={key} />
           <h3>{t(`landing.examples.${key}`)}</h3>
           <p>{t(`landing.examples.${key}Text`)}</p>
           <a href={prefix + path}>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16" />
+            </svg>
             {t("landing.examples.code")}
             <span class="sr-only"> — {t(`landing.examples.${key}`)}</span>
           </a>
@@ -123,72 +43,113 @@ const examples = [
     }
   </div>
   <p class="club">
-    {t("landing.examples.club")}
-    <a href="https://gambiarra.club/">Gambiarra LLM Club</a>.
+    {t("landing.examples.club")}{" "}<a href="https://gambiarra.club/">Gambiarra LLM Club</a>.
   </p>
 </section>
-
 <style>
   .possibilities {
     padding-block: var(--space);
-    text-align: center;
   }
-  .lead {
-    max-width: 52ch;
-    margin: 1em auto;
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2em;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+  header p {
+    max-width: 39ch;
     color: var(--secondary);
-    text-wrap: balance;
+    text-wrap: pretty;
   }
   .ideas {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5%;
-    margin: 2.6em auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 2.4vw, 2.5rem);
   }
   article {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: start;
   }
-  article svg {
-    width: clamp(9rem, 16vw, 15rem);
-    margin-bottom: 1.25em;
+  .ideas h3 {
+    margin-top: 0.82em;
   }
   article p {
-    margin: 0.7em auto 1em;
-    max-width: 34ch;
+    margin: 0.65em 0 1.1em;
+    max-width: 36ch;
     color: var(--secondary);
     text-wrap: pretty;
   }
   article a {
     margin-top: auto;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.44em;
+    font-weight: 620;
+    font-size: 0.94em;
+  }
+  article a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  article a svg {
+    width: 1.23em;
   }
   .possibilities a {
-    text-decoration: underline;
     color: var(--sea);
   }
   .club {
-    font-size: 0.92em;
+    font-size: 0.9em;
+    margin-top: 3em;
+    text-align: center;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .float {
-      transition: translate 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  .club a {
+    text-decoration: underline;
+  }
+  @media (max-width: 1000px) {
+    header {
+      display: block;
     }
-    article:is(:hover, :focus-within) .float {
-      translate: 0 -7px;
+    header p {
+      margin-top: 1em;
+      max-width: 50ch;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 800px) {
     .ideas {
       grid-template-columns: 1fr;
-      gap: 2.6em;
+      gap: 2.8em;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      column-gap: 1.5em;
+      align-content: center;
+    }
+    article :global(.print) {
+      grid-row: span 3;
+      align-self: center;
+    }
+    .ideas h3 {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 590px) {
+    article {
+      display: flex;
+    }
+    .ideas h3 {
+      margin-top: 0.85em;
+      font-size: 1.65rem;
     }
     article p {
-      margin: 0.6em auto;
+      max-width: 44ch;
     }
-    article svg {
-      margin-bottom: 0.8em;
+    .club {
+      margin-top: 2em;
     }
   }
 </style>

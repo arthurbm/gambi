@@ -1,0 +1,72 @@
+---
+const houses = Array.from({ length: 34 }, (_, i) => ({
+  x: 830 + i * 24,
+  y: Math.round(94 - Math.abs(23 * Math.sin(i * 3.7)) - 11 * Math.cos(i * 3)),
+  w: 24 + (i % 4) * 3,
+}));
+---
+
+<svg class="harbor" viewBox="0 0 1600 148" aria-hidden="true">
+  <defs>
+    <g id="palm-tree">
+      <path
+        d="M0 0Q-13-43 9-85L14-84Q-3-48 11 0ZM12-84Q-1-110-38-92Q-11-94 8-83Q-29-88-31-54Q-13-77 8-81Q-10-69 1-46Q5-67 13-81Q15-52 41-49Q36-69 19-80Q44-75 55-65Q48-96 16-86Q43-100 57-94Q43-114 14-91Q16-121-17-125Q0-108 12-84"
+      ></path>
+    </g>
+    <pattern id="port-windows" width="9" height="11" patternUnits="userSpaceOnUse">
+      <rect x="1" y="2" width="4" height="5" fill="var(--paper)" opacity=".58"></rect>
+    </pattern>
+  </defs>
+  <circle cx="430" cy="99" r="55" fill="#ff7842"></circle>
+  <path d="M215 87Q277 80 316 84Q372 67 420 81L511 86Z" fill="var(--paper)" opacity=".6"></path>
+  <path
+    d="M0 93L190 64 268 92 362 81 451 104 604 93 735 101 835 95 1115 66 1281 102 1512 60 1600 80V140H0Z"
+    fill="var(--secondary)"
+    opacity=".32"></path>
+  <g fill="var(--secondary)" opacity=".66">
+    {
+      houses.map(({ x, y, w }) => (
+        <g transform={`translate(${x} ${y})`}>
+          <>
+            <rect width={w} height={128 - y} />
+            <rect x="3" y="-4" width={w * 0.6} height="5" />
+          </>
+          <rect x="2" width={w - 6} height={128 - y} fill="url(#port-windows)" />
+        </g>
+      ))
+    }
+  </g>
+  <g fill="#0b2a54">
+    <path
+      d="M-20 89L96 78 245 106 353 112 548 117 725 123 960 115 1116 96 1294 100 1502 71 1630 80V160H-20Z"
+    ></path>
+    <use href="#palm-tree" transform="translate(128 91) scale(.7)"></use>
+    <use href="#palm-tree" transform="translate(168 101) scale(-.52 .5)"></use>
+    <use href="#palm-tree" transform="translate(1368 105) scale(-.79 .8)"></use>
+    <use href="#palm-tree" transform="translate(1422 100) scale(.5)"></use>
+    <use href="#palm-tree" transform="translate(1472 92) scale(-.65 .6)"></use>
+  </g>
+  <path
+    d="M356 126H486M408 136H473M396 131H452M368 137H384M452 143H460"
+    stroke="#fa9853"
+    stroke-width="3"
+    stroke-linecap="round"></path>
+  <g fill="var(--ink)">
+    <path
+      d="M550 49q13-1 18 9q7-8 19-4q-12 1-20 11q-3-10-17-16M624 55q9-1 16 5q2-8 14-10q-11 6-13 15q-8-8-17-10M587 24q13-1 18 9q7-8 19-4q-12 1-20 11q-3-10-17-16"
+    ></path>
+  </g>
+</svg>
+<style>
+  .harbor {
+    width: 100%;
+    display: block;
+    margin-bottom: -1px;
+  }
+  @media (max-width: 760px) {
+    .harbor {
+      width: 180%;
+      margin-left: -15%;
+    }
+  }
+</style>

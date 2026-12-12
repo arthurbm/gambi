@@ -39,11 +39,13 @@ function phaseRenderer(
 // One clock for gesture, ink and scenery. Seeking or pausing freezes them together.
 function illustration(root: HTMLElement) {
   const group = (selector: string) => root.querySelector<SVGGElement>(selector);
+  const steam = group(".steam");
   const flock = group(".flock");
   const boat = group(".boat");
   const reflections = root.querySelectorAll(".foam");
   const glint = group("#glint");
   const heads = [group("#bibiHead"), group("#arthurHead")];
+  const gaze = [group("#bibiGaze"), group("#arthurGaze")];
   const earring = group("#hoop");
   const chin = group("#thinking");
   const secondHand = group("#bibiFarHand");
@@ -53,6 +55,11 @@ function illustration(root: HTMLElement) {
     const pulse = (start: number, length: number) =>
       Math.sin(Math.PI * Math.min(1, Math.max(0, (t - start) / length)));
     const lift = Math.sin(t * 2);
+    steam?.setAttribute(
+      "transform",
+      `translate(${lift * 3} ${-4 + 4 * Math.cos(t * 2)})`
+    );
+    steam?.setAttribute("opacity", String(0.55 + lift * 0.24));
     boat?.setAttribute(
       "transform",
       `translate(${463 + 1.5 * t} ${341 + lift * 2}) scale(.8) rotate(${lift * 3})`
@@ -84,6 +91,11 @@ function illustration(root: HTMLElement) {
       hands[i]?.setAttribute(
         "transform",
         `translate(${typing * 3} ${typing * 4 * Math.sin(t * 19)})`
+      );
+      const glance = i === 0 ? pulse(8.5, 1.9) : pulse(13.9, 2);
+      gaze[i]?.setAttribute(
+        "transform",
+        `translate(${1.5 * glance} ${typing - 1.8 * glance})`
       );
       const blink = pulse(2 + 3 * i, 0.2) + pulse(9 + 4 * i, 0.2);
       eyes[i].style.transform = `scaleY(${1 - 0.95 * blink})`;

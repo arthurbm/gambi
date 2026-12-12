@@ -216,6 +216,7 @@ Show how people connect the tools they already use to an app the visitor can bui
 - Use the same hand-drawn wordmark for the site title, the connection in the illustration and the footer. Keep Archivo for reading and JetBrains Mono for the instructions a visitor can copy.
 - The landing has its own palette in `src/styles/landing.css`. Navy ink on pale blue paper becomes pale ink on navy at night. The illustration changes the sky, water, skyline, and light on the water with the selected theme. Tool labels and the app window stay readable in both.
 - Keep the app above the Gambi wordmark, with a person and their own computer on each side. Leave the middle of the water clear for the exchanges. Keep the tool names, ownership, status and captions in HTML so they can be translated.
+- The sky, waterfront, desktop and playback strip span the viewport. The central figure controls the scale of the people and computers. Keep the sides of the SVG visible, then clip at the edge of the stage. Check that the scene stays centered on a wide screen.
 - At 610px and below, raise the app window and bring the computers closer. Adjust the SVG groups in `People.astro` alongside the button positions in `Display.astro`. Check the longest labels in both locales at 320px.
 - The landing lives at `/` and `/pt-br/`. The titles and descriptions come from each index page. Translate the interface in `src/content/i18n/` and the two copyable prompts in `src/prompts.ts`.
 
@@ -227,7 +228,7 @@ Use the shared clock in `lander/motion.ts` for gestures, scenery and canvas stro
 
 ### After the illustration
 
-Offer a few possible applications with links to the relevant guides. Let the visitor try Gambi on one machine or integrate it into an existing project. Keep the full instructions available for review and manual copying. Explain what runs where, who can connect, which sessions and files are visible, and whose usage is billed.
+Each illustrated example opens a guide. Keep the title, description and link visible before interaction. The lighthouse marks the first setup steps and the harbor leads into the footer. Let the visitor try Gambi on one machine or integrate it into an existing project. Keep the full instructions available for review and manual copying. Explain what runs where, who can connect, which sessions and files are visible, and whose usage is billed.
 
 ### Checking changes
 

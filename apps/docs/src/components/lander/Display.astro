@@ -123,16 +123,17 @@ const labels = [
 </script>
 
 <style>
-  figure {
+  figure#how {
     position: relative;
-    margin: 0;
+    margin: 0 auto;
+    max-width: var(--scene-width);
     container-type: inline-size;
     scroll-margin-top: 1rem;
   }
   .scene {
-    overflow: hidden;
     position: relative;
     isolation: isolate;
+    z-index: 0;
     height: 41cqw;
   }
   canvas {
@@ -145,7 +146,7 @@ const labels = [
   .scene::after {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 0 calc(50% - 50vw);
     pointer-events: none;
     background: url("/grain.svg");
     opacity: 0.16;
@@ -276,7 +277,10 @@ const labels = [
   .story {
     padding: 1.15em var(--gutter) 0.95em;
     background: #0b2a54;
+    position: relative;
     color: #fff;
+    box-shadow: 0 0 0 100vw #0b2a54;
+    clip-path: inset(0 -100vw);
   }
   .captions {
     display: grid;
@@ -392,9 +396,6 @@ const labels = [
   .watch {
     touch-action: manipulation;
   }
-  .scene {
-    background: linear-gradient(transparent 65%, #529abb 100%);
-  }
   .item[data-phase="busy"] {
     color: #a32d16;
   }
@@ -425,6 +426,29 @@ const labels = [
     .station strong,
     .item svg {
       transition: none;
+    }
+  }
+  @container (min-width: 900px) {
+    .story {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4cqw;
+      padding: 1.2em 2cqw;
+      align-items: center;
+    }
+    .captions {
+      text-align: left;
+      font-size: clamp(18px, 1.86cqw, 24px);
+    }
+    .captions p {
+      justify-self: start;
+    }
+    .deck {
+      margin: 0;
+      gap: 1em;
+    }
+    .step {
+      font-size: 0.92em;
     }
   }
   @container (max-width:610px) {
