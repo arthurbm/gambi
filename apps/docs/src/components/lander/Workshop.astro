@@ -1,0 +1,229 @@
+---
+const houses = [
+  [199, 177, "#4baaa4"],
+  [270, 164, "#f79867"],
+  [341, 147, "#ffc163"],
+  [412, 177, "#70b6ac"],
+  [483, 197, "#fee4a0"],
+  [554, 208, "#ffbe89"],
+  [625, 195, "#ffdaa6"],
+  [696, 154, "#e88674"],
+  [767, 175, "#ffcf83"],
+  [838, 152, "#63b095"],
+  [909, 167, "#f69a6c"],
+] as const;
+---
+
+<div class="workshop" aria-hidden="true">
+  <svg viewBox="0 0 1200 492">
+    <defs>
+      <linearGradient id="glass" x2="0" y2="1">
+        <stop stop-color="var(--sky)"></stop><stop offset="1" stop-color="var(--horizon)"></stop>
+      </linearGradient>
+      <radialGradient id="halo">
+        <stop stop-color="var(--sun)" stop-opacity=".92"></stop>
+        <stop offset=".44" stop-color="var(--sun)" stop-opacity=".30"></stop>
+        <stop offset="1" stop-color="var(--sun)" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="distance" x2="0" y2="1">
+        <stop stop-color="var(--horizon)" stop-opacity=".08"></stop>
+        <stop offset="1" stop-color="var(--horizon)" stop-opacity=".54"></stop>
+      </linearGradient>
+      <linearGradient id="sill" x2="0" y2="1">
+        <stop stop-color="#071e3f" stop-opacity=".26"></stop>
+        <stop offset="1" stop-color="#071e3f" stop-opacity="0"></stop>
+      </linearGradient>
+      <pattern id="board" patternUnits="userSpaceOnUse" width="20" height="20">
+        <circle r="2.4" cx="5" cy="5" fill="var(--peg)"></circle>
+      </pattern>
+      <clipPath id="window"><rect x="224" y="62" width="752" height="183" rx="7"></rect></clipPath>
+      <g id="casement">
+        <path
+          d="M0 34V9A8 8 0 0 1 16 9V34Z"
+          fill="var(--pane)"
+          stroke="var(--trim)"
+          stroke-width="3"></path>
+        <path d="M8 2V34M0 10H16" stroke="var(--trim)" stroke-width="1.8"></path>
+      </g>
+      <g id="house">
+        <path d="M0 108V2H13L35-10 58 2H71V108Z" fill="currentColor"></path>
+        <path
+          d="M0 8H71M2 53H69M3 5V110M67 5V110M0 2H14L35-9 56 2H71"
+          fill="none"
+          stroke="var(--trim)"
+          stroke-width="4"></path>
+        <path d="M5 10H66V14H5ZM5 55H66V60H5ZM63 9H66V102H63Z" fill="#172d4b" opacity=".25"></path>
+        <circle cx="35" r="4" fill="var(--trim)"></circle>
+        {
+          [0, 1].map((floor) =>
+            [7, 27, 47].map((x) => <use href="#casement" x={x} y={15 + floor * 46} />),
+          )
+        }
+        <path d="M5 43H66V51H5ZM5 89H66V97H5Z" fill="none" stroke="var(--rail)" stroke-width="2"
+        ></path>
+        <path d="M8 47H65M8 93H65" stroke="var(--rail)" stroke-dasharray="1.8 3.5" stroke-width="6"
+        ></path>
+      </g>
+      <g id="notes">
+        <rect x="-54" y="-40" width="106" height="88" fill="var(--shade)" opacity=".5"></rect>
+        <rect x="-51" y="-44" width="104" height="86" fill="#fff4ce"></rect>
+        <path d="M-16-51H19V-37H-16Z" fill="#ff9756" opacity=".86"></path>
+        <path d="M-39 12H-1V-15H33M-1 12H33" fill="none" stroke="#255563" stroke-width="4"></path>
+        <circle cx="-33" cy="12" r="8" fill="#eb5652"></circle><rect
+          x="24"
+          y="-23"
+          width="16"
+          height="16"
+          rx="3"
+          fill="#168987"></rect>
+        <rect x="24" y="4" width="16" height="16" rx="3" fill="#168987"></rect>
+      </g>
+    </defs>
+    <g class="wall">
+      <rect x="-596" y="35" width="584" height="348" rx="18" fill="url(#board)"></rect>
+      <rect x="1192" y="35" width="560" height="338" rx="18" fill="url(#board)"></rect>
+      <use href="#notes" transform="translate(-109 141) rotate(-8)"></use>
+      <g transform="translate(-263 97) rotate(4)">
+        <path d="M0 0H76V76L0 68Z" fill="#fdb94a"></path>
+        <path d="M10 22H63M10 32H51M10 42H57" fill="none" stroke="#bd5c24" stroke-width="4"></path>
+        <circle cx="35" cy="5" r="6" fill="#c74639"></circle>
+      </g>
+      <g transform="translate(1214 122) rotate(5)">
+        <rect width="96" height="74" fill="#fb9c74"></rect>
+        <path
+          d="M21 17L6 37 21 54M70 17L85 37 70 54M55 11L36 60"
+          stroke="#914136"
+          stroke-width="6"
+          fill="none"></path>
+        <path d="M29-6H63V10H29Z" fill="#ffe394"></path>
+      </g>
+      <g transform="translate(1382 99)">
+        <path d="M0 5Q30-3 62 5V26Q32 20 0 26Z" fill="#204965"></path>
+        <path
+          d="M11 4V90Q11 111 33 111Q56 111 56 90V4"
+          stroke="#ee6039"
+          fill="none"
+          stroke-width="10"></path>
+        <path
+          d="M28 12V103Q28 142 49 142Q77 142 77 103V61"
+          stroke="#107378"
+          fill="none"
+          stroke-width="9"></path>
+        <path d="M77 62V48" stroke="#142d4f" stroke-width="16"></path>
+        <path d="M77 48V36" stroke="#e5b355" stroke-width="6"></path>
+      </g>
+    </g>
+    <!-- A narrow view of Recife from the workbench. -->
+    <g class="window">
+      <path d="M208 256H1000L974 298H185Z" fill="url(#sill)"></path>
+      <rect x="210" y="52" width="780" height="214" rx="19" fill="var(--shade)"></rect>
+      <rect x="215" y="48" width="770" height="204" rx="15" fill="var(--frame)"></rect>
+      <g clip-path="url(#window)">
+        <path d="M222 56H978V247H222Z" fill="url(#glass)"></path>
+        <g class="skyline">
+          <circle cx="336" cy="131" r="106" fill="url(#halo)"></circle>
+          <circle cx="336" cy="131" r="29" fill="var(--sun)"></circle>
+          <path
+            d="M207 125Q256 117 288 122L352 124 384 121 433 126ZM739 118L861 109 976 117 833 121Z"
+            fill="var(--cloud)"></path>
+          <path
+            d="M185 247V161H272V141H294V155H327V142H354V158H399V116H445V175H762V131H817V118H841V140H864V128H886V154H939V111H1005V247Z"
+            opacity=".66"
+            fill="var(--city)"></path>
+        </g>
+        <g class="street">
+          {houses.map(([x, y, color]) => <use href="#house" {x} {y} {color} />)}
+        </g>
+        <rect x="224" y="111" width="752" height="134" fill="url(#distance)"></rect>
+        <path
+          d="M239 61H327L254 248H166ZM343 61H367L292 248H268ZM868 61H946L867 246H788Z"
+          fill="#fff"
+          opacity=".12"></path>
+        <path d="M222 62H978V76H222Z" fill="var(--shade)" opacity=".35"></path>
+        <path d="M247 62V250M953 62V250" stroke="var(--frame)" stroke-width="10"></path>
+      </g>
+      <path d="M202 247H998V258H202Z" fill="var(--frame)"></path>
+      <path d="M202 258H998V267H202Z" fill="var(--shade)"></path>
+      <path d="M202 267H998L974 280H184Z" fill="url(#sill)"></path>
+      <path
+        d="M276 272L455 272 296 400H116ZM466 272H496L336 400H305ZM811 272H972L814 400H652Z"
+        fill="var(--light)"
+        opacity=".4"></path>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .workshop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --shadow: #a8c9d0;
+    --glow: #fff1d099;
+    --peg: #acd1d9;
+    --shade: #92bac1;
+    --frame: #fcf9e7;
+    --sky: #8bccdf;
+    --horizon: #ffebbb;
+    --sun: #ffd36c;
+    --cloud: #fff3d7;
+    --city: #8eb3bd;
+    --trim: #fff3cc;
+    --pane: #42768a;
+    --rail: #2a536c;
+    --light: #fffce2;
+  }
+  .workshop::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    background:
+      radial-gradient(ellipse 55cqw 33cqw at 50% 83%, var(--glow), transparent 99%),
+      linear-gradient(transparent 0%, var(--shadow) 80%);
+  }
+  svg {
+    width: 100%;
+    position: absolute;
+    bottom: 0;
+    overflow: visible;
+  }
+  .wall {
+    opacity: 0.7;
+  }
+  .street {
+    opacity: 0.82;
+  }
+  .window {
+    filter: blur(0.048cqw);
+  }
+  :global([data-theme="dark"]) .workshop {
+    --shadow: #102543;
+    --glow: #385674;
+    --peg: #28446a;
+    --shade: #0a1f37;
+    --frame: #345978;
+    --sky: #143366;
+    --horizon: #345478;
+    --sun: #fff2aa;
+    --cloud: #dde4e633;
+    --city: #314b75;
+    --trim: #496989;
+    --pane: #ffd884;
+    --rail: #172d52;
+    --light: #2e5180;
+  }
+  :global([data-theme="dark"]) .street {
+    opacity: 0.68;
+  }
+  :global([data-theme="dark"]) .wall {
+    opacity: 0.55;
+  }
+  @container (max-width:610px) {
+    .wall {
+      display: none;
+    }
+    .window {
+      transform: translate(-198px, -112px) scale(1.33, 0.86);
+    }
+  }
+</style>

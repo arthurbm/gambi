@@ -1,5 +1,5 @@
 ---
-import Beacon from "./Beacon.astro";
+import Workbench from "./Workbench.astro";
 import { setupPrompt, integrationPrompt } from "../../prompts";
 import CheckIcon from "../../assets/lander/check.svg";
 import CopyIcon from "../../assets/lander/copy.svg";
@@ -25,7 +25,7 @@ const options = [
 
 <section id="start" aria-labelledby="start-title">
   <div class="wrap start-layout">
-    <Beacon />
+    <Workbench />
     <div class="prologue">
       <h2 id="start-title">{t("landing.start.title")}</h2>
       <p>{t("landing.start.intro")}</p>
@@ -42,7 +42,7 @@ const options = [
       }
       {
         options.map(({ id, note, prompt }) => (
-          <div class={id} data-instructions>
+          <div class={id} data-instructions data-copy>
             <p>{note}</p>
             <button
               class="primary"
@@ -66,6 +66,24 @@ const options = [
         ))
       }
       <div class="manual">
+        <div class="installer" data-copy>
+          <span>{t("landing.start.terminal")}</span>
+          <a href={prefix + "/start/installation/"}>{t("landing.start.other")}</a>
+          <div class="command">
+            <code>npm install -g gambi</code>
+            <button
+              type="button"
+              hidden
+              data-success={t("agentPrompt.copied")}
+              data-failure={t("landing.start.failed")}
+            >
+              <CopyIcon />
+              <CheckIcon />
+              <span class="sr-only">{t("landing.start.command")}</span>
+            </button>
+          </div>
+          <span class="feedback" role="status"></span>
+        </div>
         <a href={prefix + "/start/quickstart/"}>{t("landing.start.manual")}</a>
         <a href={prefix + "/guides/bring-your-harness/"}>{t("landing.start.manualAgent")}</a>
         <a href={prefix + "/reference/sdk/"}>{t("landing.start.sdk")}</a>
@@ -74,13 +92,13 @@ const options = [
   </div>
 </section>
 <script>
-  for (const block of document.querySelectorAll("[data-instructions]")) {
+  for (const block of document.querySelectorAll("[data-copy]")) {
     const button = block.querySelector("button");
     const label = button?.querySelector("span");
     const details = block.querySelector("details");
     const code = block.querySelector("code");
     const status = block.querySelector(".feedback");
-    if (!(button && label && details && code && status)) continue;
+    if (!(button && label && code && status)) continue;
     const idle = label.textContent;
     let timer: ReturnType<typeof setTimeout>;
     button.hidden = false;
@@ -95,7 +113,7 @@ const options = [
       } catch {
         label.textContent = idle;
         button.classList.remove("copied");
-        details.open = true;
+        if (details) details.open = true;
         status.classList.remove("sr-only");
         status.textContent = button.dataset.failure ?? "";
         window.getSelection()?.selectAllChildren(code);
@@ -234,7 +252,7 @@ const options = [
   #start .primary:hover {
     background: #124983;
   }
-  .primary :global(svg) {
+  [data-copy] button :global(svg) {
     height: 1.08em;
     width: 1.08em;
     flex: none;
@@ -242,8 +260,8 @@ const options = [
   #start .primary.copied {
     background: #046d63;
   }
-  #start .primary[hidden],
-  .primary:not(.copied) :global(svg:nth-child(2)),
+  [data-copy] button[hidden],
+  [data-copy] button:not(.copied) :global(svg:nth-child(2)),
   .copied :global(svg:first-child) {
     display: none;
   }
@@ -288,13 +306,59 @@ const options = [
   .manual {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6em 1.4em;
-    font-size: 0.86em;
+    gap: 0.6em 1.2em;
+    font-size: 0.85em;
     justify-content: center;
     align-items: center;
     padding-block: 1.3em 1.6em;
     border-top: 1px dashed #93aab1;
     border-radius: 0 0 1.25rem 1.25rem;
+  }
+  .installer {
+    display: flex;
+    gap: 0.52rem 0.9rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    margin-bottom: 0.4rem;
+    font-weight: 560;
+  }
+  .command {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7em;
+    background: #102d52;
+    color: white;
+    border-radius: 0.55rem;
+    padding-left: 0.9em;
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+  .command code {
+    font: 0.9rem/1.4 var(--e-mono);
+    white-space: nowrap;
+  }
+  .command button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .command button:is(:hover, .copied) {
+    color: #81f8ce;
+  }
+  .installer .feedback:empty {
+    display: none;
+  }
+  @media (max-width: 380px) {
+    .command code {
+      font-size: 0.78rem;
+    }
+  }
+  .installer a {
+    font-weight: 450;
   }
   .manual a {
     color: #0d447e;

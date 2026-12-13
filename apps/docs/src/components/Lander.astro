@@ -2,7 +2,7 @@
 import Wordmark from "./Wordmark.astro";
 import Display from "./lander/Display.astro";
 import Examples from "./lander/Examples.astro";
-import Harbor from "./lander/Harbor.astro";
+import PatchCord from "./lander/PatchCord.astro";
 import Start from "./lander/Start.astro";
 import "../styles/landing.css";
 
@@ -30,8 +30,9 @@ const questions = [
 <div class="landing not-content">
   <nav class="mast wrap" aria-label="Gambi">
     <a class="logo" href={href("/")} aria-label={t("landing.nav.home")}><Wordmark /></a>
+    <a href={href("/how-it-works/")}>{t("landing.nav.how")}</a>
     <a href={href("/start/introduction/")}>{t("landing.nav.docs")}</a>
-    <a href="https://github.com/arthurbm/gambi">{t("landing.nav.github")}</a>
+    <a class="source" href="https://github.com/arthurbm/gambi">{t("landing.nav.github")}</a>
     <a
       class="language"
       href={other.href}
@@ -72,6 +73,25 @@ const questions = [
     </div>
   </header>
   <div class="stage"><Display /></div>
+  <aside class="underneath">
+    <div class="wrap">
+      <p>{t("landing.how.lede")}</p>
+      <a href={href("/how-it-works/")}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M7 7L2 12L7 17M17 7L22 12L17 17M14 4L10 20"></path>
+        </svg>
+        {t("landing.nav.how")}
+      </a>
+    </div>
+  </aside>
   <Examples />
   <Start />
   <section class="questions wrap" aria-labelledby="faq">
@@ -100,7 +120,7 @@ const questions = [
       }
     </div>
   </section>
-  <Harbor />
+  <PatchCord />
   <footer class="ed-footer">
     <div class="footer-grid">
       <div class="footer-brand">
@@ -109,6 +129,7 @@ const questions = [
       </div>
       <nav class="footer-col" aria-label={t("landing.footer.guides")}>
         <p class="footer-label">{t("landing.footer.guides")}</p>
+        <a href={href("/how-it-works/")}>{t("landing.nav.how")}</a>
         <a href={href("/start/quickstart/")}>{t("landing.footer.quickstart")}</a>
         <a href={href("/guides/bring-your-harness/")}>{t("landing.footer.bringAgent")}</a>
         <a href={href("/guides/patterns/")}>{t("landing.footer.patterns")}</a>

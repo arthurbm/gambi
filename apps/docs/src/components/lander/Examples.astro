@@ -35,7 +35,7 @@ const examples = [
             >
               <path d="M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16" />
             </svg>
-            {t("landing.examples.code")}
+            {key === "make" ? t("landing.examples.guide") : t("landing.examples.code")}
             <span class="sr-only"> — {t(`landing.examples.${key}`)}</span>
           </a>
         </article>

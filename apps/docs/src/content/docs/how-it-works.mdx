@@ -1,0 +1,187 @@
+---
+title: How Gambi works
+description: Follow a question to Bibi’s Qwen and a file back from Arthur’s Codex. See the code, the connections and what leaves each computer.
+template: splash
+---
+
+import DeskDiagram from '../../components/lander/DeskDiagram.astro';
+
+Your meetup app asks **Bibi’s Qwen** for a name and **Arthur’s Codex** to write an invitation to a file. Both requests go through Gambi. Try either one on its own.
+
+<DeskDiagram>
+  Bibi and Arthur connect their computers to the Gambi hub. Each computer opens a WebSocket to receive requests and send results back.
+</DeskDiagram>
+
+## Connect the computers
+
+**Use a trusted network.** The hub has no built-in authentication. Anyone who can reach it can send requests.
+
+<div class="desk-step">
+<div>
+
+**On the computer running your app**
+
+[Install Gambi](/start/installation/) and start the **hub**, the program that routes requests. In another terminal, create a **room**. This is where your app finds the connected tools.
+
+</div>
+<div>
+
+```bash wrap title="Terminal 1"
+gambi hub serve
+```
+
+```bash wrap title="Terminal 2"
+gambi room create --name "Workshop"
+```
+
+</div>
+</div>
+
+Replace `ABC123` with your room code and `192.168.1.10` with this computer’s network address. Each person installs Gambi and keeps their join command running.
+
+**Trying it on one machine?** Run `gambi hub serve --host 127.0.0.1` in the first terminal and use `127.0.0.1` in both join commands.
+
+## Qwen
+
+<div class="desk-step">
+<div>
+
+**On Bibi’s computer**
+
+Bibi already uses Qwen through Ollama. She picks the exact model name from `ollama list` and connects it as `bibi-qwen`. Ollama can stay on `localhost`.
+
+</div>
+<div>
+
+```bash wrap
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 --participant-id bibi-qwen \
+  --nickname Bibi --model qwen3:8b --no-specs
+```
+
+</div>
+</div>
+
+<div class="desk-step">
+<div>
+
+**In your app**
+
+The `model` field tells Gambi who should answer. Gambi forwards your question and returns an OpenAI-compatible response. Read the text in `choices[0].message.content`.
+
+[See how to choose other models](/reference/api/#model-routing)
+
+</div>
+<div>
+
+```bash wrap
+curl -sS http://127.0.0.1:3000/rooms/ABC123/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "bibi-qwen",
+    "messages": [{
+      "role": "user",
+      "content": "Suggest a short name for an AI meetup."
+    }]
+  }'
+```
+
+</div>
+</div>
+
+## Codex
+
+<div class="desk-step">
+<div>
+
+**On Arthur’s computer**
+
+Arthur [sets up Codex and its ACP adapter](/guides/bring-your-harness/#codex). The program that runs the agent is its **harness**. Gambi starts a new instance with Arthur’s local login. His existing chat stays outside the room.
+
+</div>
+<div>
+
+```bash wrap
+mkdir gambi-workshop && gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 --participant-id arthur-codex \
+  --nickname Arthur --harness codex \
+  --workspace ./gambi-workshop --no-specs
+```
+
+</div>
+</div>
+
+**Use an empty folder with no secrets.** When a file changes, Gambi can send a snapshot of the entire folder, including files that were already there. The workspace does not isolate the process.
+
+<div class="desk-step">
+<div>
+
+**In your app**
+
+Run `npm install gambi-sdk`, save the example as `app.mjs` and run `node app.mjs` with Node.js 22 or later.
+
+The app opens a session and listens for events. Once it receives `harness.connected`, it sends the task once using the agent’s protocol (ACP).
+
+If Codex writes `invite.md`, the app reads the file contents from `harness.artifact`. This example waits up to two minutes for the file.
+
+Keep the folder dedicated to this test. The event describes a folder shared across the agent’s sessions. A filename alone cannot tell you which session wrote it.
+
+[Learn about sessions and files](/guides/bring-your-harness/)
+
+</div>
+<div>
+
+```js wrap title="app.mjs"
+import { createClient } from "gambi-sdk";
+
+const client = createClient({ hubUrl: "http://127.0.0.1:3000" });
+const { harness } = client;
+const room = "ABC123";
+const agent = "arthur-codex";
+const sessionId = crypto.randomUUID();
+const signal = AbortSignal.timeout(120_000);
+const text = "Write an AI meetup invitation in invite.md.";
+let sent = false;
+let file;
+
+try {
+  await harness.openSession(room, agent, sessionId);
+  const events = harness.attach(room, agent, { signal });
+  for await (const event of events) {
+    if (!sent && event.type === "harness.connected") {
+      sent = true;
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "session/prompt",
+        params: { sessionId, prompt: [{ type: "text", text }] },
+      });
+    }
+    if (sent && event.type === "harness.artifact") {
+      file = event.files.find(f => f.path === "invite.md");
+      if (file) break;
+    }
+  }
+  if (!file) throw new Error("No invitation received");
+  console.log(file.content);
+} finally {
+  await harness.closeSession(room, agent, sessionId)
+    .finally(() => client.close());
+}
+```
+
+</div>
+</div>
+
+## What passes through the hub
+
+| From | What travels | What stays on the computer |
+| --- | --- | --- |
+| Bibi | Model details, provider address, question and answer. | Ollama, Qwen’s model weights and the configured provider credentials. |
+| Arthur | Session messages, events and copies of workspace files. | The Codex process, Arthur’s login and the original files. |
+
+Apps attached to an agent can see events across its sessions from the moment they attach. Gambi does not replay history. If a tool uses a cloud service, the request can leave your network and count toward the tool owner’s quota.
+
+For other combinations, see the [usage patterns](/guides/patterns/) and the [SDK reference](/reference/sdk/).

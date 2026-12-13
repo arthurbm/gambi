@@ -214,9 +214,9 @@ Show how people connect the tools they already use to an app the visitor can bui
 ### Composition
 
 - Use the same hand-drawn wordmark for the site title, the connection in the illustration and the footer. Keep Archivo for reading and JetBrains Mono for the instructions a visitor can copy.
-- The landing has its own palette in `src/styles/landing.css`. Navy ink on pale blue paper becomes pale ink on navy at night. The illustration changes the sky, water, skyline, and light on the water with the selected theme. Tool labels and the app window stay readable in both.
-- Keep the app above the Gambi wordmark, with a person and their own computer on each side. Leave the middle of the water clear for the exchanges. Keep the tool names, ownership, status and captions in HTML so they can be translated.
-- The sky, waterfront, desktop and playback strip span the viewport. The central figure controls the scale of the people and computers. Keep the sides of the SVG visible, then clip at the edge of the stage. Check that the scene stays centered on a wide screen.
+- The landing has its own palette in `src/styles/landing.css`. Navy ink on pale blue paper becomes pale ink on navy at night. Light in the workshop and the Recife skyline through the window change with the theme.
+- Keep the app above the Gambi wordmark, between Bibi’s and Arthur’s laptops. Make it easy to follow the cables from the app through Gambi to each tool. Keep the tool names, ownership, status and captions in HTML so they can be translated.
+- Build the shared workbench in layers. The window sits behind the painted portraits, the computers cast shadows on the desk, and books and coffee frame the foreground. Keep the sides of the SVG visible, then clip at the edge of the stage. The table and playback strip extend to both edges of the viewport.
 - At 610px and below, raise the app window and bring the computers closer. Adjust the SVG groups in `People.astro` alongside the button positions in `Display.astro`. Check the longest labels in both locales at 320px.
 - The landing lives at `/` and `/pt-br/`. The titles and descriptions come from each index page. Translate the interface in `src/content/i18n/` and the two copyable prompts in `src/prompts.ts`.
 
@@ -224,11 +224,13 @@ Show how people connect the tools they already use to an app the visitor can bui
 
 Bibi and Arthur connect independently. The app asks Bibi’s model a question, then receives a file from Arthur’s agent in a separate exchange. The visitor can watch the full sequence, pause it or replay either exchange by selecting a laptop. The scene is a browser simulation. Keep the label visible in every state.
 
-Use the shared clock in `lander/motion.ts` for gestures, scenery and canvas strokes. Timing and results live in `timeline.ts`. Trace each request through the wordmark to its destination and carry the result back. Show one caption at a time. With reduced motion or JavaScript disabled, start on the completed illustration with both results visible.
+Use the shared clock in `lander/motion.ts` for the scenery, screen light and signals on the cables. Timing and results live in `timeline.ts`. Keep the portraits steady and move the surrounding layers at different speeds. Trace each request through the wordmark to its destination and carry the result back. Show one caption at a time. With reduced motion or JavaScript disabled, start on the completed illustration with both results visible.
 
 ### After the illustration
 
-Each illustrated example opens a guide. Keep the title, description and link visible before interaction. The lighthouse marks the first setup steps and the harbor leads into the footer. Let the visitor try Gambi on one machine or integrate it into an existing project. Keep the full instructions available for review and manual copying. Explain what runs where, who can connect, which sessions and files are visible, and whose usage is billed.
+Name the OpenAI-compatible API and the Gambi SDK below the scene. Link to the localized `how-it-works` page here and in the navigation. Its `DeskDiagram.astro` reuses the portraits and shows which machine opens each connection. Keep both routes, their copyable examples and the comparison of what crosses the hub visible without interaction.
+
+Each illustrated example opens a guide. Keep the title, description and link visible before interaction. Let visitors try Gambi on one machine or integrate it into an existing project. Keep both prompts available for review and manual copying, with an installation command and links to the guides. Explain what runs where, who can connect, which sessions and files are visible, and whose usage is billed.
 
 ### Checking changes
 

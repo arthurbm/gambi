@@ -1,13 +1,13 @@
 # Gambi
 
-Gambi is a local-first hub for sharing OpenAI-compatible LLM endpoints across a trusted local network. This file is the glossary for the project's domain language. Use these terms exactly when writing issues, plans, ADRs, tests, or code identifiers.
+Gambi is a local-first hub for sharing models and harnesses across a trusted local network. This file is the glossary for the project's domain language. Use these terms exactly when writing issues, plans, ADRs, tests, or code identifiers.
 
 ## Language
 
 ### Core domain
 
 **Hub**:
-The central process (`gambi hub serve`) that holds the registry of rooms and participants and dispatches inference traffic.
+The central process (`gambi hub serve`) that holds the registry of rooms and participants and routes inference requests and harness messages.
 _Avoid_: Server, gateway, broker.
 
 **Managed hub**:
@@ -20,11 +20,14 @@ A named scope (identified by a short `code`) that groups participants under shar
 _Avoid_: Channel, session, group.
 
 **Participant**:
-A registered entry inside a room representing one model endpoint contributed by one machine. Identified by a stable `participantId`.
+A registered entry in a room with a stable `participantId`. Each entry is a **Model participant** or a **Harness participant**. A person can register several participants on the same machine.
 _Avoid_: Node, peer, agent, worker.
 
+**Model participant**:
+A participant that contributes one named model from a provider. The participant runtime calls that provider on behalf of the room.
+
 **Provider**:
-The actual LLM backend (Ollama, vLLM, OpenRouter, OpenAI, etc.) sitting behind a participant on its own machine. The hub never talks to the provider directly — only through the participant's tunnel.
+The local or remote LLM backend (Ollama, vLLM, OpenRouter, OpenAI, etc.) that the participant runtime calls. The hub never talks to the provider directly.
 _Avoid_: Backend, upstream, model server (when referring to the runtime; use **Model** for the named model itself).
 
 **Participant runtime**:
@@ -32,7 +35,7 @@ The process on a participant's machine (`gambi participant join`) that registers
 _Avoid_: Client, agent, daemon.
 
 **Model**:
-A named model exposed by a provider (e.g. `llama3.1:8b`, `gpt-4.1`). A participant exposes one or more models; routing selects participants by participant ID, model name, or wildcard.
+A named model exposed by a provider (e.g. `llama3.1:8b`, `gpt-4.1`). Routing selects model participants by participant ID, model name, or wildcard.
 _Avoid_: Engine.
 
 ### Transport
@@ -95,8 +98,11 @@ One conversation inside a harness, running in a **Workspace**, with its own nati
 _Avoid_: Session (bare), thread, chat.
 
 **Workspace**:
-The folder on a participant's machine where a harness session runs and from which its artifacts are collected. It belongs to the participant runtime; the hub never sees it. A participant may point a harness at a folder of their own; otherwise the runtime creates an empty one.
+The folder on the participant's machine where harness sessions run. The participant can choose a folder or let the runtime create an empty one. The folder stays on that machine. Copies of its files can pass through the hub as **Artifacts**.
 _Avoid_: Sandbox (implies isolation Gambi does not provide), cwd, working dir.
+
+**Artifact**:
+A snapshot of the files in a participant's **Workspace** sent as a `harness.artifact` event. Each snapshot replaces the previous one. Sessions on the same participant can share a workspace, so the event's `sessionId` does not identify which session wrote a file.
 
 Orchestration vocabulary (orchestrator, steerer, squad, dispatch, draft, decision, challenge, return) belongs to the experiences built on top of Gambi and lives in the `CONTEXT.md` of [gambiarra-lab](https://github.com/arthurbm/gambiarra-lab). No code in this repo uses those terms.
 
@@ -104,12 +110,12 @@ Orchestration vocabulary (orchestrator, steerer, squad, dispatch, draft, decisio
 
 - A **Hub** holds many **Rooms**.
 - A **Room** contains zero-to-many **Participants**.
-- A **Participant** wraps exactly one **Provider** and exposes one or more **Models**, via its **Tunnel**.
+- A **Model participant** exposes one **Model** from one **Provider** via its **Tunnel**.
 - Every inference request enters through the **Inference plane**, is routed by **Model selector** to one **Participant**, and is dispatched into that participant's **Tunnel**.
 - Every operational call (create room, register participant, watch events, attach to a harness) goes through the **Management plane**.
 - A **Participant** has one **Status**, derived from its **Tunnel**; it receives routes only when `online`.
-- A **Harness participant** is a **Participant**; it holds one-to-many **Harness sessions**.
-- A **Harness session** runs in exactly one **Workspace**; a **Workspace** lives on the participant's machine and never on the hub.
+- A **Harness participant** can hold several **Harness sessions**.
+- A **Harness session** runs in one **Workspace**. Its **Artifacts** reach attached apps through the **Hub**.
 
 ## Example dialogue
 

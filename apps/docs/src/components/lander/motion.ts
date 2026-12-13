@@ -1,5 +1,5 @@
-import { createInk } from "./ink";
-import { chapters, duration, type Phase, phaseAt } from "./timeline";
+import { chapters, duration, exchanges, type Phase, phaseAt } from "./timeline";
+import { connectWires } from "./wires";
 
 const icons = {
   joining: "M4 12h.2M12 12h.2M20 12h.2",
@@ -36,70 +36,41 @@ function phaseRenderer(
   };
 }
 
-// One clock for gesture, ink and scenery. Seeking or pausing freezes them together.
+// Pan towards the active laptop and settle back at the end of each exchange.
+// Hands, faces, labels and cables stay on one still focal plane. The window and
+// foreground pass in opposite directions, all on the same clock as the signals.
 function illustration(root: HTMLElement) {
-  const group = (selector: string) => root.querySelector<SVGGElement>(selector);
-  const steam = group(".steam");
-  const flock = group(".flock");
-  const boat = group(".boat");
-  const reflections = root.querySelectorAll(".foam");
-  const glint = group("#glint");
-  const heads = [group("#bibiHead"), group("#arthurHead")];
-  const gaze = [group("#bibiGaze"), group("#arthurGaze")];
-  const earring = group("#hoop");
-  const chin = group("#thinking");
-  const secondHand = group("#bibiFarHand");
-  const hands = [group("#bibiHand"), group("#arthurHand")];
-  const eyes = Array.from(root.querySelectorAll<SVGElement>(".blink"));
-  return (t: number) => {
-    const pulse = (start: number, length: number) =>
-      Math.sin(Math.PI * Math.min(1, Math.max(0, (t - start) / length)));
-    const lift = Math.sin(t * 2);
+  const steam = root.querySelector(".steam");
+  const screens = root.querySelectorAll(".reflection");
+  const skyline = root.querySelector(".skyline");
+  const street = root.querySelector(".street");
+  const foreground = root.querySelector(".foreground");
+
+  const pulse = (time: number, start: number, end: number) => {
+    if (time <= start || time >= end) {
+      return 0;
+    }
+    return Math.sin((Math.PI * (time - start)) / (end - start)) ** 2;
+  };
+
+  return (time: number) => {
+    const lift = Math.sin(time * 2);
     steam?.setAttribute(
       "transform",
-      `translate(${lift * 3} ${-4 + 4 * Math.cos(t * 2)})`
+      `translate(${lift * 3} ${-4 + 4 * Math.cos(time * 2)})`
     );
     steam?.setAttribute("opacity", String(0.55 + lift * 0.24));
-    boat?.setAttribute(
-      "transform",
-      `translate(${463 + 1.5 * t} ${341 + lift * 2}) scale(.8) rotate(${lift * 3})`
-    );
-    for (const layer of reflections) {
-      layer.setAttribute("transform", `translate(${lift * 5} 0)`);
-    }
-    const shine = pulse(10.2, 2.8) + pulse(14.3, 1.5);
-    glint?.setAttribute("transform", `translate(${shine * 12} 0)`);
-    glint?.setAttribute("opacity", String(0.35 + shine * 0.6));
-    if (flock) {
-      flock.style.translate = `${t * 3}px ${Math.sin(t * 0.95) * 7}px`;
-    }
-    const typingBibi = pulse(5.2, 4.1);
-    secondHand?.setAttribute(
-      "transform",
-      `rotate(${typingBibi * 6 * Math.cos(t * 19)} 128 396)`
-    );
-    earring?.setAttribute(
-      "transform",
-      `rotate(${Math.sin(t * 4) * 5} 133 169)`
-    );
-    chin?.setAttribute("transform", `rotate(${pulse(10.5, 4.8) * 2} 62 386)`);
-    for (const [i, head] of heads.entries()) {
-      const typing = i === 0 ? typingBibi : pulse(10.5, 4.8);
-      const nod =
-        typing * 3.5 - 2 * pulse(i * 1.4, 2.4) + Math.sin(t * 1.8 + i) * 0.45;
-      head?.setAttribute("transform", `rotate(${nod} 112 233)`);
-      hands[i]?.setAttribute(
-        "transform",
-        `translate(${typing * 3} ${typing * 4 * Math.sin(t * 19)})`
-      );
-      const glance = i === 0 ? pulse(8.5, 1.9) : pulse(13.9, 2);
-      gaze[i]?.setAttribute(
-        "transform",
-        `translate(${1.5 * glance} ${typing - 1.8 * glance})`
-      );
-      const blink = pulse(2 + 3 * i, 0.2) + pulse(9 + 4 * i, 0.2);
-      eyes[i].style.transform = `scaleY(${1 - 0.95 * blink})`;
-    }
+
+    let pan = 0;
+    screens.forEach((screen, i) => {
+      const { request, reply } = exchanges[i];
+      pan += (i === 0 ? -1 : 1) * pulse(time, request[0], reply[1]);
+      const light = pulse(time, request[1] - 0.5, reply[0] + 0.7);
+      screen.setAttribute("opacity", String(0.24 * light));
+    });
+    skyline?.setAttribute("transform", `translate(${pan * 16} 0)`);
+    street?.setAttribute("transform", `translate(${pan * 9} 0)`);
+    foreground?.setAttribute("transform", `translate(${pan * -12} 0)`);
   };
 }
 
@@ -122,13 +93,12 @@ function savedPause() {
 export function mountDemo(root: HTMLElement) {
   const get = (s: string) => root.querySelector<HTMLElement>(s);
   const all = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s));
-  const canvas = root.querySelector("canvas");
+  const scene = get(".scene");
   const app = get(".receipt"),
-    mark = get(".brand"),
     deck = get(".deck");
   const play = get(".watch"),
     icon = play?.querySelector("path");
-  if (!(canvas && app && mark && deck && play && icon)) {
+  if (!(scene && app && deck && play && icon)) {
     return;
   }
 
@@ -141,7 +111,7 @@ export function mountDemo(root: HTMLElement) {
   const [model, agent] = all(".item").map((item, i) =>
     phaseRenderer(item, app, stations[i])
   );
-  const ink = createInk(canvas, app, mark, stations);
+  const wires = connectWires(root);
   const pose = illustration(root);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !(reduce.matches || savedPause());
@@ -170,7 +140,7 @@ export function mountDemo(root: HTMLElement) {
       const ratio = Math.min(1, Math.max(0, (time - start) / (end - start)));
       bar.style.transform = `scaleX(${ratio})`;
     });
-    ink.draw(time);
+    wires.draw(time);
     pose(time);
   };
 
@@ -243,7 +213,7 @@ export function mountDemo(root: HTMLElement) {
     playing = !reduce.matches;
     time = playing ? 0 : duration;
     update();
-    play.focus({ preventScroll: true });
+    (reduce.matches ? steps[0] : play)?.focus({ preventScroll: true });
   });
   reduce.addEventListener("change", () => {
     if (!reduce.matches) {
@@ -256,23 +226,18 @@ export function mountDemo(root: HTMLElement) {
   });
   document.addEventListener("visibilitychange", update);
   deck.hidden = false;
-  ink.resize();
+  wires.resize();
   update();
   const size = new ResizeObserver(() => {
-    ink.resize();
+    wires.resize();
     render();
   });
-  size.observe(canvas);
-  size.observe(app);
-  // Repaint a paused stroke against the new sky, too.
-  new MutationObserver(() => ink.draw(time)).observe(document.documentElement, {
-    attributeFilter: ["data-theme"],
-  });
+  size.observe(scene);
   new IntersectionObserver(
     ([entry]) => {
       visible = entry.intersectionRatio >= 0.5;
       update();
     },
     { threshold: 0.5 }
-  ).observe(canvas);
+  ).observe(scene);
 }

@@ -1,119 +1,159 @@
 ---
-import Bibi from "./Bibi.astro";
-import Arthur from "./Arthur.astro";
+import arthur from "../../assets/lander/arthur.webp";
+import bibi from "../../assets/lander/bibi.webp";
+
+const seats = [
+  { id: "left", portrait: bibi, x: -29, face: 245, hand: 175, screen: 325 },
+  { id: "right", portrait: arthur, x: 729, face: 980, hand: 1029, screen: 878 },
+] as const;
 ---
 
 <svg class="people" aria-hidden="true" viewBox="0 0 1200 492">
   <defs>
-    <pattern
-      id="thread"
-      width="7"
-      height="8"
-      patternUnits="userSpaceOnUse"
-      patternTransform="rotate(26)"
-    >
-      <path d="M1 0V8" stroke="#09264c" stroke-width="2" opacity=".36"></path>
-    </pattern>
-    <pattern
-      id="lines"
-      width="9"
-      height="9"
-      patternUnits="userSpaceOnUse"
-      patternTransform="rotate(50)"
-    >
-      <path d="M1 0V9" stroke="#ff9459" stroke-width="1.5"></path>
-    </pattern>
-    <linearGradient id="oak" x2=".2" y2="1">
-      <stop stop-color="#fff0bf"></stop><stop offset="1" stop-color="#ffb658"></stop>
+    <radialGradient id="screenLight">
+      <stop stop-color="#fff6c1"></stop>
+      <stop offset="1" stop-color="#fff7cc" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id="contact">
+      <stop stop-color="#331226" stop-opacity=".82"></stop>
+      <stop offset=".73" stop-color="#692219" stop-opacity=".47"></stop>
+      <stop offset="1" stop-color="#6f2d16" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="oak" x2="0" y2="1">
+      <stop stop-color="var(--oak-light)"></stop>
+      <stop offset=".55" stop-color="var(--oak-mid)"></stop>
+      <stop offset="1" stop-color="var(--oak-edge)"></stop>
     </linearGradient>
-    <pattern id="wood" width="420" height="32" patternUnits="userSpaceOnUse">
+    <linearGradient id="windowLight">
+      <stop stop-color="#fff3b3" stop-opacity="0"></stop>
+      <stop offset=".5" stop-color="#fff4ba" stop-opacity=".68"></stop>
+      <stop offset="1" stop-color="#fff3b3" stop-opacity="0"></stop>
+    </linearGradient>
+    <pattern id="wood" width="620" height="41" patternUnits="userSpaceOnUse">
       <path
-        d="M0 10Q130 17 270 11T420 13M0 25Q90 21 125 24T420 20"
-        stroke="#c06731"
-        stroke-width="1.6"
+        d="M-10 10Q76 12 128 9T265 7Q310 8 400 11Q476 14 630 10M-10 25Q158 20 186 22T344 27T630 25"
+        stroke="#8e421d"
+        stroke-width="1.3"
         fill="none"></path>
+      <path d="M20 15Q65 12 124 14L295 12Q162 19 20 15M317 34Q391 29 513 33L604 36Z" fill="#ffe8aa"
+      ></path>
+      <path
+        d="M11 29L143 27L118 31ZM429 5L585 6L490 8ZM309 16Q401 19 436 17Q430 21 306 17"
+        fill="#a34323"></path>
     </pattern>
+    <linearGradient id="leaf" x1=".06" y1=".83" x2=".51" y2=".07">
+      <stop stop-color="#102842"></stop>
+      <stop offset=".69" stop-color="currentColor"></stop>
+      <stop offset="1" stop-color="#68b394"></stop>
+    </linearGradient>
     <g id="frond">
       <path
         fill="currentColor"
         d="M0 0C-22-98 2-187 89-224Q81-158 54-119L48-146 48-112Q27-65 14-53L13-82 10-46Z"></path>
-      <path fill="#a8ebac" opacity=".32" d="M0 0Q12-163 89-224Q19-128 0 0"></path>
+      <path fill="url(#leaf)" opacity=".72" d="M0 0Q12-163 89-224Q19-128 0 0"></path>
       <path
         d="M6-51L-5-89M14-93L1-125M23-124L16-156M32-149L30-170M22-118L42-134M10-71L27-93M43-172L70-195"
         fill="none"
         stroke="#8add99"
         stroke-width="2"
-        opacity=".42"></path>
+        opacity=".25"></path>
     </g>
     <g id="foliage">
       <use href="#frond" color="#145367" transform="rotate(-45) scale(1.4)"></use>
-      <use href="#frond" color="#1e8282" transform="rotate(11) scale(.84 1.15)"></use>
+      <use href="#frond" color="#258476" transform="rotate(15) scale(.84 1.15)"></use>
       <use href="#frond" color="#0a4056" transform="rotate(-68) scale(1.3)"></use>
       <use href="#frond" color="#0f6566" transform="rotate(-6) scale(1.15 .72)"></use>
       <use href="#frond" color="#1b8577" transform="rotate(-82) scale(.92)"></use>
       <use href="#frond" color="#0b344d" transform="rotate(39) scale(.7)"></use>
     </g>
+    <linearGradient id="ceramic">
+      <stop stop-color="#142d4a"></stop>
+      <stop offset=".19" stop-color="#145765"></stop>
+      <stop offset=".76" stop-color="#2da59e"></stop>
+      <stop offset="1" stop-color="#7bbca8"></stop>
+    </linearGradient>
+    <linearGradient id="pages" x2=".05" y2="1">
+      <stop stop-color="#a15732"></stop>
+      <stop offset=".45" stop-color="#ffcf84"></stop>
+      <stop offset="1" stop-color="#fff2c0"></stop>
+    </linearGradient>
   </defs>
-  <g class="still-life">
-    <use href="#foliage" transform="translate(-228 411) scale(1.2)"></use>
-    <use href="#foliage" transform="translate(1456 404) scale(-1.25 .98)"></use>
+
+  <g class="still-life greenery">
+    <use href="#foliage" transform="translate(-212 417) scale(1.28)"></use>
+    <use href="#foliage" transform="translate(1442 408) scale(-1.32 1.06)"></use>
     <use href="#foliage" transform="translate(-421 400) scale(-1 .74)"></use>
     <use href="#foliage" transform="translate(1674 412) scale(1.3)"></use>
   </g>
 
   <g id="table">
-    <!-- The tabletop lines continue across the entire frame. -->
-    <path d="M-4000 400H5200V510H-4000Z" fill="url(#oak)"></path>
-    <rect x="-4000" width="9200" y="406" height="94" fill="url(#wood)" opacity=".32"></rect>
-    <path d="M-4000 400H5200V410H-4000Z" fill="#fff0c7"></path>
-    <path
-      d="M-200 423L332 416 141 426ZM620 451L974 444 1124 456ZM-30 475L455 465 391 472ZM1212 480L741 470 815 481Z"
-      fill="#f2a355"
-      opacity=".7"></path>
-    <path d="M-4000 487H5200V502H-4000Z" fill="#d88049"></path>
-    <path
-      d="M15 420L390 426 466 451 0 456ZM1150 418L890 422 706 453 1200 461Z"
-      fill="#c86e3c"
-      opacity=".65"></path>
+    <!-- Long grain and the bevel continue to the viewport edge. -->
+    <path d="M-4000 400H5200V500H-4000Z" fill="url(#oak)"></path>
+    <path d="M-4000 400H5200V404H-4000Z" fill="var(--edge-light)"></path>
+    <path d="M145 400H1155L952 484H89Z" fill="url(#windowLight)" opacity=".68"></path>
+    <rect x="-4000" y="402" width="9200" height="85" fill="url(#wood)" opacity=".24"></rect>
+    <path d="M-4000 484H5200V500H-4000Z" fill="#823e25"></path>
+    <path d="M-4000 484H5200V487H-4000Z" fill="#ffd799"></path>
+    <path d="M-4000 487H5200V490H-4000Z" fill="#ca6536"></path>
   </g>
-  <g id="left"><Bibi /></g>
-  <g id="right"><Arthur /></g>
-  <g class="still-life">
-    <g transform="translate(-86 455)">
-      <ellipse cx="-13" cy="1" rx="79" ry="9" fill="#b16032" opacity=".55"></ellipse>
-      <path d="M-40-60Q-73-66-66-39Q-63-25-37-24" fill="none" stroke="#16475e" stroke-width="12"
+  <!-- Contact shadows belong to the seated plane, separate from the foreground. -->
+  {
+    seats.map(({ id, portrait, x, face, hand, screen }) => (
+      <g {id}>
+        <ellipse cx={x + 250} cy="449" rx="281" ry="28" fill="url(#contact)" opacity=".72" />
+        <ellipse cx={x + 250} cy="456" rx="250" ry="9" fill="url(#contact)" />
+        <ellipse cx={screen} cy="457" rx="131" ry="7" fill="url(#contact)" />
+        <image href={portrait.src} width="500" height="500" {x} y="-10" />
+        <g class="reflection" opacity="0" fill="url(#screenLight)">
+          <ellipse cx={face} cy="218" rx="83" ry="68" />
+          <ellipse cx={hand} cy="420" rx="53" ry="29" />
+        </g>
+      </g>
+    ))
+  }
+  <g class="still-life foreground">
+    <g class="coffee">
+      <ellipse cx="-7" cy="-3" rx="93" ry="13" fill="url(#contact)"></ellipse>
+      <ellipse cx="-1" cy="-3" rx="57" ry="8" fill="#5b281c"></ellipse>
+      <ellipse cx="-1" cy="-7" rx="57" ry="7.5" fill="#b7743b"></ellipse>
+      <path d="M-40-60Q-73-66-66-39Q-63-25-37-24" fill="none" stroke="#14394b" stroke-width="13"
       ></path>
-      <path d="M-48-61Q-67-63-68-46" stroke="#63bdb4" stroke-width="4" fill="none"></path>
-      <path d="M-46-78H44L36-10Q35 5 2 5Q-33 5-37-8Z" fill="#116387"></path>
-      <path d="M-25-77H43L35-12Q32-3 9-2Q-23-2-22-8Z" fill="#1c999e"></path>
+      <path d="M-48-61Q-67-63-68-46" stroke="#63bdb4" stroke-width="3" fill="none"></path>
+      <path d="M-46-78H44L36-10Q35 5 2 5Q-33 5-37-8Z" fill="url(#ceramic)"></path>
+      <path d="M-38-14Q-8-5 37-15Q39 5 3 4Q-32 5-38-14" fill="#0a3a46" opacity=".52"></path>
       <path d="M-46-78H44L42-68Q21-59-44-68Z" fill="#0f375b"></path>
       <ellipse cy="-78" rx="45" ry="8" fill="#402332" stroke="#e3fcde" stroke-width="4"></ellipse>
+      <path d="M-34-77Q-19-84 23-81Q-22-81-25-75Z" fill="#b56542"></path>
       <path d="M-10-39q7-14 16 0q10-14 17 0q-2 7-17 19q-16-11-16-19" fill="#ffedb2"></path>
-      <path d="M31-60l-3 23" stroke="#82e0c4" stroke-width="4" stroke-linecap="round"></path>
+      <path d="M31-60l-3 23" stroke="#b5eee6" stroke-width="4" stroke-linecap="round" opacity=".66"
+      ></path>
       <g
         class="steam"
         stroke="#fff9eb"
         opacity=".78"
-        stroke-width="4"
+        stroke-width="3"
         stroke-linecap="round"
         fill="none"
       >
         <path d="M-9-93C-27-117 9-120-14-144M10-102C-3-123 29-124 10-161"></path>
       </g>
     </g>
-    <g transform="translate(1304 454)">
-      <ellipse cx="20" rx="121" ry="10" fill="#a54229" opacity=".4"></ellipse>
-      <path d="M-80-27H113V0H-80Q-101-14-80-27" fill="#094172"></path>
-      <path d="M-78-22H112V-6H-78Q-89-13-78-22" fill="#ffe5a2"></path>
-      <path d="M-63-16H97M-37-10H113" stroke="#dd944a" stroke-width="2"></path>
-      <path d="M-61-56H117Q133-41 117-28H-61Z" fill="#dd3e21"></path>
-      <path d="M-61-51H115Q125-42 115-34H-61Z" fill="#fff1bd"></path>
-      <path d="M-29-41H-13L-9-9-19-16-25-7Z" fill="#1e8e88"></path>
-      <g transform="translate(4 -65) rotate(-6)">
+    <g class="books">
+      <ellipse cx="20" rx="153" ry="14" fill="url(#contact)"></ellipse>
+      <path d="M-80-27H113V0H-80Q-101-14-80-27" fill="#0b3054"></path>
+      <path d="M-78-22H112V-6H-78Q-89-13-78-22" fill="url(#pages)"></path>
+      <path d="M-63-16H97M-37-10H113" stroke="#ad5127" stroke-width="1.3" opacity=".65"></path>
+      <path d="M-61-56H117Q133-41 117-28H-61Z" fill="#aa301d"></path>
+      <path d="M-61-51H115Q125-42 115-34H-61Z" fill="url(#pages)"></path>
+      <path d="M-61-56L-45-62H121L117-56Z" fill="#f28143"></path>
+      <path d="M-30-43H-16L-8-11-16-17-24-8Z" fill="#9e602b"></path>
+      <path d="M-31-43H-17L-13-7-24-14-29-6Z" fill="#156966"></path>
+      <path d="M-63-59L87-59" stroke="#5a291c" stroke-width="4" opacity=".45"></path>
+      <g transform="translate(-1 -68) rotate(-4)">
         <rect x="-49" y="-5" width="127" height="11" rx="2" fill="#ffb426"></rect>
         <path d="M-49-5L-72 1-49 6Z" fill="#ffe8aa"></path>
         <path d="M-62-2L-72 1-62 3" fill="#122e54"></path>
-        <path d="M-47 3H65" stroke="#e16d1f" stroke-width="5"></path>
+        <path d="M-47 3H65" stroke="#d46721" stroke-width="5"></path>
         <path d="M57-5H69V6H57Z" fill="#346083"></path>
         <path d="M69-5H78V6H69Z" fill="#fe6951"></path>
       </g>
@@ -123,18 +163,40 @@ import Arthur from "./Arthur.astro";
 
 <style>
   .people {
+    --oak-light: #f5bb75;
+    --oak-mid: #e5a25a;
+    --oak-edge: #af5830;
+    --edge-light: #ffdf9d;
     position: absolute;
     bottom: 0;
     width: 100%;
     overflow: visible;
     pointer-events: none;
   }
-  #right {
-    transform: translateX(1200px) scaleX(-1);
+  :global([data-theme="dark"]) .people {
+    --oak-light: #a65c3d;
+    --oak-mid: #9d5a38;
+    --oak-edge: #6c3531;
+    --edge-light: #efb35f;
   }
-  .people :global(.blink) {
-    transform-box: fill-box;
-    transform-origin: center;
+  :global([data-theme="dark"]) .greenery {
+    opacity: 0.64;
+  }
+  :global([data-theme="dark"]) .people image {
+    filter: brightness(0.93) saturate(0.96);
+  }
+  /* Pull the objects in front of the sleeves when there's no side margin. */
+  .foreground {
+    --inset: clamp(0px, 98px + 50cqw - 50vw, 98px);
+  }
+  .coffee {
+    transform: translate(calc(-42px + var(--inset)), 466px);
+  }
+  .books {
+    transform: translate(calc(1260px - var(--inset)), 466px);
+  }
+  .reflection {
+    mix-blend-mode: screen;
   }
   @container (max-width: 610px) {
     .still-life {
@@ -147,7 +209,7 @@ import Arthur from "./Arthur.astro";
       transform: translate(-58px, -77px) scale(1.14);
     }
     #right {
-      transform: translate(1258px, -77px) scale(-1.14, 1.14);
+      transform: translate(-110px, -77px) scale(1.14);
     }
   }
 </style>

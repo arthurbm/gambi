@@ -1,7 +1,8 @@
 ---
 import Wordmark from "../Wordmark.astro";
 import People from "./People.astro";
-import Waterfront from "./Waterfront.astro";
+import Wires from "./Wires.astro";
+import Workshop from "./Workshop.astro";
 
 const { t } = Astro.locals;
 const rows = [
@@ -33,7 +34,7 @@ const labels = [
 
 <figure id="how" data-demo>
   <div class="scene" id="wiring">
-    <Waterfront />
+    <Workshop />
     <People />
     <button
       type="button"
@@ -82,7 +83,7 @@ const labels = [
         ))
       }
     </div>
-    <canvas id="ink" aria-hidden="true"></canvas>
+    <Wires />
   </div>
 
   <figcaption class="story">
@@ -136,13 +137,6 @@ const labels = [
     z-index: 0;
     height: 41cqw;
   }
-  canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
   .scene::after {
     content: "";
     position: absolute;
@@ -154,13 +148,11 @@ const labels = [
     mask-image: linear-gradient(transparent, #000 35%);
     z-index: 1;
   }
-  #ink {
-    z-index: 2;
-  }
+
   .station {
     position: absolute;
-    top: 63.8%;
-    width: 17%;
+    top: 63.55%;
+    width: 13.25%;
     height: 21%;
     display: flex;
     align-items: center;
@@ -179,10 +171,10 @@ const labels = [
     font-size: 2.04cqw;
   }
   #bibi {
-    left: 18.45%;
+    left: 20.6%;
   }
   #arthur {
-    right: 18.45%;
+    right: 20.8%;
   }
   .brand {
     width: 14.8%;
@@ -191,13 +183,21 @@ const labels = [
     left: 42.6%;
     color: #0b2a54;
     z-index: 3;
+    --outline: #fff;
+    filter: drop-shadow(0 2px 0 #10224430);
+  }
+  :global([data-theme="dark"]) .brand {
+    color: #ecf8ff;
+    --outline: #0b2a54;
   }
   .brand :global(svg) {
     width: 100%;
+    filter: drop-shadow(1px 0 var(--outline)) drop-shadow(-1px 0 var(--outline))
+      drop-shadow(0 1px var(--outline)) drop-shadow(0 -1px var(--outline));
   }
   .receipt {
     position: absolute;
-    top: 5%;
+    top: 2.4%;
     left: 33.85%;
     width: 32.3%;
     font-size: 2.22cqw;
@@ -205,7 +205,9 @@ const labels = [
     border-radius: 1.2cqw;
     color: #0b2a54;
     border: 1.5px solid #0b2a54;
-    box-shadow: 0 0.45cqw 0 #122e56;
+    box-shadow:
+      0 0.45cqw 0 #122e56,
+      0 0.87cqw 1.8cqw #10274925;
     overflow: hidden;
     z-index: 3;
     line-height: 1.24;
@@ -266,13 +268,10 @@ const labels = [
     color: #0b7161;
     font-weight: 550;
   }
-  .station:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+
   .station:focus-visible {
+    outline: 2px solid white;
     outline-offset: 1px;
-    outline-color: white;
   }
   .story {
     padding: 1.15em var(--gutter) 0.95em;
@@ -281,6 +280,7 @@ const labels = [
     color: #fff;
     box-shadow: 0 0 0 100vw #0b2a54;
     clip-path: inset(0 -100vw);
+    text-align: center;
   }
   .captions {
     display: grid;
@@ -375,16 +375,6 @@ const labels = [
     font-size: max(12px, 0.83em);
     color: #405977;
   }
-  .brand {
-    filter: drop-shadow(0 2px 0 #10224430);
-  }
-  .brand :global(svg) {
-    filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff)
-      drop-shadow(0 -1px #fff);
-  }
-  .story {
-    text-align: center;
-  }
   .station,
   .item {
     font-family: var(--e-text);
@@ -404,11 +394,15 @@ const labels = [
   }
   .station strong,
   .item svg {
-    transition: transform 0.24s;
+    transition: transform 180ms var(--ease-out);
   }
-  .station[data-active] strong,
-  .station:hover strong {
-    transform: translateY(-0.1em) scale(1.06);
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .station:enabled:hover strong {
+      transform: translateY(-0.08em) scale(1.04);
+    }
+  }
+  .station[data-active] strong {
+    transform: translateY(-0.08em) scale(1.04);
   }
   .item[data-phase="busy"] svg {
     transform: scale(1.15);
@@ -419,10 +413,16 @@ const labels = [
   .station:disabled {
     cursor: default;
   }
-  .station:disabled strong {
-    text-decoration: none;
+  @media (hover: hover) and (pointer: fine) {
+    .station:enabled:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
+    .watch {
+      display: none;
+    }
     .station strong,
     .item svg {
       transition: none;
@@ -478,15 +478,15 @@ const labels = [
       top: 61.5%;
     }
     .station {
-      top: 76%;
-      width: 23%;
-      height: 16.8%;
+      top: 75.6%;
+      width: 16%;
+      height: 15.5%;
     }
     #bibi {
-      left: 14%;
+      left: 18.2%;
     }
     #arthur {
-      right: 14%;
+      right: 18.3%;
     }
     .station strong {
       font-size: 4cqw;
