@@ -1,0 +1,66 @@
+/* The wide splash template makes room for both machines. Keep prose narrow. */
+:root:has(.desk-diagram) {
+  --sl-content-width: 66rem;
+}
+main:has(.desk-diagram) .content-panel > .sl-container {
+  margin-inline: auto;
+}
+main:has(.desk-diagram) .content-panel:first-child {
+  padding-block: clamp(2rem, 5vw, 4rem) 0;
+}
+main:has(.desk-diagram) .content-panel + .content-panel {
+  padding-top: 1.25rem;
+  border-top: 0;
+}
+main:has(.desk-diagram) h1#_top {
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  letter-spacing: -0.055em;
+  font-variation-settings: normal;
+}
+main:has(.desk-diagram) .sl-markdown-content > p {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+main:has(.desk-diagram) .sl-markdown-content > p:first-child {
+  font-size: clamp(1.125rem, 2vw, 1.45rem);
+  line-height: 1.45;
+  max-width: 62ch;
+}
+.desk-step {
+  display: grid;
+  grid-template-columns: 35fr 65fr;
+  gap: clamp(1.5rem, 4vw, 3.3rem);
+  margin-block: 1.5rem;
+}
+.desk-step > div {
+  min-width: 0;
+  margin-top: 0;
+}
+.desk-step p {
+  text-wrap: pretty;
+}
+.desk-step strong {
+  color: var(--e-ink);
+}
+.desk-step .expressive-code {
+  font-size: 0.91rem;
+}
+@media (max-width: 900px) {
+  .desk-step {
+    grid-template-columns: 100%;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .desk-step .expressive-code pre {
+    --ec-codeFontSize: 0.8125rem;
+    --ec-codeLineHeight: 1.5;
+  }
+  main:has(.desk-diagram) .sl-markdown-content table :is(th, td) {
+    padding-inline: 0.35rem;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+    line-height: 1.38;
+  }
+}

@@ -455,3 +455,11 @@ Troca pedida pelo dono: a segunda frase deixa de descrever o Gambi ("Gambi is bu
 - A landing passa a ser composta por `apps/docs/src/components/Lander.astro` (casca) e `apps/docs/src/components/lander/*`. O override `Hero.astro` continua.
 - `apps/docs/public/og.png` é o cartão de prévia de link, renderizado a partir de `apps/docs/og/card.html` e declarado em `astro.config.mjs` (`head`).
 - O sistema visual está em `apps/docs/DESIGN.md` (event display). As páginas de docs ainda usam `custom.css`; a adaptação delas e a troca dos diagramas em texto por Mermaid ficam para um PR seguinte.
+
+#### E15 — Uma mesa de trabalho e dois níveis de leitura (2026-12-12)
+
+Esta decisão substitui a abertura e a composição de E11 a E14. A página inicial mostra o que alguém pode construir com o Gambi. Uma simulação acompanha uma pergunta ao Qwen da Bibi e uma tarefa no Codex do Arthur. Os cabos na mesa mostram o papel do Gambi entre o app e cada computador. Recife aparece pela janela.
+
+Abaixo da cena, uma frase apresenta a API compatível com OpenAI e o SDK. O link **Como funciona** leva a uma página própria, também acessível pela navegação. Ela retoma os dois percursos com um diagrama, comandos e código copiáveis. Explica quem abre cada conexão, o que passa pelo hub e por que a rede precisa ser confiável. Os guias continuam como referência completa.
+
+Na página inicial, os exemplos mostram possibilidades de uso. Para começar, a pessoa pode copiar um comando de instalação, seguir o guia manual ou revisar e copiar instruções para seu agente.

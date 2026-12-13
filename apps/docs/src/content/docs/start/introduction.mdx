@@ -8,9 +8,13 @@ sidebar:
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 import AgentPrompt from '../../../components/AgentPrompt.astro';
 
-Gambi lets a group share the AI models and coding agents that already run on each person's machine. One machine runs a **hub**. Everyone else joins a **room** on that hub and shares what they have: a model served by Ollama, vLLM, or a cloud API, or a coding agent such as Claude Code, Codex, or OpenCode. Your app then reaches all of them through the hub.
+Gambi connects your app to the AI models and coding agents people already use. One computer on a trusted network runs the **hub**, the program that routes requests. You create a **room** there and give its code to the people who want to connect a tool.
 
-Keys and logins never leave the machine they belong to, and the hub never connects to anyone's machine. Each participant opens a connection to the hub, and the hub sends work back through it.
+One person can connect a model served by Ollama, vLLM or a cloud API. Another can connect a coding agent such as Claude Code, Codex or OpenCode. You can also connect several tools from one computer.
+
+Each participant opens a connection to the hub. The hub sends work back through that connection. The participant uses its own credentials to call the provider without sending them to the hub.
+
+[See how Bibi’s model and Arthur’s agent connect to your app.](/how-it-works/)
 
 ## The pieces
 

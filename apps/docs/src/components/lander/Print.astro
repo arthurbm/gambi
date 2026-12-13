@@ -1,0 +1,272 @@
+---
+interface Props {
+  scene: "compare" | "debate" | "make";
+}
+const { scene } = Astro.props;
+---
+
+<div class:list={["print", scene]} aria-hidden="true">
+  <svg viewBox="0 0 420 280" fill="#0c2c55">
+    {
+      scene === "compare" && (
+        <>
+          <path d="M0 183Q142 105 249 178T420 167V280H0Z" fill="#f89024" />
+          <path
+            d="M0 207Q140 130 246 201T420 191M0 214Q140 137 246 208T420 198"
+            stroke="#f96625"
+            stroke-width="3"
+            fill="none"
+          />
+          <g class="back">
+            <g transform="rotate(-13 129 133)">
+              <rect x="49" y="52" width="151" height="176" rx="8" fill="#cc541b" />
+              <rect x="49" y="44" width="151" height="176" rx="8" fill="#174b83" />
+              <path d="M71 48H186Q197 48 196 60V172Z" fill="#255d99" />
+              <path
+                d="M76 120L94 74H108L126 120H112L109 110H92L89 120ZM95 100H106L101 84Z"
+                fill="#ffda69"
+                fill-rule="evenodd"
+              />
+              <path
+                d="M79 143H169M79 161H159M79 179H132"
+                stroke="#c7f1ec"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+            </g>
+          </g>
+          <g class="front">
+            <g transform="rotate(9 251 127)">
+              <rect x="180" y="48" width="153" height="176" rx="8" fill="#b43c20" />
+              <rect
+                x="180"
+                y="40"
+                width="153"
+                height="176"
+                rx="8"
+                fill="#fff7dd"
+                stroke="#0c2c55"
+                stroke-width="2.8"
+              />
+              <path
+                fill-rule="evenodd"
+                d="M204 69H226Q252 69 241 90Q257 111 229 115H204ZM218 78V87H225Q237 82 225 78ZM218 96V105H227Q239 100 227 96Z"
+              />
+              <path
+                d="M207 139H300M207 156H291M207 173H266"
+                stroke="#16447a"
+                stroke-width="7"
+                stroke-linecap="round"
+              />
+            </g>
+            <circle cx="308" cy="97" r="37" fill="#ed4925" stroke="#fff6d8" stroke-width="3" />
+            <path
+              d="M291 98L303 109 325 85"
+              fill="none"
+              stroke="#fff6d8"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+          <g class="pointer">
+            <path
+              d="M320 288L293 242 259 216Q245 200 256 196Q265 193 282 202L263 143Q257 123 275 124Q281 124 286 136L301 171Q306 160 322 168Q334 159 344 170Q362 161 372 187L386 230 416 286"
+              stroke="#0b2b52"
+              stroke-width="4"
+              stroke-linejoin="round"
+              fill="#ef8952"
+            />
+            <path
+              d="M303 172L311 191M323 170L331 190M345 172L351 189"
+              stroke="#aa4329"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path d="M277 195L289 202 307 237 287 214Z" fill="#cc5425" />
+            <path d="M292 265L394 226 431 287H307Z" fill="#1b4e82" />
+            <path d="M305 276L402 238" stroke="#65caca" stroke-width="5" />
+          </g>
+          <path
+            d="M338 39l16-23M357 55l29-13M363 74h21"
+            stroke="#fff9d1"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+        </>
+      )
+    }
+    {
+      scene === "debate" && (
+        <>
+          <circle cx="209" cy="170" r="133" fill="#ff8652" />
+          <path d="M0 207Q85 178 138 232T275 233T420 179V280H0Z" fill="#db3928" />
+          <g class="back">
+            <path
+              d="M-38 313C-22 246-22 131 32 106Q114 66 136 158L142 186Q107 219 143 296"
+              fill="#0c2c55"
+            />
+            <path d="M55 124Q97 91 124 143L115 180Q64 202 46 163Q39 140 55 124" fill="#fff4d0" />
+            <circle cx="88" cy="142" r="15" fill="#149493" />
+            <circle cx="92" cy="141" r="10" />
+            <circle cx="96" cy="137" r="3.2" fill="white" />
+            <path d="M113 135C180 119 213 145 208 197Q186 179 115 180Z" fill="#ffc03e" />
+            <path d="M114 171Q179 164 202 186L206 193Q186 179 115 181Z" fill="#ef7328" />
+            <path d="M180 140Q214 156 208 199L192 187Z" />
+            <path d="M118 184L183 185 115 202Z" fill="#ffd85d" />
+            <path d="M4 269Q40 182 90 222L45 245Q88 234 97 248L57 276Z" fill="#1d5485" />
+            <path d="M120 204Q106 235 137 282H99Q90 258 120 204" fill="#f69930" />
+          </g>
+          <g class="front">
+            <path d="M444 285L431 188Q402 79 303 129Q251 154 281 220L256 283Z" fill="#086472" />
+            <path
+              d="M310 129Q363 111 410 148Q353 138 335 194L325 243 295 280H252L271 210Q247 159 310 129"
+              fill="#49d2b8"
+            />
+            <path d="M309 133Q347 126 345 166Q340 207 298 190Q260 162 309 133" fill="#fffae2" />
+            <>
+              <circle cx="307" cy="159" r="12" />
+              <circle cx="303" cy="155" r="4" fill="#fff" />
+            </>
+            <path d="M275 148Q213 150 220 211L267 189Q287 177 275 148Z" fill="#0b2c52" />
+            <path d="M225 190Q229 161 269 156Q243 165 225 190" fill="#346191" />
+            <path d="M269 190L239 208Q249 223 272 210Z" />
+            <path d="M344 277Q364 201 427 189L418 282" fill="#144972" />
+            <path
+              d="M352 281Q388 222 427 221M379 285Q405 253 429 253"
+              stroke="#24839b"
+              stroke-width="7"
+              fill="none"
+            />
+          </g>
+          <g class="signal">
+            <path
+              d="M98 61Q94 22 148 19Q211 14 217 50Q221 87 158 85L131 106 134 84Q101 80 98 61"
+              fill="#fff4d0"
+            />
+            {[133, 157, 181].map((x) => (
+              <circle cx={x} cy="53" r="6" />
+            ))}
+            <path
+              d="M218 93Q201 61 242 47Q295 34 299 74Q301 95 270 104L265 123 248 107Q226 108 218 93"
+              fill="#134572"
+            />
+            <path
+              d="M244 72Q244 62 256 61Q271 61 268 72L257 81M257 93h.5"
+              fill="none"
+              stroke="#ffdd69"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </g>
+        </>
+      )
+    }
+    {
+      scene === "make" && (
+        <>
+          <path d="M0 153Q80 78 201 158T420 98V280H0Z" fill="#24a8a1" />
+          <path d="M-55 236Q97 98 181 207T420 141V280H0Z" fill="#15858e" />
+          <g class="back">
+            <path
+              d="M42 84Q40 67 55 66L120 63 147 85 345 71Q359 70 361 90L375 236 59 251Z"
+              fill="#0a3a6b"
+            />
+            <path d="M64 94L153 50 282 52 327 206 101 235Z" fill="#fe5b28" />
+          </g>
+          <g class="front">
+            <g transform="rotate(7 210 106)">
+              <rect x="122" y="27" width="198" height="190" rx="4" fill="#e1ba84" />
+              <rect x="127" y="23" width="198" height="189" rx="4" fill="#fff8df" />
+              <path d="M150 51H219" stroke="#082d52" stroke-width="12" />
+              <path
+                d="M151 81H290M151 97H264M151 113H277M151 129H220"
+                stroke="#468097"
+                stroke-width="6"
+              />
+              <path d="M146 93H213" stroke="#ff5b2e" stroke-width="4" />
+              <path d="M258 124q9-22 32-12t-11 35" stroke="#fb5528" stroke-width="3" fill="none" />
+            </g>
+          </g>
+          <path
+            d="M59 250L87 147Q90 137 101 136L394 116Q402 115 399 126L372 231Q370 238 361 239Z"
+            fill="#ffa31c"
+          />
+          <path d="M64 237L87 147Q90 137 101 136L394 116Q402 115 399 126L390 159Z" fill="#ffcb41" />
+          <path d="M124 164L185 160 177 182 117 185Z" fill="#fff0c0" />
+          <g class="pointer">
+            <g transform="rotate(42 311 122)">
+              <rect
+                x="293"
+                y="4"
+                width="36"
+                height="181"
+                rx="6"
+                fill="#ff582e"
+                stroke="#102e55"
+                stroke-width="3"
+              />
+              <path
+                d="M293 181L311 226 329 181Z"
+                fill="#fff2c9"
+                stroke="#102e55"
+                stroke-width="3"
+              />
+              <path d="M304 210H318L311 226Z" />
+              <path d="M295 39H305V180H295Z" fill="#ff9351" />
+              <path d="M318 37H327V180H318Z" fill="#c13725" />
+              <path d="M292 23H330V40H292Z" fill="#163e65" />
+              <path d="M292 28H330" stroke="#6a9ea9" stroke-width="3" />
+            </g>
+          </g>
+        </>
+      )
+    }
+  </svg>
+</div>
+<style>
+  .print {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 1.15em;
+    background: #ffbe40;
+  }
+  .debate {
+    background: #ff613d;
+  }
+  .make {
+    background: #64d6c3;
+  }
+  .print::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/grain.svg);
+    opacity: 0.26;
+    mix-blend-mode: multiply;
+  }
+  svg {
+    display: block;
+    width: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .print :is(.front, .back, .signal, .pointer) {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.35);
+    }
+    :global(article:is(:hover, :focus-within)) .front {
+      transform: translateY(-6px) rotate(5deg);
+    }
+    :global(article:is(:hover, :focus-within)) .back {
+      transform: rotate(-6deg);
+    }
+    :global(article:is(:hover, :focus-within)) .pointer {
+      transform: translateY(-14px) rotate(7deg);
+    }
+    :global(article:is(:hover, :focus-within)) .signal {
+      transform: translateY(-8px) scale(1.08);
+    }
+  }
+</style>

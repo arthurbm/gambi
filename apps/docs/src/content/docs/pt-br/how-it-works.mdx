@@ -1,0 +1,187 @@
+---
+title: Como funciona o Gambi
+description: Siga uma pergunta até o Qwen da Bibi e um arquivo de volta do Codex do Arthur. Veja o código, as conexões e o que sai de cada computador.
+template: splash
+---
+
+import DeskDiagram from '../../../components/lander/DeskDiagram.astro';
+
+Seu app de eventos pede ao **Qwen da Bibi** um nome para o encontro e ao **Codex do Arthur** que escreva o convite em um arquivo. Os dois pedidos passam pelo Gambi. Você pode testar cada um separadamente.
+
+<DeskDiagram>
+  Bibi e Arthur conectam seus computadores ao hub do Gambi. Cada computador abre uma conexão WebSocket por onde recebe pedidos e devolve resultados.
+</DeskDiagram>
+
+## Conecte os computadores
+
+**Use uma rede confiável.** O hub não exige autenticação. Quem consegue acessá-lo pode fazer requisições.
+
+<div class="desk-step">
+<div>
+
+**No computador que roda seu app**
+
+[Instale o Gambi](/pt-br/start/installation/) e inicie o **hub**, o programa que encaminha os pedidos. Crie uma **sala** em outro terminal. É nela que seu app encontra as ferramentas conectadas.
+
+</div>
+<div>
+
+```bash wrap title="Terminal 1"
+gambi hub serve
+```
+
+```bash wrap title="Terminal 2"
+gambi room create --name "Workshop"
+```
+
+</div>
+</div>
+
+Substitua `ABC123` pelo código da sala e `192.168.1.10` pelo endereço desse computador na rede. Cada pessoa instala o Gambi e mantém o comando de conexão em execução.
+
+**Vai testar tudo na mesma máquina?** Rode `gambi hub serve --host 127.0.0.1` no primeiro terminal e use `127.0.0.1` nos dois comandos de conexão.
+
+## Qwen
+
+<div class="desk-step">
+<div>
+
+**No computador da Bibi**
+
+Bibi já usa o Qwen no Ollama. Ela escolhe o nome exato que aparece em `ollama list` e conecta o modelo como `bibi-qwen`. O Ollama pode continuar em `localhost`.
+
+</div>
+<div>
+
+```bash wrap
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 --participant-id bibi-qwen \
+  --nickname Bibi --model qwen3:8b --no-specs
+```
+
+</div>
+</div>
+
+<div class="desk-step">
+<div>
+
+**No seu app**
+
+O campo `model` indica quem deve responder. O Gambi encaminha a pergunta e devolve a resposta no formato da API da OpenAI. Leia o texto em `choices[0].message.content`.
+
+[Veja como escolher outros modelos](/pt-br/reference/api/#roteamento-de-modelo)
+
+</div>
+<div>
+
+```bash wrap
+curl -sS http://127.0.0.1:3000/rooms/ABC123/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "bibi-qwen",
+    "messages": [{
+      "role": "user",
+      "content": "Suggest a short name for an AI meetup."
+    }]
+  }'
+```
+
+</div>
+</div>
+
+## Codex
+
+<div class="desk-step">
+<div>
+
+**No computador do Arthur**
+
+Arthur [configura o Codex e o adaptador ACP](/pt-br/guides/bring-your-harness/#codex). O programa que executa o agente é o **harness**. O Gambi inicia outro processo com o login local do Arthur. A conversa que ele já tinha aberta continua fora da sala.
+
+</div>
+<div>
+
+```bash wrap
+mkdir gambi-workshop && gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 --participant-id arthur-codex \
+  --nickname Arthur --harness codex \
+  --workspace ./gambi-workshop --no-specs
+```
+
+</div>
+</div>
+
+**Comece com uma pasta vazia e sem segredos.** Quando um arquivo muda, o Gambi pode enviar uma cópia dos arquivos da pasta inteira, inclusive os que já estavam lá. O workspace não oferece isolamento.
+
+<div class="desk-step">
+<div>
+
+**No seu app**
+
+Execute `npm install gambi-sdk`, salve o exemplo em `app.mjs` e rode `node app.mjs` com Node.js 22 ou mais recente.
+
+O app abre uma sessão e começa a ouvir os eventos. Quando recebe `harness.connected`, envia a tarefa uma única vez pelo protocolo do agente (ACP).
+
+Se o Codex gravar `invite.md`, o app lê o conteúdo em `harness.artifact`. O exemplo espera até dois minutos pelo arquivo.
+
+Use essa pasta só para o teste. O evento descreve a pasta compartilhada entre as sessões do agente. O nome do arquivo, sozinho, não prova qual sessão o escreveu.
+
+[Entenda as sessões e os arquivos](/pt-br/guides/bring-your-harness/)
+
+</div>
+<div>
+
+```js wrap title="app.mjs"
+import { createClient } from "gambi-sdk";
+
+const client = createClient({ hubUrl: "http://127.0.0.1:3000" });
+const { harness } = client;
+const room = "ABC123";
+const agent = "arthur-codex";
+const sessionId = crypto.randomUUID();
+const signal = AbortSignal.timeout(120_000);
+const text = "Write an AI meetup invitation in invite.md.";
+let sent = false;
+let file;
+
+try {
+  await harness.openSession(room, agent, sessionId);
+  const events = harness.attach(room, agent, { signal });
+  for await (const event of events) {
+    if (!sent && event.type === "harness.connected") {
+      sent = true;
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "session/prompt",
+        params: { sessionId, prompt: [{ type: "text", text }] },
+      });
+    }
+    if (sent && event.type === "harness.artifact") {
+      file = event.files.find(f => f.path === "invite.md");
+      if (file) break;
+    }
+  }
+  if (!file) throw new Error("No invitation received");
+  console.log(file.content);
+} finally {
+  await harness.closeSession(room, agent, sessionId)
+    .finally(() => client.close());
+}
+```
+
+</div>
+</div>
+
+## O que passa pelo hub
+
+| Origem | O que circula | O que fica na máquina |
+| --- | --- | --- |
+| Bibi | Identificação do modelo, endereço do provedor, pergunta e resposta. | O Ollama, os pesos do Qwen e as credenciais configuradas para o provedor. |
+| Arthur | Mensagens das sessões, eventos e cópias dos arquivos da pasta. | O processo do Codex, seu login e os arquivos originais. |
+
+Um app conectado ao agente pode acompanhar eventos de várias sessões a partir do momento em que entra. O Gambi não reproduz o histórico. Se a ferramenta usa um serviço na nuvem, o pedido pode sair da rede e consumir a cota de quem a conectou.
+
+Para explorar outras combinações, veja os [padrões de uso](/pt-br/guides/patterns/) e a [referência do SDK](/pt-br/reference/sdk/).

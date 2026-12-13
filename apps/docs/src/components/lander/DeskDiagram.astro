@@ -1,0 +1,272 @@
+---
+import bibi from "../../assets/lander/bibi.webp";
+import arthur from "../../assets/lander/arthur.webp";
+import Wordmark from "../Wordmark.astro";
+import "../../styles/how.css";
+const { t } = Astro.locals;
+// The Markdown export also renders this component, outside a Starlight route.
+const home = Astro.url.pathname.startsWith("/pt-br/") ? "/pt-br/" : "/";
+---
+
+<figure class="desk-diagram not-content">
+  <div class="map" data-llms-skip>
+    <svg
+      class="routing large-map"
+      viewBox="0 0 1000 284"
+      aria-hidden="true"
+      fill="none"
+      stroke-width="3.5"
+      stroke-linecap="round"
+    >
+      <path
+        stroke="currentColor"
+        d="M490 68V164M510 68V164M482 152L490 162 498 152M502 80L510 70 518 80"></path>
+      <g stroke="var(--e-model)">
+        <path d="M213 210H390M381 203L389 210 381 217"></path>
+      </g>
+      <g stroke="var(--e-harness)">
+        <path d="M787 210H610M619 203L611 210 619 217"></path>
+      </g>
+    </svg>
+    <svg
+      class="routing small-map"
+      viewBox="0 0 1000 810"
+      aria-hidden="true"
+      stroke-linecap="round"
+      stroke-width="5"
+      fill="none"
+    >
+      <path
+        stroke="currentColor"
+        d="M483 137V218M517 137V218M470 199L483 215 496 199M504 156L517 139 530 156"></path>
+      <path
+        stroke="var(--e-model)"
+        d="M368 661V519Q368 470 408 470H416Q443 470 443 439V389M427 412L443 391 459 412"></path>
+      <path
+        stroke="var(--e-harness)"
+        d="M632 661V519Q632 470 592 470H584Q557 470 557 439V389M541 412L557 391 573 412"></path>
+    </svg>
+    <div class="app">{t("landing.demo.app")}</div>
+    <div class="room">
+      <span class="sr-only">Gambi</span>
+      <Wordmark />
+      <span>{t("desk.room")} <bdi>ABC123</bdi></span>
+    </div>
+    {
+      [
+        { portrait: bibi, id: "qwen", label: t("desk.qwen"), protocol: t("desk.api") },
+        { portrait: arthur, id: "codex", label: t("desk.codex"), protocol: "SDK · ACP" },
+      ].map(({ portrait, id, label, protocol }) => (
+        <div class={id}>
+          <span class="protocol">{protocol}</span>
+          <span class="tunnel" aria-hidden="true">
+            WebSocket
+          </span>
+          <a href={`#${id}`}>
+            <img src={portrait.src} alt="" width={portrait.width} height={portrait.height} />
+            <span>{label}</span>
+          </a>
+        </div>
+      ))
+    }
+  </div>
+  <figcaption>
+    <div><slot /></div>
+    <a href={home + "#how"} data-llms-skip>{t("desk.replay")}</a>
+  </figcaption>
+</figure>
+<style>
+  .desk-diagram {
+    --map-ink: #0b2a54;
+    margin: 2rem auto;
+    font: 1rem/1.35 var(--e-text);
+    container-type: inline-size;
+    color: var(--e-ink);
+  }
+  .map {
+    position: relative;
+    height: 32cqw;
+    background: #e3f1f3;
+    border-radius: 1.2rem;
+    font-weight: 620;
+    overflow: hidden;
+  }
+  :global([data-theme="dark"]) .map {
+    background: #112846;
+  }
+  .routing {
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--e-ink-2);
+  }
+  .map .small-map {
+    display: none;
+  }
+  .app,
+  .room,
+  .protocol,
+  .tunnel {
+    position: absolute;
+    display: grid;
+    place-items: center;
+  }
+  .app {
+    left: 41%;
+    top: 2cqw;
+    width: 18%;
+    background: #fff;
+    color: var(--map-ink);
+    font-size: 2.1cqw;
+    padding-block: 0.65cqw;
+    border: 2px solid;
+    border-radius: 0.85cqw;
+    box-shadow: 0 0.3cqw var(--map-ink);
+  }
+  .room {
+    top: 16.4cqw;
+    left: 39%;
+    width: 22%;
+    background: var(--map-ink);
+    color: white;
+    border-radius: 1.1cqw;
+    padding: 1.32cqw 0;
+    font-size: 1.65cqw;
+    gap: 0.35cqw;
+    font-weight: 490;
+    border: 1px solid #7695ab;
+  }
+  .room :global(svg) {
+    width: 11cqw;
+    display: block;
+  }
+  bdi {
+    font: 500 0.94em var(--e-mono);
+  }
+  .map a {
+    position: absolute;
+    width: 25%;
+    left: 2%;
+    bottom: 2cqw;
+    text-align: center;
+    font-size: 1.9cqw;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .map a:hover {
+    color: var(--e-harness);
+  }
+  .map img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .codex a {
+    left: 73%;
+  }
+  .tunnel {
+    top: 17.8cqw;
+    width: 14%;
+    left: 25.5%;
+    font: 500 1.49cqw/1.25 var(--e-mono);
+    color: var(--e-model);
+  }
+  .codex .tunnel {
+    left: 60.5%;
+    color: var(--e-harness);
+  }
+  .protocol {
+    left: 25%;
+    width: 22%;
+    top: 9.65cqw;
+    font-size: 1.75cqw;
+    text-wrap: balance;
+    text-align: center;
+    line-height: 1.22;
+  }
+  .codex .protocol {
+    left: 53%;
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    align-items: baseline;
+    padding: 1em 0 0;
+    font-size: 0.95rem;
+    color: var(--e-ink-2);
+  }
+  figcaption a {
+    flex: none;
+    color: var(--e-ink);
+    font-weight: 620;
+    text-underline-offset: 0.2em;
+  }
+  figcaption :global(p) {
+    margin: 0;
+  }
+  @container (max-width: 720px) {
+    .map {
+      height: 88cqw;
+    }
+    .map a {
+      width: 40%;
+      left: 4%;
+      font-size: max(14px, 3.8cqw);
+      bottom: 4cqw;
+    }
+    .codex a {
+      left: 56%;
+    }
+    .map .large-map {
+      display: none;
+    }
+    .map .small-map {
+      display: block;
+    }
+    .app {
+      font-size: 4cqw;
+      width: 32%;
+      left: 34%;
+      top: 4cqw;
+      padding-block: 1cqw;
+      border-radius: 2cqw;
+    }
+    .room {
+      min-height: 15cqw;
+      width: 38%;
+      left: 31%;
+      top: 22cqw;
+      font-size: max(12px, 3.3cqw);
+      padding: 2cqw 0;
+      border-radius: 2cqw;
+    }
+    .room :global(svg) {
+      width: 21cqw;
+    }
+    .protocol {
+      width: 31%;
+      left: 1.5%;
+      top: 9cqw;
+      font-size: max(12px, 3.3cqw);
+    }
+    .codex .protocol {
+      left: 67.5%;
+      top: 11cqw;
+    }
+    .tunnel {
+      width: 31%;
+      left: 1%;
+      top: 32cqw;
+      font-size: max(11px, 3.1cqw);
+    }
+    .codex .tunnel {
+      left: 68%;
+    }
+    figcaption {
+      display: grid;
+      gap: 0.45rem;
+    }
+  }
+</style>
