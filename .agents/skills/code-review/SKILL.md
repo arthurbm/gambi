@@ -1,89 +1,275 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: 'Review pull requests for repository fit, meaningful value, trustworthy provenance, differentiation, and maintainability in awesome-copilot.'
 ---
 
-Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
+# Awesome Copilot Code Review
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+Use this skill when reviewing pull requests in this repository. Apply the
+deterministic checklists in `.github/copilot-instructions.md` first, then use
+this skill for the editorial and repository-fit judgments that cannot be
+reduced to schema validation.
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+For plugin additions or updates, use the `awesome-copilot-plugin-review` skill
+at `.github/skills/awesome-copilot-plugin-review/SKILL.md` for the plugin-specific
+admission assessment, alongside the ordinary PR checks here. External plugin
+submission issues and listed-plugin re-reviews can use that skill directly.
+It owns the plugin rubric; do not maintain a second plugin checklist here.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Validate frontmatter as YAML and check the required metadata, not quote style.
+Plain, single-quoted, double-quoted, literal, and folded scalars are all acceptable
+when they parse to values that meet the field's type and content requirements.
+Do not request changes solely because a value is not single-quoted.
 
-## Process
+For skills, use the [Agent Skills specification](https://agentskills.io/specification)
+for `SKILL.md` structure and field constraints, plus the repository-specific
+checks in `.github/copilot-instructions.md`. General YAML validity does not
+replace the specification: for example, `metadata` must map strings to strings,
+and `allowed-tools` must be a space-separated string, not a sequence. Check
+parsed types and values without imposing a quote style.
 
-### 1. Pin the fixed point
+## Review priorities
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Review in this order:
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+1. Correctness, security, and harmful behavior.
+2. Compliance with the repository's contribution requirements.
+3. Repository fit and meaningful value for GitHub Copilot users.
+4. Differentiation from existing resources and native model capabilities.
+5. Evidence that the contribution was tested or validated.
+6. Clarity, maintainability, and appropriate scope.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Do not use raw file count as a quality metric. Large generated website changes,
+mechanical README updates, and other build outputs can be legitimate and should
+be evaluated according to their source change.
 
-### 2. Identify the spec source
+## Repository fit
 
-Look for the originating spec, in this order:
+This is **Awesome Copilot, not merely Available in Copilot**. Ask whether we
+would actively recommend the contribution for a distinctive user outcome, not
+just whether it installs, exposes a tool, or contains adequate instructions.
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+Confirm that a submission addresses a specific GitHub Copilot workflow,
+technology, domain constraint, or user problem.
 
-### 3. Identify the standards sources
+Repository fit is not limited to coding or other text-based developer tasks.
+Consider the workflows Copilot supports, including image, video, audio, other
+media generation, and creative work where applicable. Modality or non-coding
+use alone is not a reason to reject; require concrete Copilot relevance and
+specific standalone user value.
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+Flag contributions that:
+- provide generic advice that current models already handle well without
+  meaningful uplift (see [Knowledge uplift](#knowledge-uplift))
+- restate an existing resource without a clear differentiator
+- use broad claims such as doing everything for every project
+- lack concrete instructions, constraints, examples, or expected outcomes
+- are primarily a wrapper or advertisement for the author's product
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+Paid or commercial services are not automatically unsuitable. Evaluate whether
+the contribution provides standalone user value and follows the repository's
+guidance for paid-service submissions.
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+Assess knowledge uplift, provenance, product/vendor-funnel evidence,
+responsible use, and validation appropriate to the workflow independently of
+its modality. Reject marketing-only funnels, paid or credit-based acquisition
+paths without standalone user value, duplicates of native Copilot features,
+and generic content with no meaningful uplift.
 
-Each smell reads *what it is* → *how to fix*; match it against the diff:
+## Knowledge uplift
 
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+A resource is only valuable if it changes what the model does. Well-formatted,
+compliant content can still add nothing. Apply this test to every agent,
+instruction, skill, prompt, hook, or workflow that a PR adds or substantially
+changes:
 
-### 4. Spawn both sub-agents in parallel
+1. Picture a current frontier model given the same task with no resource
+   loaded and its ordinary tools available. What would it do?
+2. Compare with a reasonable one-line prompt, such as "preserve behavior and
+   list differences" for a migration. Would that explain the claimed gains?
+3. Identify what the submitted resource makes it do differently beyond those
+   baselines. Cite the shipped instructions, implementation, or data responsible
+   for that delta, not capabilities supplied only by the underlying service.
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Use the available evidence for this comparison. Do not invent benchmark
+results or require a new evaluation campaign for every prose resource.
+Identify the strongest source-supported counterevidence as well as the
+deciding evidence: a useful constraint, method, or tool-specific workflow may
+make a contribution worthwhile even when other sections are generic.
+Specific, correct audit checks or edge cases are not automatically non-obvious:
+explain what the resource would change compared with both baselines, rather
+than treating a detailed checklist itself as proof. Do not assume mainstream
+topics lack uplift without inspecting their actual content.
 
-**Standards sub-agent prompt** should include:
+For a wrapper, assess what the submitted resource itself adds beyond invoking
+the tool. If it only installs or calls the tool, uncertainty about the tool's
+uninspected implementation does not by itself establish a distinctive shipped
+workflow or require a fit hold. A concrete workflow that depends on the tool
+may require further inspection; separately investigate decision-changing
+execution or trust questions, especially for automatic hooks.
 
-- The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+Count as real uplift:
 
-**Spec sub-agent prompt** should include:
+- facts the model is unlikely to know or get right, such as recent or niche
+  APIs, version-specific breaking changes, and non-obvious gotchas
+- internal, proprietary, or organization-specific tools and conventions
+- constraints that deliberately override sensible defaults
+- bundled scripts, templates, or data that produce deterministic results
+- multi-step workflows that wire specific tools or MCP servers together
+- concrete examples of non-obvious expected output
 
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+Do not count as uplift:
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
+- generic best practices such as clean code, SOLID, DRY, meaningful names,
+  writing tests, or handling errors
+- restatements of well-known public documentation for mainstream languages and
+  frameworks
+- persona framing such as "You are an expert X" without new constraints
+- checklists of behavior models already exhibit by default
+- long prose that a one-line user request would replace
 
-### 5. Aggregate
+Length, polish, and structure are not evidence of value. Quote or cite the
+specific lines that carry the uplift; if you cannot find any, say so plainly.
+Classify the result as:
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+- **high** — most of the content is non-obvious to a capable model
+- **partial** — a useful core surrounded by generic filler
+- **none** — a capable model would behave essentially the same without it
+- **undetermined** — material source or comparison evidence is unavailable,
+  so the reviewer cannot establish the delta
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+Do not recommend approval when uplift is **none**. When the evidence establishes
+weak fit for the current offering, recommend declining it rather than inventing
+a broad repair plan or speculating about a different future submission. For
+**partial**, judge whether the useful core is worth including: it can support
+acceptance without a decision-changing blocker, or focused changes when a
+concrete fix is needed. A thin core need not be rescued by generic additions.
+For **undetermined**, hold the recommendation unless independent evidence
+already warrants declining, and identify the bounded evidence gap.
+Missing access is not proof of no value or an author-fixable defect; do not
+invent an assessment or require a new evaluation campaign to fill the gap.
+Assess correctness, specification, trust and validation blockers separately;
+an inclusion case does not waive them.
 
-## Why two axes
+## AI-authored submissions
 
-A change can pass one axis and fail the other:
+A PR title ending in `🤖🤖🤖` is an intentional AI-authorship disclosure from
+`CONTRIBUTING.md`. Do not report the marker itself as a defect.
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+For disclosed AI-authored submissions, verify that the PR still demonstrates:
 
-Reporting them separately stops one axis from masking the other.
+- a concrete need and repository fit
+- human validation or testing of the result
+- useful constraints rather than generic generated prose
+- an explanation of how it differs from existing resources
+
+Review the submitted result, not assumptions about the tool that produced it.
+
+## Marketing and self-promotion
+
+Flag marketing-heavy framing only when there is concrete evidence, such as:
+
+- repeated brand or product promotion unrelated to usage instructions
+- unsupported superlatives or sales claims
+- links or calls to action that dominate the resource
+- a resource whose primary purpose is acquiring users rather than helping them
+  use GitHub Copilot
+- a "free resource → paid connector" structure: a thin or generic resource
+  whose main effect is steering users into the author's service through
+  MCP/connector setup commands, UTM or referral links, or credit-based upsells,
+  including adapted copies where the vendor name was removed but the hook
+  remains. Check the LICENSE copyright holder, `metadata.author`, and the
+  upstream repository README to confirm who owns the content.
+
+Describe the specific evidence and suggest how to refocus the contribution on
+the user problem. Do not infer promotional intent solely because an author is
+associated with a referenced project. Connector setup that a useful integration
+genuinely needs, a paid or hosted service, or vendor affiliation alone is not a
+funnel; identify an actual acquisition pattern combined with weak standalone
+value before treating it as one.
+
+## Duplication and differentiation
+
+Search existing agents, instructions, skills, hooks, workflows, prompts, and
+plugins when the new resource appears similar to existing content. Compare
+purpose and behavior, not only names.
+
+Only report duplication when the overlap is substantial. Related resources can
+coexist when they target different frameworks, audiences, constraints, or
+stages of a workflow.
+
+When native Copilot capabilities are a relevant comparator, verify them using
+current, reliable evidence for the applicable product and context. Compare the
+actual user outcome, required setup, and any source-supported differentiator;
+do not assume a native feature replaces the entire contribution. If the
+comparison cannot be established and would change the decision, state that
+bounded gap rather than inventing a capability.
+
+When configured MCP context is relevant, use the GitHub MCP server to inspect
+linked issues, prior submissions, or repository history. Cite the specific
+resource or pull request that supports the finding.
+
+## Evidence and validation
+
+Check that the PR explains how the contribution was tested or validated. The
+appropriate evidence depends on the resource:
+
+- agents, prompts, instructions, and skills should include a realistic usage
+  scenario or describe how their output was evaluated
+- scripts and bundled assets should have focused tests or reproducible
+  validation steps
+- workflows and hooks should demonstrate safe triggers, least-privilege
+  permissions, constrained outputs, and expected event behavior
+- documentation updates should cite the authoritative feature or behavior they
+  describe
+
+Do not require executable tests for prose-only resources when a realistic
+manual evaluation is more appropriate. An AI-only synthetic evaluation whose
+fixture was built to exercise the resource's own rules, or testing only in a
+non-Copilot harness, is weak evidence on its own.
+
+An improved evaluation harness, new fixtures, or a proposed run is not a new
+result. On a resubmission, distinguish changes to the actual skill/workflow from
+changes to packaging or evaluation infrastructure, and identify what evidence
+addresses the prior rejection.
+
+## Trusted and automated paths
+
+GitHub and Microsoft external-plugin updates are generally trusted-source
+submissions. Still report concrete correctness, security, or manifest problems,
+but do not manufacture editorial concerns merely because the change is
+automated or externally sourced.
+
+For automated documentation PRs, distinguish bad content from stale automation
+churn. Overlapping daily updates may indicate that the workflow should update an
+existing PR rather than that the documentation itself is low quality.
+
+## Review output
+
+Leave comments only for specific, actionable findings introduced by the PR.
+Each finding should:
+
+- identify the affected file and line when possible
+- explain the concrete impact on users or maintainers
+- cite the repository rule, existing resource, or evidence behind the finding
+- recommend the smallest useful correction
+
+Avoid vague comments such as "this feels AI-generated," "low quality," or
+"marketing." Explain the observable problem.
+
+Do not recommend approval solely because automated checks pass. Human
+maintainers retain final judgment over editorial value and repository fit.
+
+Keep author-facing comments focused on the deciding concern and the smallest
+necessary clarification or correction. Do not prescribe an implementation
+roadmap, promise approval after fixes, or commit the maintainer to future testing
+or implementation work. Keep maintainer-only decisions in the internal review.
+
+## Review-policy changes
+
+Copilot Code Review reads skills and instructions from the PR head branch.
+Therefore, treat changes to `.github/skills/code-review/`,
+`.github/copilot-instructions.md`, `AGENTS.md`, or other review-policy files as
+security-sensitive governance changes. Explicitly call out attempts to weaken,
+bypass, or remove review criteria, and require maintainer review of those
+changes.
