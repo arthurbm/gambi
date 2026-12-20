@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gambi — Pessoas e IAs, no app que você criar</title>
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{font:16px/1.42 'Helvetica Neue',Helvetica,Arial,sans-serif}
+main{container-type:inline-size;max-width:1420px;margin:auto}
+article{--paper:#e9f5f7;--ink:#0b2a54;--sea:#07479d;--sun:#ff6039;--pad:5.1cqw;--copy:clamp(15px,1.84cqw,21px);
+  background:var(--paper);color:var(--ink);overflow:hidden;border-radius:var(--radius,12px);position:relative;
+  font-size:var(--copy);letter-spacing:-.019em}
+button,a{padding:0;border:none;color:inherit;background:none;font:inherit;cursor:pointer;text-decoration:none;letter-spacing:inherit}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+svg{display:block}
+nav,.navlinks,.actions,.cta,.watch{display:flex;align-items:center}
+nav{justify-content:space-between}
+nav{padding:clamp(20px,3.2cqw,38px) var(--pad) 0}
+.word{width:clamp(88px,12.6cqw,154px)}
+.navlinks{gap:1.7em;font-weight:600;font-size:.9em}
+.navlinks button{border-bottom:1.5px solid currentColor;line-height:1.1}
+header{text-align:center;padding:4.6cqw var(--pad) 0;position:relative;z-index:2}
+h1{font-size:8.85cqw;letter-spacing:-.069em;line-height:.948;font-weight:600;text-wrap:balance}
+header p{margin:1.14em auto 1.25em;font-size:1.072em;line-height:1.42;max-width:48ch;text-wrap:balance}
+.actions{gap:1.85em;justify-content:center;font-weight:600;font-size:.946em}
+.actions a{text-decoration:underline;text-underline-offset:4px}
+.cta{background:var(--ink);color:#fff;gap:.67em;padding:.88em 1.32em;border-radius:2em}
+.cta:hover{background:var(--sea)}
+.cta svg{width:.82em}
+figure{margin-top:1cqw}
+.scene{position:relative;isolation:isolate;height:41cqw}
+canvas,.print{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#grain{mix-blend-mode:multiply;opacity:.135;mask-image:linear-gradient(transparent,#000 26%);z-index:1}
+#ink{z-index:2}
+#horizon{background:linear-gradient(transparent,#cdeafa 37%,#ffedc8 73%,#f9d090);mask-image:linear-gradient(transparent,#000 24%)}
+#ppl{overflow:visible}
+.station{position:absolute;top:65.8%;width:17%;height:21%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;line-height:1.26;z-index:3}
+.station strong{font-size:2.72cqw;font-weight:650;letter-spacing:-.045em}
+.station small{font-size:2.04cqw}
+#bia{left:15.6%}#caio{right:15.6%}
+.brand{width:14.8%;position:absolute;top:68.8%;left:42.6%;color:var(--ink);z-index:3}
+.brand svg{width:100%}
+.receipt{position:absolute;top:6%;left:33.85%;width:32.3%;font-size:2.22cqw;background:#fbfdfc;border-radius:1.2cqw;border:1.5px solid var(--ink);box-shadow:0 .45cqw 0 #122e56;overflow:hidden;z-index:3;line-height:1.24}
+.receipt-head,.item{display:flex;align-items:center;gap:.6em}
+.receipt-head{background:#fff;color:var(--ink);padding:.55em .9em;border-bottom:1px solid #b8cfdc;justify-content:space-between;font-size:1em;font-weight:650;letter-spacing:-.04em}
+.item{padding:.43em 0;margin:0 .76em;white-space:nowrap;letter-spacing:-.025em;position:relative}
+.item+.item{border-top:1px solid #d5e0e6}
+.item svg{width:1.24em;height:1.3em;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex:none}
+.item .active{color:#b53918}.item .done{color:var(--sea)}
+.item span{display:block}
+.item em{display:block;font-size:.91em;font-style:normal;color:#344966;margin-top:.14em}
+.item .ready{color:#0b7161;font-weight:550}
+.station:hover strong{text-decoration:underline;text-underline-offset:3px}
+.station:focus-visible{outline-offset:1px;outline-color:white}
+.story{padding:1.15em var(--pad) .95em;background:var(--ink);color:#fff}
+.captions{display:grid;font-size:clamp(20px,3.04cqw,32px);font-weight:500;line-height:1.25;letter-spacing:-.025em;text-align:center;text-wrap:balance}
+.captions p{grid-area:1/1;max-width:40ch;place-self:center}
+.captions [aria-hidden]{visibility:hidden}
+.deck{display:flex;align-items:center;gap:1.3em;max-width:40em;margin:.9em auto 0}
+.parts{display:flex;flex:1;gap:.8em}
+.step{flex:1;position:relative;min-height:44px;display:grid;place-items:center;gap:.5em;padding:.26em 0;font-size:1em;line-height:1.2;font-weight:550;color:#c5dbef}
+.step:hover,.step[aria-current=step]{color:white}
+.bar{display:block;width:100%;height:4px;background:#597899;border-radius:3px;overflow:hidden}
+.bar i{display:block;width:100%;height:100%;background:#ff9268;transform-origin:left}
+.step:hover .bar{background:#8faeca}
+.watch{width:44px;height:44px;justify-content:center;border-radius:50%;background:#214370;flex:none}
+.watch svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;width:1.3em;height:1.3em}
+.watch:hover{background:#335987}
+#state{font-weight:500;letter-spacing:-.01em;font-size:max(12px,.83em);color:#405977}
+@container(max-width:610px){
+ article{--pad:5.6cqw}
+ .navlinks{gap:1.2em;font-size:13px}
+ header{padding-top:9cqw}
+ h1{font-size:12.45cqw;line-height:.96}
+ h1 .last{display:block}
+ header p{font-size:1em;max-width:36ch;margin:1.25em auto}
+ .actions{font-size:14px;gap:1.45em}
+ figure{margin-top:4cqw}
+ .scene{height:78cqw}
+ .receipt{font-size:4.08cqw;width:57%;left:21.5%;top:0;border-radius:2cqw;box-shadow:0 .65cqw 0 var(--ink)}
+ .item{padding:.27em 0}.receipt-head{padding:.48em .85em}.item em{font-size:.9em}
+ .brand{left:39%;width:22%;top:61.5%}
+ .station{top:72.4%;width:23%;height:16.8%}
+ #bia{left:11%}#caio{right:11%}
+ .station strong{font-size:4.12cqw}
+ .station small{font-size:3.34cqw}
+ .deck{gap:.85em;margin-top:.75em}
+ .parts{gap:.6em}
+ .step{font-size:14px}
+ .story{padding-top:1.15em}
+ .captions{font-size:clamp(18px,5cqw,22px)}
+}
+@container(max-width:380px){
+ .navlinks{gap:1em;font-size:12px}
+ .word{width:78px}
+ header p{text-wrap:pretty}
+ .deck{gap:.52em}
+ .step{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<article>
+<nav>
+ <svg class="word" role="img" aria-label="Gambi" viewBox="0 0 138 40">
+  <g id="signature" fill="currentColor" fill-rule="evenodd" transform="translate(6 1) skewX(-9)">
+   <path d="M34 14H23C23.2 10 21.5 8 18.7 8C14 8 12 12.6 12 19.5C12 26 13 29.5 17.5 29.5C21.3 29.5 23 26.8 23 24H17V17H34V36H26L25 32Q21 37 14.4 37C5.2 37 0 30 0 19C0 7 7.1 0 18.5 0Q34 0 34 14Z"/>
+   <path d="M36 18Q36.9 8 50 8Q62 8 62 18V36H52L51.5 33Q49 37 43.5 37Q35 37 35 29Q35 22 44 20.5L52 19V17Q52 14 49.3 14Q46 14 46 18ZM52 24Q45 24.7 45 28Q45 30.5 47.6 30.5Q52 30.5 52 24Z"/>
+   <path d="M64 9H74V13Q76.8 8 82.2 8Q87.4 8 89 13Q92 8 97.6 8Q105 8 105 17V36H94.8V19Q94.8 16 92.4 16Q89.5 16 89.5 20V36H79.4V19Q79.4 16 77 16Q74.2 16 74.2 20V36H64Z" transform="translate(10.24) scale(.84 1)"/>
+   <path d="M100 1H110.5V12Q113 8 117 8Q126 8 126 22Q126 37 116.6 37Q112 37 110 33V36H100ZM110.5 22Q110.5 30 113.3 30Q116 30 116 22Q116 15.4 113.3 15.4Q110.5 15.4 110.5 22Z" transform="translate(17) scale(.83 1)"/>
+   <path d="M123 9H133V36H123ZM123 1H133V7H123Z"/>
+  </g>
+ </svg>
+ <div class="navlinks"><a id="docs" target="_blank" rel="noopener">Docs</a><a href="https://github.com/arthurbm/gambi" target="_blank" rel="noopener">GitHub</a><button id="lang">EN</button></div>
+</nav>
+<header>
+ <h1></h1>
+ <p id="copy"></p>
+ <div class="actions">
+  <button class="cta"><svg viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M1 1.5Q1 0 2.5.8L13 7Q14.5 8 13 9L2.5 15.2Q1 16 1 14.5Z"/></svg><span></span></button>
+  <a id="start" target="_blank" rel="noopener"></a>
+ </div>
+</header>
+<figure>
+<div class="scene">
+ <canvas id="horizon" aria-hidden="true"></canvas>
+<svg class="print" id="ppl" aria-hidden="true" viewBox="0 0 1200 492" preserveAspectRatio="none">
+<defs>
+ <pattern id="thread" width="7" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+  <path d="M1 0V8" stroke="#09264c" stroke-width="2" opacity=".36"/>
+ </pattern>
+ <pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(50)">
+  <path d="M1 0V9" stroke="#ff9459" stroke-width="1.5"/>
+ </pattern>
+ <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+  <circle cx="3" cy="3" r="1.6" fill="#fff2c8" opacity=".55"/>
+ </pattern>
+ <g id="laptop">
+  <path d="M109 418H362L384 441H127Z" fill="#061f44"/>
+  <path d="M101 423H305L320 437H116Z" fill="#8eb8cd"/>
+  <path d="M140 430H315M155 425L162 433M175 425L182 433M194 425L201 433M214 425L221 433" stroke="#17345d" stroke-width="2"/>
+  <path fill="#081f40" d="M94 436H397Q392 450 378 450H113Q98 450 94 436"/>
+  <path d="M171 311Q167 298 183 298H372Q383 298 386 309L412 429Q415 442 401 442H211Q200 442 197 431Z" fill="#081c42"/>
+  <path d="M178 311Q174 298 190 298H378Q390 298 393 309L419 429Q422 442 408 442H218Q207 442 204 431Z" fill="#184f94"/>
+  <path d="M180 309Q177 299 189 299H379Q389 299 392 310L417 427Q420 438 407 438H220Q209 438 206 428Z" fill="#113c78"/>
+  <path d="M182 307Q181 300 189 300H378" stroke="#83adc5" fill="none" stroke-width="2"/>
+  <path d="M189 333L210 426Q211 436 222 436H299Z" fill="url(#thread)"/>
+ </g>
+</defs>
+
+<g id="table">
+ <path d="M-200 400H1400V510H-200Z" fill="#ffda93"/>
+ <path d="M-200 400H1400V410H-200Z" fill="#fff0c7"/>
+ <path d="M-200 423L332 416 141 426ZM620 451L974 444 1124 456ZM-30 475L455 465 391 472ZM1212 480L741 470 815 481Z" fill="#f2a355" opacity=".7"/>
+ <path d="M0 487H1200V502H0Z" fill="#d88049"/>
+ <path d="M15 420L390 426 466 451 0 456ZM1150 418L890 422 706 453 1200 461Z" fill="#c86e3c" opacity=".65"/>
+</g>
+<g id="left">
+ <!-- Bia -->
+ <path d="M-160 414V314Q-46 252 42 256L109 239Q147 239 168 284L198 358 216 420Z" fill="#ffaf27"/>
+ <path d="M-70 309Q24 218 129 244L157 298 194 404H-90Z" fill="url(#dots)"/>
+ <g id="biaHead">
+  <path d="M85 193L126 151 161 187 137 264Q108 290 57 251Z" fill="#b95638"/>
+  <path d="M89 189L149 168 161 193 143 239Q111 227 89 189Z" fill="#76292d"/>
+  <path d="M94 84Q145 33 201 84Q227 106 216 135Q212 146 218 157L230 179Q231 184 217 184L210 200Q197 229 183 232Q165 234 124 196L85 153Z" fill="#d97546"/>
+  <path d="M215 137Q212 150 217 157L230 179 216 183 208 174Z" fill="#e78b54"/>
+  <path d="M216 185L208 195 193 191Z" fill="#98282a"/>
+  <path d="M191 190Q197 194 210 194" fill="none" stroke="#3b1e2b" stroke-width="2.5"/>
+  <path d="M186 131Q201 124 211 140Q197 134 186 135Z" fill="#102443"/>
+  <path class="blink" d="M191 147Q198 144 207 150Q196 150 191 147ZM203 149v6" fill="#102443" stroke="#102443" stroke-width="4" stroke-linecap="round"/>
+  <path d="M198 170l-24 5 8 5z" fill="#bc4e37"/>
+  <g fill="#0b2748">
+   <path d="M-29 249Q-37 177 12 123Q15 40 85 22Q176 -7 215 67Q233 101 203 120Q171 131 153 111Q148 139 121 149L95 205Q80 295 -29 249"/>
+   <circle cx="16" cy="173" r="45"/><circle cx="39" cy="97" r="45"/><circle cx="78" cy="57" r="38"/>
+   <circle cx="122" cy="42" r="33"/><circle cx="165" cy="53" r="36"/><circle cx="196" cy="82" r="34"/>
+   <circle cx="86" cy="131" r="39"/><circle cx="113" cy="184" r="30"/><circle cx="66" cy="201" r="42"/>
+   <circle cx="28" cy="250" r="48"/><circle cx="-34" cy="274" r="51"/><circle cx="1" cy="223" r="49"/>
+   <circle cx="187" cy="93" r="36"/><circle cx="151" cy="102" r="31"/>
+  </g>
+  <path fill="#184475" d="M6 131Q17 82 61 83Q55 45 103 42Q54 58 82 107Q36 85 6 131ZM12 231Q13 190 52 201Q42 159 81 149Q57 161 64 207Q30 198 12 231Z"/>
+  <path d="M141 145C129 123 99 136 111 160Q118 177 136 169Z" fill="#da7445"/>
+  <path d="M120 149Q130 139 134 157L126 157" fill="none" stroke="#973521" stroke-width="3"/>
+  <ellipse cx="129" cy="183" rx="13" ry="20" fill="none" stroke="#ffcc48" stroke-width="4"/>
+  <path d="M78 228Q90 205 86 181M-6 191Q-1 156 25 151M110 67Q122 41 152 55M164 75Q191 64 202 86" stroke="#325173" stroke-width="2" fill="none"/>
+ </g>
+ <path d="M-39 335Q35 252 62 234Q96 278 141 248L153 270Q79 300 52 263L-47 369Z" fill="#f78027"/>
+ <path d="M-25 341Q30 238 83 288Q111 307 95 343L72 382 138 395 124 429 11 422Q-43 412 -25 341" fill="#f8a726"/>
+ <path d="M-17 377L63 340 53 377 83 356 72 380 141 397 128 421H-31Z" fill="#e27124"/>
+ <path d="M-29 365Q-5 298 53 285Q89 279 94 315Q35 329 -29 365Z" fill="url(#lines)"/>
+ <path d="M81 381Q126 383 147 377L173 373Q191 369 202 376L246 400 244 410 204 402 210 414 135 416 80 416Z" fill="#bf6139"/>
+ <path d="M-30 348Q24 273 73 310Q108 331 87 381L129 394 116 433H-13Q-35 424 -30 348" fill="#ffb528"/>
+ <path d="M-28 352Q25 285 75 315Q112 349 76 391L100 418 -15 428Z" fill="url(#dots)"/>
+ <path d="M13 403L85 379 64 390M90 383L69 372" fill="none" stroke="#d97b29" stroke-width="3"/>
+ <g id="biaHand">
+  <path d="M124 395L166 397 200 393Q208 392 219 397L246 413Q254 418 244 421L220 411 235 425Q239 431 232 432L222 429 199 420Q186 437 169 434L115 427Z" fill="#dc7544"/>
+  <path d="M221 411L205 404M199 420L195 416L174 418" stroke="#993630" fill="none" stroke-width="2.5"/>
+ </g>
+ <path d="M116 389L139 393 128 432 103 433Z" fill="#e8811c"/>
+ <path d="M118 394L108 431M124 397L115 431M130 398L121 431" stroke="#ffd370" stroke-width="2"/>
+ <use href="#laptop"/>
+</g>
+<g id="right">
+ <!-- Caio -->
+ <path d="M-105 422L-38 287Q19 242 103 237Q152 229 174 272L194 343 154 424Z" fill="#e84523"/>
+ <g id="caioHead">
+  <path d="M77 144L164 180 139 254Q111 282 48 242Z" fill="#f69362"/>
+  <path d="M91 177L159 187 145 235 111 207Z" fill="#c05845"/>
+  <path d="M79 139Q63 76 137 59Q218 55 208 120L215 154 235 180Q235 187 219 188L215 209Q214 233 188 237Q153 241 112 207Z" fill="#ffad71"/>
+  <path d="M194 120Q211 142 207 166L224 181 211 183 205 192 211 212 183 232 151 213Z" fill="#ffa271"/>
+  <path d="M186 134Q204 122 213 139L204 137 186 140Z" fill="#0a2548"/>
+  <path d="M196 151l8 1v5" class="blink" stroke="#112747" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M70 187Q16 164 37 105Q1 49 77 51C105 16 134 41 164 30Q223 8 232 48Q245 85 198 99L164 106Q145 118 149 158L116 170 112 203 77 221Z" fill="#102b4e"/>
+  <path d="M47 93Q57 58 118 67Q213 74 233 32Q230 55 213 70Q177 88 112 79Q76 69 47 93M60 169L45 113 81 147Z" fill="#26517b"/>
+  <path d="M132 153Q111 133 104 156Q105 188 134 181Z" fill="#ffaf77"/>
+  <path d="M111 158Q120 147 125 165L116 168" stroke="#c85b43" stroke-width="3" fill="none"/>
+  <path d="M131 164L150 158Q154 184 179 187Q211 187 215 184Q222 194 212 195L197 195Q202 204 219 201Q224 229 210 237Q184 251 152 228Q132 208 131 164" fill="#132b4c"/>
+  <path d="M145 184L157 202M157 195L164 212M167 199L172 215M184 209L189 222" stroke="#345278" stroke-width="2"/>
+  <g stroke="#112545" stroke-width="4" fill="none"><path d="M132 146L179 151M216 148L222 148"/>
+   <path d="M175 143Q201 140 218 144L217 156Q215 176 194 173Q179 173 175 143Z"/>
+  </g>
+  <path d="M192 145l-9 14m16-14l-13 22" stroke="#ffe2c2" stroke-width="2.2" opacity=".85"/>
+ </g>
+ <path d="M-49 324Q-3 253 48 237Q87 267 133 238L159 270Q93 305 48 281Z" fill="#fb592d"/>
+ <path d="M47 236Q89 264 136 238" fill="none" stroke="#ad3021" stroke-width="11"/>
+ <path d="M73 370Q121 383 144 377Q183 361 210 380L251 406 237 417 203 405 151 420 79 408Z" fill="#dc6845"/>
+ <path d="M124 394L169 395Q201 382 214 398L245 423 231 426 208 412 229 428 212 430 195 419 185 429 109 422Z" fill="#ffa26a"/>
+ <path d="M196 411L178 416M210 416L190 401" stroke="#c96141" stroke-width="2" fill="none"/>
+ <path d="M-83 338Q-15 275 28 276Q105 282 85 377L134 392 120 432H-67Z" fill="#f3522c"/>
+ <path d="M-82 378L63 342 31 388 111 426 -49 428Z" fill="#cf3324"/>
+ <path d="M-11 319Q45 290 73 327L84 359Q32 354 -15 395Z" fill="url(#lines)"/>
+ <path d="M86 361L47 386 66 363ZM39 401L84 383 98 397Z" fill="#af2d24"/>
+ <path d="M121 384L141 390 130 431H106Z" fill="#f77742"/>
+ <path d="M111 428L124 391M118 429L130 393M124 430L136 395" fill="none" stroke="#ba3520" stroke-width="2"/>
+ <use href="#laptop"/>
+</g>
+</svg>
+
+<button class="station" id="bia"><strong>Qwen</strong><small></small></button>
+<button class="station" id="caio"><strong>Codex</strong><small></small></button>
+<div class="brand"><svg role="img" aria-label="Gambi" viewBox="0 0 138 40"><use href="#signature" stroke="#f5fbef" stroke-width="6" stroke-linejoin="round"/><use href="#signature"/></svg></div>
+<div class="receipt">
+ <div class="receipt-head"><b></b><span id="state"></span></div>
+ <div class="item"><svg viewBox="0 0 24 24"><path/></svg><div><span></span><em></em></div></div>
+ <div class="item"><svg viewBox="0 0 24 24"><path/></svg><div><span></span><em></em></div></div>
+</div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<canvas id="grain" aria-hidden="true"></canvas>
+</div>
+<figcaption class="story">
+ <div class="captions">
+  <p id="status" role="status"></p>
+  <p aria-hidden="true"></p>
+  <p aria-hidden="true"></p>
+  <p aria-hidden="true"></p>
+  <p aria-hidden="true"></p>
+ </div>
+ <div class="deck">
+  <button class="watch" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path/></svg></button>
+  <div class="parts">
+   <button class="step"><span class="bar"><i></i></span><span></span></button>
+   <button class="step"><span class="bar"><i></i></span><span></span></button>
+   <button class="step"><span class="bar"><i></i></span><span></span></button>
+  </div>
+ </div>
+</figcaption>
+</figure>
+</article>
+</main>
+<script>
+const $=selector=>document.querySelector(selector)
+const all=selector=>Array.from(document.querySelectorAll(selector))
+const media=matchMedia('(prefers-reduced-motion: reduce)')
+const sky=$('#horizon').getContext('2d'), ctx=$('#ink').getContext('2d'),paper=$('#grain').getContext('2d')
+const {sin,PI,max,min}=Math
+const cap=x=>max(0,min(x,1))
+const ease=x=>cap(x)**2*(3-2*cap(x))
+const mix=(a,b,x)=>a+(b-a)*x
+const duration=16,cuts=[0,4.6,10,16]
+let en=false,time=media.matches?duration:0,playing=!media.matches,visible=false,last=0,frame=0
+let selected=-1,stop=duration, width,height,compact,stage=-1,notes,outputs,anchors
+const tr=(pt,english)=>en?english:pt
+function localize(){
+ document.documentElement.lang=en?'en':'pt-BR'
+ $('#lang').textContent=tr('EN','PT')
+ $('#lang').setAttribute('aria-label',tr('Read in English','Ler em português'))
+ const url='https://www.gambi.sh/'+(en?'':'pt-br/')+'start/'
+ $('#docs').href=url+'introduction/'
+ $('#start').href=url+'quickstart/'
+ $('#start').textContent=tr('Começar','Get started')
+ $('h1').innerHTML=tr('Pessoas e IAs,<br>no app que <span class="last">você criar.</span>','People and AI,<br>together in <span class="last">your app.</span>')
+ document.title='Gambi — '+$('h1').innerText.replace(/\n/g,' ')
+ $('#copy').textContent=tr('O Gambi conecta seu app aos agentes e modelos que outras pessoas já usam. Envie pedidos e receba respostas pela rede local.','Connect your app to the agents and models people already use. Gambi carries requests and replies across your local network.')
+ $('.cta span').textContent=tr('Ver em ação','See it in action')
+
+ $('#bia small').textContent=tr('da Bia','Bia')
+ $('#caio small').textContent=tr('do Caio','Caio')
+ $('.receipt-head b').textContent=tr('Seu app','Your app')
+ $('#state').textContent=tr('Simulação','Simulation')
+ $('#bia').title=tr('Ver a troca com o modelo da Bia','See the exchange with Bia’s model')
+ $('#caio').title=tr('Ver a troca com o agente do Caio','See the exchange with Caio’s agent')
+ const parts=en?['Connect','Model','Agent']:['Conexão','Modelo','Agente']
+ notes=en?[
+  'Bia and Caio each connect their own AI tools to Gambi.',
+  'Gambi sends your app’s question to Bia’s model and brings back the answer.',
+  'Caio’s agent creates a file. Gambi delivers it to your app.',
+  'You choose which tools to use and what your app does with the results.'
+ ]:[
+  'Bia e Caio conectam suas IAs ao Gambi, cada um no seu computador.',
+  'O Gambi leva sua pergunta ao modelo da Bia e traz a resposta.',
+  'O agente do Caio cria um arquivo. Ele chega ao seu app pelo Gambi.',
+  'Você escolhe quais IAs usar e o que fazer com os resultados.'
+ ]
+ outputs=en?[
+  ['Bia’s model','Connecting…','Connected','Answering…','Reply received'],
+  ['Caio’s agent','Connecting…','Connected','Creating file…','File received']
+ ]:[
+  ['Modelo da Bia','Conectando…','Conectado','Respondendo…','Resposta recebida'],
+  ['Agente do Caio','Conectando…','Conectado','Criando arquivo…','Arquivo recebido']
+ ]
+ // Size the shared caption area once for every step in this language.
+ all('.captions [aria-hidden]').forEach((el,i)=>el.textContent=notes[i])
+ all('.step').forEach((b,i)=>{
+  b.lastElementChild.textContent=parts[i]
+  b.setAttribute('aria-label',tr('Ver ','View ')+parts[i])
+ })
+ stage=-1
+}
+const paths=[
+ 'M4 12h.2M12 12h.2M20 12h.2',
+ 'M4 12l5 5L20 6',
+ 'M12 4v8l5 3M12 2a10 10 0 1 0 .01 0',
+ 'M3 5h18v12H9l-6 4ZM7 9h10M7 13h6',
+ 'M5 2h9l5 5v15H5ZM14 2v6h5M8 13h8M8 17h6'
+]
+function changeRow(index,level){
+ const item=all('.item')[index]
+ const icon=level===4?3+index:level-1
+ item.querySelector('path').setAttribute('d',paths[icon])
+ item.querySelector('svg').setAttribute('class',level===3?'active':'done')
+ item.querySelector('span').textContent=outputs[index][0]
+ item.querySelector('em').textContent=outputs[index][level]
+ item.querySelector('em').className=level===2||level===4?'ready':''
+}
+
+function resize(){
+ const box=$('.scene').getBoundingClientRect()
+ width=box.width;height=box.height
+ const ratio=min(2,devicePixelRatio||1)
+ compact=width<=610
+ for(const c of [sky,ctx,paper]){
+  c.canvas.width=Math.round(width*ratio);c.canvas.height=Math.round(height*ratio)
+  c.setTransform(ratio,0,0,ratio,0,0)
+ }
+ let seed=178
+ const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+ const pixels=paper.createImageData(paper.canvas.width,paper.canvas.height)
+ for(let i=0;i<pixels.data.length;i+=4){
+  const shade=rand()*220
+  pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade
+  pixels.data[i+3]=rand()*180
+ }
+ paper.putImageData(pixels,0,0)
+ const h=compact?936:492
+ $('#ppl').setAttribute('viewBox','0 0 1200 '+h)
+ $('#table').setAttribute('transform',compact?'translate(0 351) scale(1 1.18)':'translate(0 0)')
+ $('#left').setAttribute('transform',compact?'translate(-92 322) scale(1.22)':'translate(0 0)')
+ $('#right').setAttribute('transform',compact?'translate(1292 322) scale(-1.22 1.22)':'translate(1200 0) scale(-1 1)')
+ sky.save();sky.scale(width/1200,height/h)
+ const base=compact?754:295
+ const cy=compact?242:131
+ sky.fillStyle='#ff7647'
+ sky.beginPath();sky.arc(compact?1027:883,cy,compact?79:55,0,2*PI);sky.fill()
+ for(let i=0;i<115;i++){
+  sky.fillStyle='rgba(255,254,233,'+rand()*.76+')'
+  sky.fillRect(rand()*1200,cy+rand()*123,rand()*102,rand()*4)
+ }
+ // The distant waterfront stays quiet behind the machines.
+ for(let i=0;i<85;i++){
+  const x=rand()*1210,y=base-13-rand()**2*82
+  sky.fillStyle=rand()>.3?'#6c9abf':'#92b5ca'
+  const bw=rand()*34+9
+  sky.fillRect(x,y,bw,base-y)
+  sky.fillRect(x+4,y-5,bw*.6,9)
+  sky.fillStyle='#476f99'
+  sky.fillRect(x,y,bw*.24,base-y)
+  for(let j=0;j<7;j++)sky.fillRect(x+5,y+7+j*10,bw*.6,1.5)
+ }
+ for(const [x,y] of [[253,44],[306,85],[280,66],[927,47],[964,61]]){
+  sky.fillStyle='#0e3864';sky.beginPath()
+  const yy=y+(compact?95:0)
+  sky.moveTo(x-16,yy-7);sky.quadraticCurveTo(x-8,yy-9,x,yy)
+  sky.quadraticCurveTo(x+6,yy-8,x+13,yy-7)
+  sky.quadraticCurveTo(x+6,yy-5,x,yy+4)
+  sky.closePath();sky.fill()
+ }
+ sky.fillStyle='#6fa9c7';sky.fillRect(0,base,1200,188)
+ for(let i=0;i<820;i++){
+  sky.fillStyle=rand()>.57?'#a4d2db':'#407bae'
+  sky.fillRect(rand()*1200,base+rand()*155,rand()*51,rand()*3)
+ }
+ sky.restore()
+ const edge=(el,fx,fy)=>{
+  const r=$(el).getBoundingClientRect()
+  return [r.left-box.left+r.width*fx,r.top-box.top+r.height*fy]
+ }
+ anchors=[edge('.receipt',.5,1),edge('.brand',.5,.53),edge('#bia',1,.55),edge('#caio',0,.55)]
+ paint()
+}
+// Threads of ink only appear while an exchange is in progress.
+function carry(side,p,back){
+ if(p<0||p>1)return
+ const [app,center,left,right]=anchors
+ const peer=side?right:left
+ const scale=width/1200
+ const main=back?'#092e58':'#cb3817'
+ function point(f,offset=0){
+  const u=back?1-f:f
+  const first=u<=.5,a=first?app:center,b=first?center:peer
+  const v=first?u*2:(u-.5)*2
+  const bend=sin(PI*v),k=sin(f*10-p*4)*bend
+  const wave=offset*6*bend*(1+.5*k)
+  const x=mix(a[0],b[0],v)+(first?scale*(sin(v*PI*2)*12+wave):0)
+  const y=mix(a[1],b[1],v)+(first?0:scale*(-61*bend+wave+7*k))
+  return [x,y]
+ }
+ const at=ease(p)
+ for(let i=-5;i<=5;i++){
+  ctx.beginPath()
+  for(let n=0;n<=50;n++){
+   const f=mix(max(0,at-.63),at,n/50)
+   ctx.lineTo(...point(f,i*(compact?1.4:1)))
+  }
+  ctx.strokeStyle=main
+  ctx.globalAlpha=(i===0 ? .96 : .56)*cap((1-p)*8)
+  ctx.lineWidth=max(.7,scale*(i===0?4:1.7));ctx.stroke()
+ }
+ ctx.globalAlpha=cap((1-p)*8)
+ ctx.beginPath();ctx.arc(...point(at),max(4,scale*8),0,2*PI)
+ ctx.fillStyle=main;ctx.fill()
+ ctx.strokeStyle='#fff6d8';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1
+}
+function paint(){
+ ctx.clearRect(0,0,width,height)
+ carry(0,(time-.08)/2.6,true)
+ carry(1,(time-1.45)/2.6,true)
+ carry(0,(time-4.6)/2.1,false)
+ carry(0,(time-7.17)/2.15,true)
+ carry(1,(time-10)/2.04,false)
+ carry(1,(time-12.7)/2.56,true)
+ const key=[0,2.67,4.04,4.6,6.7,7.17,9.32,10,12.04,12.7,15.26,16].findLastIndex(c=>time>=c)
+ if(stage!==key){
+  stage=key
+  changeRow(0,time<2.67?1:time<6.7||selected===2?2:time<9.32?3:4)
+  changeRow(1,time<4.04?1:time<12.04?2:time<15.26?3:4)
+  $('#status').textContent=notes[time<4.6?0:time<10?1:time<duration||selected===2?2:3]
+  all('.step').forEach((el,i)=>el.setAttribute('aria-current',time>=cuts[i]&&(time<cuts[i+1]||i===2)?'step':'false'))
+ }
+ all('.bar i').forEach((bar,i)=>{
+  const ratio=time===stop&&selected===i?1:cap((time-cuts[i])/(cuts[i+1]-cuts[i]))
+  bar.style.transform='scaleX('+ratio+')'
+ })
+ const nod=(start,length)=>sin(PI*cap((time-start)/length))
+ $('#biaHead').setAttribute('transform','rotate('+(2.6*nod(4.6,4.4)-2*nod(0,3))+' 110 232)')
+ $('#caioHead').setAttribute('transform','rotate('+(3.3*nod(10,5)-1.7*nod(1,3))+' 115 225)')
+ $('#biaHand').setAttribute('transform','translate(0 '+(nod(.1,1.9)*4*sin(time*17))+')')
+ all('.blink').forEach((eye,i)=>{eye.style.transformBox='fill-box';eye.style.transformOrigin='center';eye.style.transform='scaleY('+(1-.93*nod(2+i*5,.18))+')'})
+}
+function loop(now){
+ if(!playing||!visible||document.hidden)return
+ const dt=last?min(80,now-last)/1000:0
+ if(!last||dt>=.030){
+  last=now;time=min(stop,time+dt);paint()
+  if(time===stop){playing=false;update();return}
+ }
+ frame=requestAnimationFrame(loop)
+}
+function update(){
+ cancelAnimationFrame(frame);last=0
+ const play=$('#play')
+ const ended=time>=duration
+ const label=ended?tr('Rever','Replay'):playing?tr('Pausar','Pause'):tr('Continuar','Resume')
+ play.title=label
+ play.setAttribute('aria-label',label)
+ play.querySelector('path').setAttribute('d',ended?'M3 3v5h5M3 8a7 7 0 1 1 0 5':playing?'M7 4v12M13 4v12':'M5 3v14l11-7Z')
+ paint()
+ if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(loop)
+}
+function restart(){
+ selected=-1;stop=duration;playing=true;time=0;update()
+}
+function showStep(index){
+ selected=index;stage=-1
+ stop=[4.5,9.9,duration][index]
+ time=media.matches?stop:cuts[index]
+ playing=!media.matches
+ update()
+}
+all('.step').forEach((button,i)=>button.onclick=()=>showStep(i))
+$('#bia').onclick=()=>showStep(1)
+$('#caio').onclick=()=>showStep(2)
+$('#play').onclick=()=>{
+ if(time===duration)return restart()
+ if(time===stop){selected=-1;stop=duration}
+ playing=!playing;update()
+}
+$('.cta').onclick=()=>{
+ $('figure').scrollIntoView({block:'nearest',behavior:media.matches?'instant':'smooth'})
+ if(!media.matches)restart()
+ else {playing=false;selected=-1;stage=-1;time=duration;update();$('.step').focus({preventScroll:true})}
+}
+$('#lang').onclick=()=>{en=!en;localize();resize();update()}
+media.addEventListener('change',()=>{if(media.matches){playing=false;time=stop;update()}})
+document.addEventListener('visibilitychange',update)
+localize();resize();update()
+new ResizeObserver(resize).observe($('.scene'))
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()},{threshold:.2}).observe($('.scene'))
+</script>
+</body>
+</html>

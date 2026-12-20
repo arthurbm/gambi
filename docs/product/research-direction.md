@@ -1,7 +1,11 @@
 # Direção de pesquisa: experiências sociais entre LLMs (TCC)
 
-**Status:** Exploratório — intenção de pesquisa, não plano comprometido.
-**Data:** 2026-06-17
+[Produto e pesquisa](./README.md) · **Estado** — Exploratório. Texto inicial de 2026-06-17, com atualização em 2026-12-12.
+
+**Pergunta em discussão** — Como projetar experiências coletivas em que cada pessoa possa escolher quando participar diretamente, quando se fazer representar por um agente e quando combinar as duas formas?
+
+**Próximo teste a desenhar** — [Como reconhecer se alguém se sentiu representado?](#representacao)
+
 **Relacionado:** [`vision.md`](./vision.md) (Gambi Agents), [`../adr/0003-tunnel-first-transport.md`](../adr/0003-tunnel-first-transport.md), [`../adr/0001-landing-redesign.md`](../adr/0001-landing-redesign.md)
 
 > Este documento registra a intenção de pesquisa/TCC do mantenedor. **Não é uma ADR** (não decide nada irreversível) nem um **PRD** (não há escopo de entrega). Serve para alinhar a conversa com o orientador e ancorar futuras PRDs/issues.
@@ -63,7 +67,7 @@ As duas coisas convivem, mas cada decisão deve rotular qual chapéu está usand
 
 **Desiderata:** comunidade de agentes/modelos **heterogêneos**, **configs diferentes**, **sob demanda**, contribuídos por **pessoas**. Local-first é **um sabor** (a proposta do clube), **não** a restrição — não focar exclusivamente em local.
 
-**Hipótese de gap:** existe a camada de **agente pessoal** (Claws — centrada em um usuário) e a de **chamada agente↔agente** (A2A, Google — ponto-a-ponto, orientada a tarefa). Falta a **camada SOCIAL multi-parte**: um modelo + infra para muitos agentes pessoais (mesma plataforma *ou* entre plataformas) co-participarem de experiências sociais compartilhadas (debate, colaboração, jogo, conversa) — com estado compartilhado, dinâmica de participação/turnos, humano no loop e observabilidade. Claws são single-user; A2A é ponto-a-ponto/tarefa; ninguém dona a experiência social multi-parte.
+**Hipótese a investigar** — O que muda na colaboração quando pessoas diferentes trazem agentes de diferentes plataformas e podem escolher como cada um as representa? O recorte envolve estado compartilhado, turnos, intervenção humana e atribuição de autoria. A existência de experiências coletivas com IA já tem precedentes.
 
 **Humano no loop (dimensão central, a explorar).** Não é só multiagente: o **humano participa ativamente** — controlando agentes, fazendo *steering*, participando diretamente — **ao lado** de agentes autônomos. Experiências sociais **mistas humano-agente**. Encaixa na pegada de criatividade computacional/HCI e reforça o lado (E).
 
@@ -84,6 +88,22 @@ As duas coisas convivem, mas cada decisão deve rotular qual chapéu está usand
 - **Interação entre agentes pessoais** — pessoas representadas por seus próprios agentes na sala.
 - **Metodologia de validação** no clube: que métricas, que experiências, que coleta de dados (o `gambiarra-arena` já loga eventos de alto nível — conexões, rodadas, votos, ciclo de vida do mundo).
 - Como/se isso **reabre a fronteira de escopo** do `vision.md`.
+
+<a id="representacao"></a>
+
+### Representação e autoria (2026-12-12)
+
+Um agente pode levantar uma objeção para estimular o debate sem representar a opinião de ninguém. Outro pode preparar uma contribuição para uma pessoa, que decide se ela expressa sua posição. Vale observar separadamente quem iniciou uma fala, quem a autorizou e a quem o grupo a atribuiu.
+
+Em debates que precisam levar a uma decisão, distinguir a liberdade de propor alternativas da autoridade para escolher entre elas. Uma pessoa pode permitir que seu agente questione ideias espontaneamente e reservar para si o voto. Uma pergunta a testar é se o grupo percebe essa diferença. Registrar a decisão, quem a tomou e o que mudou em consequência permite comparar a discussão com seu efeito. A dinâmica de divergência e convergência se inspira no [Double Diamond do Design Council](https://www.designcouncil.org.uk/resources/the-double-diamond/).
+
+A [strateegia](https://strateegia.digital/pt) e a [descrição do squad.ai pela TDS](https://biblioteca.tds.company/tds-books-24-anotacoes-para-2024) documentam o uso de assistentes em colaboração e debate. Essas fontes não estabelecem o grau de autonomia nem a quem cada fala era atribuída. Em [*As Três Inteligências, Revisitadas*](https://biblioteca.tds.company/ebook-as-tres-inteligencias-revisitadas), Meira et al. (2026, seção 6.2.2, p. 88) descrevem agentes como interlocutores ocasionais de uma equipe e discutem riscos de convergência e autoria difusa. Ver também as [notas de leitura do Lab](https://github.com/arthurbm/gambiarra-lab/blob/main/docs/tres-inteligencias-revisitadas-notas.md).
+
+O que muda quando uma pessoa pode decidir como seu agente a representa diante do grupo? Uma experiência pode reunir quem traz um agente configurado, quem usa um modelo oferecido pela organização e quem participa diretamente. Uma mesma pessoa pode contribuir com várias ferramentas. Contar agentes conectados não mede participação humana.
+
+Uma comparação possível é manter a tarefa e os modelos constantes e variar o momento da intervenção humana. Em uma rodada, cada pessoa revisa a sugestão em privado antes de publicá-la. Em outra, as sugestões aparecem no grupo como rascunhos e cada pessoa pode editá-las antes da decisão coletiva. Usar contexto fictício em ambas. Observar quais propostas mudam, de quem partem as mudanças e se as pessoas se sentem representadas no resultado. A colaboração pode ser assíncrona.
+
+Essa é uma hipótese de estudo. A [ordem de exploração do produto](./vision.md#order-of-exploration) trata separadamente de autorização e isolamento, que a interface do experimento sozinha não garante.
 
 ## Próximos passos
 

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gambi — Pessoas e IAs, no app que você criar</title>
+<style>
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+body{font:16px/1.42 'Helvetica Neue',Helvetica,Arial,sans-serif}
+main{container-type:inline-size;max-width:1420px;margin:auto}
+article{--paper:#e9f5f7;--ink:#0b2a54;--sea:#07479d;--sun:#ff6039;--pad:5.1cqw;--copy:clamp(15px,1.84cqw,21px);
+  background:var(--paper);color:var(--ink);overflow:hidden;border-radius:var(--radius,12px);position:relative;
+  font-size:var(--copy);letter-spacing:-.019em}
+button,a{padding:0;border:none;color:inherit;background:none;font:inherit;cursor:pointer;text-decoration:none;letter-spacing:inherit}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+svg{display:block}
+nav,.navlinks,.actions,.cta,.watch,.controls,.caption,.how{display:flex;align-items:center}
+nav,.caption{justify-content:space-between}
+nav{padding:clamp(20px,3.2cqw,38px) var(--pad) 0}
+.word{width:clamp(88px,12.6cqw,154px)}
+.navlinks{gap:1.7em;font-weight:600;font-size:.9em}
+.navlinks button{border-bottom:1.5px solid currentColor;line-height:1.1}
+header{text-align:center;padding:5.7cqw var(--pad) 0;position:relative;z-index:2}
+h1{font-size:8.85cqw;letter-spacing:-.069em;line-height:.948;font-weight:600;text-wrap:balance}
+header p{margin:1.35em auto 1.4em;font-size:1.072em;line-height:1.42;max-width:48ch;text-wrap:balance}
+.actions{gap:1.85em;justify-content:center;font-weight:600;font-size:.946em}
+.actions a{text-decoration:underline;text-underline-offset:4px}
+.cta{background:var(--ink);color:#fff;gap:.67em;padding:.88em 1.32em;border-radius:2em}
+.cta:hover{background:var(--sea)}
+.cta svg{width:.82em}
+figure{margin-top:-2cqw}
+.scene{height:clamp(340px,51cqw,692px);position:relative;isolation:isolate}
+canvas,#landscape,.fibers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#landscape{overflow:visible}
+#sky{mask-image:linear-gradient(transparent,black 8%)}
+.fibers{opacity:.14;mask-image:linear-gradient(transparent 1%,black 28%);mix-blend-mode:multiply;z-index:2}
+.app-title{position:absolute;left:var(--pad);top:16%;line-height:1.2}
+.app-title p{font-size:.86em;font-weight:500;margin:0 0 .42em;max-width:29cqw;text-wrap:balance}
+.app-title h2{font-size:clamp(24px,3.5cqw,50px);line-height:1.1;letter-spacing:-.052em}
+#readout{display:block;font-size:1.06em;margin-top:.45em;font-variant-numeric:tabular-nums;font-weight:500}
+#chart{position:absolute;inset:57% var(--pad) 0;z-index:3;color:white;display:flex;flex-direction:column;justify-content:center}
+.plot{position:relative;height:55%}
+.sample{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);background:#fff;border-radius:50%}
+#file{position:absolute;left:50%;top:67%;pointer-events:none;z-index:3;display:flex;align-items:center;gap:.6em;background:#fafdf9;border-radius:5px;color:var(--ink);padding:.42em .86em;font-size:.92em;font-weight:600;box-shadow:0 3px 10px #04235724;opacity:0}
+#file svg{width:1.15em;height:1.35em}
+.plot svg{width:100%;height:100%;overflow:visible}
+#curve,#guide{stroke:#fff;fill:none;stroke-width:2.3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#guide{stroke-width:1.25;stroke-dasharray:3 5}
+#dot{position:absolute;transform:translate(-50%,-50%);width:clamp(15px,2cqw,24px);aspect-ratio:1;background:#ff6b40;box-shadow:0 0 0 3px white;border-radius:50%;pointer-events:none}
+#hour{position:absolute;inset:-25% -10px -50%;appearance:none;width:calc(100% + 20px);margin:0;height:175%;opacity:.001;cursor:ew-resize;touch-action:pan-y}
+#hour::-webkit-slider-thumb{appearance:none;width:20px;height:20px}
+.plot:focus-within #dot{outline:2px solid var(--ink);outline-offset:3px}
+.axis{display:flex;justify-content:space-between;align-items:center;margin-top:1.05em;font-size:.86em;font-variant-numeric:tabular-nums;line-height:1}
+.axis span{display:flex;width:0;justify-content:center;white-space:nowrap}
+.axis span:first-child{justify-content:start}.axis span:last-child{justify-content:end}
+#raw{position:absolute;bottom:10%;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;color:white;z-index:2;font-variant-numeric:tabular-nums}
+#raw div{display:grid;gap:.28em;text-align:center;font-size:.84em;padding:.32em .2em}
+#raw div:nth-child(3){border-radius:4px;position:relative}
+#raw b{font-size:1.38em;letter-spacing:-.04em}
+.story{padding:1.45em var(--pad) 2.6em}
+.caption{gap:1.1em;min-height:3em}
+#status{font-size:1.04em;font-weight:600;letter-spacing:-.029em;text-wrap:pretty}
+.controls{gap:1em;flex:none}
+.watch{justify-content:center;gap:.4em;font-size:.91em}
+.watch svg{width:1.34em;height:1.34em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.watch:hover,.navlinks button:hover{color:var(--sea)}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5cqw;margin-top:.7em}
+.step{display:flex;flex-direction:column;align-items:start;justify-content:start;text-align:left;align-self:stretch;position:relative;padding-top:1.25em;align-content:start}
+.bar{display:block;position:absolute;top:0;height:3px;left:0;right:0;background:#bad6df;overflow:hidden}
+.bar span{display:block;width:100%;height:100%;transform-origin:left;background:var(--sea)}
+.step b{font-size:1.12em;display:block;line-height:1.1;letter-spacing:-.045em}
+.step:hover b{text-decoration:underline;text-underline-offset:4px}
+.step .desc{margin-top:.55em;display:block;line-height:1.42;font-size:.94em}
+.how{gap:1em;align-items:baseline;margin-top:2em;padding-top:1.5em;border-top:1px solid #b5ced6;font-size:.91em}
+.how summary{font-weight:bold;cursor:pointer;width:fit-content}
+.how p{max-width:68ch;margin-top:.7em}
+@container(max-width:610px){
+ article{--pad:5.6cqw}
+ .navlinks{gap:1.2em;font-size:13px}
+ header{padding-top:11cqw}
+ h1{font-size:12.45cqw;line-height:.96}
+ h1 .last{display:block}
+ header p{font-size:1em;max-width:36ch;margin:1.25em auto}
+ .actions{font-size:14px;gap:1.45em}
+ .scene{height:clamp(318px,81cqw,420px)}
+ figure{margin-top:0}
+ .app-title{top:12%}
+ .app-title p{max-width:40cqw;font-size:.81em}
+ .app-title h2{font-size:clamp(20px,5.9cqw,32px)}
+ #readout{font-size:.95em}
+ .caption{align-items:start;min-height:3.5em;gap:.56em}
+ .controls{gap:.26em}
+ .watch{padding:6px}
+ .watch span{display:none}
+ .story{padding-top:1.3em;padding-bottom:2em}
+ .timeline{grid-template-columns:1fr;gap:.83em;margin-top:.65em}
+ .step{padding:0 0 0 1em}
+ .step b{font-size:1em;letter-spacing:-.02em}
+ .step .desc{margin-top:.23em}
+ .bar{height:auto;width:3px;bottom:0}
+ .bar span{transform-origin:top}
+ .axis{font-size:12px}
+ #raw div{font-size:.77em;padding:.22em .1em}
+ .how{margin-top:1.35em}
+}
+@container(max-width:380px){
+ .navlinks{gap:1em;font-size:12px}
+ .word{width:78px}
+ header p{text-wrap:pretty}.app-title h2{font-size:6.05cqw}.app-title p{max-width:37cqw}
+ #raw b{font-size:1.13em}
+ .axis span:nth-child(even){visibility:hidden}
+}
+</style>
+</head>
+<body>
+<main>
+<article>
+<nav>
+ <svg class="word" role="img" aria-label="Gambi" viewBox="0 0 138 40">
+  <g fill="currentColor" fill-rule="evenodd" transform="translate(6 1) skewX(-9)">
+   <path d="M34 14H23C23.2 10 21.5 8 18.7 8C14 8 12 12.6 12 19.5C12 26 13 29.5 17.5 29.5C21.3 29.5 23 26.8 23 24H17V17H34V36H26L25 32Q21 37 14.4 37C5.2 37 0 30 0 19C0 7 7.1 0 18.5 0Q34 0 34 14Z"/>
+   <path d="M36 18Q36.9 8 50 8Q62 8 62 18V36H52L51.5 33Q49 37 43.5 37Q35 37 35 29Q35 22 44 20.5L52 19V17Q52 14 49.3 14Q46 14 46 18ZM52 24Q45 24.7 45 28Q45 30.5 47.6 30.5Q52 30.5 52 24Z"/>
+   <path d="M64 9H74V13Q76.8 8 82.2 8Q87.4 8 89 13Q92 8 97.6 8Q105 8 105 17V36H94.8V19Q94.8 16 92.4 16Q89.5 16 89.5 20V36H79.4V19Q79.4 16 77 16Q74.2 16 74.2 20V36H64Z" transform="translate(10.24) scale(.84 1)"/>
+   <path d="M100 1H110.5V12Q113 8 117 8Q126 8 126 22Q126 37 116.6 37Q112 37 110 33V36H100ZM110.5 22Q110.5 30 113.3 30Q116 30 116 22Q116 15.4 113.3 15.4Q110.5 15.4 110.5 22Z" transform="translate(17) scale(.83 1)"/>
+   <path d="M123 9H133V36H123ZM123 1H133V7H123Z"/>
+  </g>
+ </svg>
+ <div class="navlinks"><a id="docs" target="_blank" rel="noopener">Docs</a><a href="https://github.com/arthurbm/gambi" target="_blank" rel="noopener">GitHub</a><button id="lang">EN</button></div>
+</nav>
+<header>
+ <h1></h1>
+ <p id="copy"></p>
+ <div class="actions">
+  <button class="cta"><svg viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M1 1.5Q1 0 2.5.8L13 7Q14.5 8 13 9L2.5 15.2Q1 16 1 14.5Z"/></svg><span></span></button>
+  <a id="start" target="_blank" rel="noopener"></a>
+ </div>
+</header>
+<figure>
+<div class="scene">
+ <canvas id="sky" aria-hidden="true"></canvas>
+
+ <svg id="landscape" aria-hidden="true" viewBox="0 0 1000 500" preserveAspectRatio="none">
+ <defs>
+  <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V3" stroke="#0b3156" stroke-width="1.3"/></pattern>
+  <pattern id="sailshade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-19)"><path d="M0 0V5" stroke="#bf3423" stroke-width="1"/></pattern>
+ </defs>
+ <g id="beacon" fill="#0b2a54">
+  <path d="M-105 0 L-205 12 -232 27 -266 35 -268 55 -302 86 390 86 390 0Z" fill="#11385e"/>
+  <path d="M-175 14L-152 8L-139 13L-132 8L-125 14L-96 11L-81 24L-100 20L-110 24L-148 18L-171 23ZM-97 13L-53 8L-31 19L34 14L46 19L-55 26L-71 21Z M-166 30L-130 28L-100 35L-80 33L-64 38L-37 34L-27 40L-133 41Z" fill="#285a85"/>
+  <path d="M-132 2L-124 -3 -82 -6 -70 -9 -62 -8 -50 -14 -21 -15 -17 -19 24 -17 44 -13 78 -14 101 -8 150 -7 181 -3 205 -7 226 -4 270 -9 360 -9 360 13 -132 13"/>
+  <g fill="#3b75a6"><path d="M-108 0l29-5 6 3 14-3 8 4 7-6 5 3 21-3 -16 7zM35 -5l18 -6 5 3 6 -4 15 1 -8 5 -7 -1 -2 2zM86 -6l14 1 7 3 -25 1z"/></g>
+  <path d="M-57 -13v-21h44v19M20 -14v-18h25v18" fill="#fffbde"/>
+  <path d="M-64 -32l12-10h33l12 10zM17 -31l4 -6h20l11 6z" fill="#e44223"/>
+  <path d="M-58 -32h7v18h-7zM-44 -28h4v5h-4zM-32 -28h4v5h-4zM31 -27h5v5h-5zM44 -31h2v16h-2z"/>
+  <path d="M-19 -14L-11 -90H10L19 -14Z" fill="#fffbe3" stroke="#0b2a54" stroke-width="1.4"/>
+  <path d="M-13 -70H12L14 -51H-15ZM-17 -32H17L19 -14H-19Z" fill="#f34b23"/>
+  <path d="M-11 -90H-2L-7 -14H-19Z" fill="url(#hatch)"/>
+  <path d="M-6 -20v-9q0-5 4-5t4 5v9zM-4 -45v-7h4v7zM-3 -64v-7h4v7zM-16 -93h32l-5 7h-22zM-10 -94v-16h20v16z"/>
+  <path d="M-5 -97v-10H5v10z" fill="#ffeb9e"/>
+  <path d="M-13 -109Q0 -126 13 -109Z"/>
+  <path d="M-15 -92v-8h30v8M-11 -100v8M-4 -100v8M4 -100v8M11 -100v8M0 -116v-10M1 -108v13M-65 -11H51" fill="none" stroke="#0b2a54" stroke-width="1.35"/>
+  <path d="M57 -17q0 -12 5 -10q4 -12 11 -5q11 -3 13 13q8 -8 12 1q12 -3 15 7Z"/>
+ </g>
+ <g id="boat">
+  <path d="M-65 0Q-28 7 48 3L64 -9Q25 -1 -74 -8Z" fill="#0b2a54"/>
+  <path d="M-65 -6Q-15 -1 55 -6" stroke="#ffce6f" stroke-width="1.7" fill="none"/>
+  <g stroke="#082554" fill="none"><path d="M-14 -6L-24 -134M-53 -14L72 -9" stroke-width="2.2"/><path d="M-64 -9L-24 -128L57 -7M-13 -9L-33 -48" stroke-width="1"/></g>
+  <path d="M-20 -129Q33 -78 54 -14L-48 -18Q-19 -69 -20 -129" fill="#f54826"/>
+  <path d="M-20 -129Q1 -81 1 -56Q22 -34 54 -14L-48 -18Q-19 -69 -20 -129" fill="url(#sailshade)"/>
+  <path d="M-22 -88Q1 -67 38 -50L44 -38Q5 -53 -24 -76Z" fill="#fff4d4"/>
+  <path d="M-20 -126Q9 -62 10 -16M-18 -124Q17 -60 32 -15M-20 -126Q-11 -56 -20 -17" stroke="#9c3425" fill="none" opacity=".58" stroke-width=".9"/>
+  <path d="M-24 -132Q-36 -139 -44 -132L-24 -126Z" fill="#0b2a54"/>
+  <path d="M-64 -8l6 -17 10 8 3 10M-46 -8l5 -20 6 2 4 17M18 -6v-7h13v7" fill="#082554"/>
+  <circle cx="-39" cy="-31" r="3.5" fill="#09274f"/>
+ </g>
+ </svg>
+ <canvas id="ocean" aria-hidden="true"></canvas>
+ <canvas class="fibers" aria-hidden="true"></canvas>
+ <div class="app-title"><p id="example"></p><h2></h2><output id="readout" for="hour"></output></div>
+ <div id="raw" aria-hidden="true"></div>
+ <div id="file" aria-hidden="true"><svg viewBox="0 0 20 23" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 1H12L18 7V22H2Z M12 1V7H18M5 15Q8 19 10 15T15 13"/></svg><span></span></div>
+ <div id="chart">
+  <div class="plot">
+   <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path id="curve" pathLength="1"/><path id="guide"/></svg>
+   <div id="dot"></div><input type="range" min="6" max="18" step="0.25" value="10" id="hour">
+  </div>
+  <div class="axis" aria-hidden="true"></div>
+ </div>
+</div>
+<figcaption class="story">
+ <div class="caption">
+  <p id="status" role="status"></p>
+  <div class="controls">
+   <button class="watch" id="pause"><svg viewBox="0 0 20 20"><path/></svg><span></span></button>
+   <button class="watch" id="replay"><svg viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 0 5"/></svg><span></span></button>
+  </div>
+ </div>
+ <div class="timeline"></div>
+ <div class="how"><details><summary></summary><p></p><p></p></details></div>
+</figcaption>
+</figure>
+</article>
+</main>
+<script>
+const $=selector=>document.querySelector(selector)
+const all=selector=>Array.from(document.querySelectorAll(selector))
+const media=matchMedia('(prefers-reduced-motion: reduce)')
+const sky=$('#sky').getContext('2d'), sea=$('#ocean').getContext('2d')
+const paper=$('.fibers').getContext('2d')
+const {sin,cos,PI,abs,pow,max,min}=Math
+const cap=x=>max(0,min(x,1))
+const ease=x=>cap(x)**2*(3-2*cap(x))
+const mix=(a,b,x)=>a+(b-a)*x
+const pad=n=>('0'+n).slice(-2)
+const duration=15, cuts=[0,4.3,8.5,15]
+const hours=[6,8,10,12,14,16,18]
+const xAt=h=>(h-6)/12
+const samples=hours.map(h=>{
+ const node=document.createElement('span')
+ node.className='sample'
+ node.style.left=(xAt(h)*100)+'%'
+ $('.plot').append(node)
+ return node
+})
+let en=false, hour=10, time=media.matches?duration:0, motion=0
+let playing=!media.matches, visible=false, last=0, frame=0, width,height,scale,compact
+let current=-1, notes, seaLines, clouds, flecks
+const tr=(pt,english)=>en?english:pt
+// Fictional readings for the embedded example, independent of real tide data.
+const tide=h=>1.3-Math.cos((h-10)*PI/6)
+const yAt=h=>50+42*cos((h-10)*PI/6)
+function clock(h){
+ const minutes=pad(Math.round(h%1*60)), n=Math.floor(h)
+ return en?(n%12||12)+(minutes==='00'?'':':'+minutes)+(n<12?'am':'pm'):pad(n)+'h'+(minutes==='00'?'':minutes)
+}
+const meters=h=>(en?tide(h).toFixed(1):tide(h).toFixed(1).replace('.',','))+' m'
+function setHour(value){
+ hour=Number(value)
+ $('#hour').value=hour
+ const label=clock(hour)+' · '+meters(hour)
+ $('#readout').textContent=label
+ $('#hour').setAttribute('aria-valuetext',label)
+ $('#dot').style.left=(xAt(hour)*100)+'%'
+ $('#dot').style.top=yAt(hour)+'%'
+ const x=xAt(hour)*1000
+ $('#guide').setAttribute('d','M'+x+' '+yAt(hour)+'V108')
+}
+function labelButton(selector,label){
+ const b=$(selector)
+ b.setAttribute('aria-label',label)
+ b.title=label
+ b.querySelector('span').textContent=label
+}
+function localize(){
+ document.documentElement.lang=en?'en':'pt-BR'
+ $('#lang').textContent=tr('EN','PT')
+ $('#lang').setAttribute('aria-label',tr('Read in English','Ler em português'))
+ const url='https://www.gambi.sh/'+(en?'':'pt-br/')+'start/'
+ $('#docs').href=url+'introduction/'
+ $('#start').href=url+'quickstart/'
+ $('#start').textContent=tr('Começar','Get started')
+ $('h1').innerHTML=tr('Pessoas e IAs,<br>no app que <span class="last">você criar.</span>','People and AI,<br>together in <span class="last">your app.</span>')
+ document.title='Gambi — '+$('h1').innerText.replace(/\n/g,' ')
+ $('#copy').textContent=tr('O Gambi conecta seu app aos agentes e modelos que outras pessoas já usam. Envie pedidos e receba respostas pela rede local.','Connect your app to the agents and models people already use. Gambi carries requests and replies across your local network.')
+ $('.cta span').textContent=tr('Ver em ação','See it in action')
+ $('#example').textContent=tr('Simulação de app','Simulated app')
+ $('#file span').textContent=tr('mare.svg','tide.svg')
+ $('h2').textContent=tr('Maré no Recife','Recife tides')
+ $('#hour').setAttribute('aria-label',tr('Comparar a maré por horário','Compare tide levels by time'))
+ labelButton('#replay',tr('Rever','Replay'))
+ const parts=en?[
+  ['Bia’s Qwen','Reads a tide table and finds low tide at 10am.'],
+  ['Lu','“I want to compare the whole day. Can we plot it?”'],
+  ['Caio’s Codex','Creates the chart and returns tide.svg for the app to display.']
+ ]:[
+  ['Qwen da Bia','Lê uma tabela de marés e encontra a maré mais baixa às 10h.'],
+  ['Lu','“Quero comparar o dia inteiro. Dá pra ver isso num gráfico?”'],
+  ['Codex do Caio','Cria o gráfico e envia o arquivo mare.svg de volta ao app.']
+ ]
+ notes=en?[
+  'Your app sends a table to Bia’s model through Gambi.',
+  'Lu asks Caio’s Codex to plot the data.',
+  'Gambi brings back the chart Caio’s agent made.',
+  'Drag the dot to see the tide change.'
+ ]:[
+  'O Gambi leva a tabela do seu app ao Qwen da Bia.',
+  'Lu pede um gráfico ao Codex do Caio.',
+  'O Gambi entrega o gráfico do Codex ao seu app.',
+  'Arraste o ponto e veja a maré mudar.'
+ ]
+ $('.timeline').innerHTML=parts.map(([title,body])=>'<button class="step"><span class="bar"><span></span></span><b>'+title+'</b><span class="desc">'+body+'</span></button>').join('')
+ all('.step').forEach((b,i)=>b.onclick=()=>{playing=false;time=[3.8,7.2,duration][i];setHour(10);update()})
+ $('.axis').innerHTML=hours.map(h=>'<span>'+clock(h)+'</span>').join('')
+ $('#raw').innerHTML=hours.map(h=>'<div><span>'+clock(h)+'</span><b>'+meters(h)+'</b></div>').join('')
+ $('summary').textContent=tr('O que o Gambi faz nesse exemplo?','What does Gambi do in this example?')
+ $('.how p').textContent=tr('O Gambi leva os pedidos do seu app ao modelo da Bia e ao agente do Caio e devolve as respostas e os arquivos. Cada pessoa conecta suas ferramentas na própria máquina, em uma rede de confiança.','Gambi sends requests from your app to Bia’s model and Caio’s agent and returns their replies and files. Each person connects their tools from their own computer on a trusted network.')
+ $('.how p+p').textContent=tr('Você programa o app de marés. Você decide quais dados enviar, como Lu participa e o que fazer com o arquivo recebido. Essa simulação roda no navegador, sem conectar máquinas.','You build the tide app. You choose what data to send, how Lu takes part and how to use the file you get back. This simulation runs in your browser without connecting any machines.')
+ setHour(hour)
+ current=-1
+}
+
+// All drawing uses CSS pixels. Keep the same flecks of ink between frames.
+function resize(){
+ const box=$('.scene').getBoundingClientRect()
+ width=box.width;height=box.height
+ scale=min(2,devicePixelRatio||1);compact=$('article').clientWidth<=610
+ for(const c of [sky,sea,paper]){
+  c.canvas.width=Math.round(width*scale);c.canvas.height=Math.round(height*scale)
+  c.setTransform(scale,0,0,scale,0,0)
+ }
+ let seed=9182
+ const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+ const pixels=paper.createImageData(paper.canvas.width,paper.canvas.height)
+ for(let i=0;i<pixels.data.length;i+=4){
+  const shade=rand()*230
+  pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=shade
+  pixels.data[i+3]=rand()*185
+ }
+ paper.putImageData(pixels,0,0)
+ seaLines=Array.from({length:118},(_,i)=>({
+  depth:(i/118)**1.46,seed:rand()*10,period:rand()*6+4,strength:rand()
+ }))
+ flecks=Array.from({length:1550},()=>[rand(),rand()**1.42,rand(),rand()*6.28])
+ clouds=Array.from({length:160},(_,i)=>[i%5,rand()-.5,rand(),rand()])
+ $('#landscape').setAttribute('viewBox','0 0 '+width+' '+height)
+ paint()
+}
+function disc(c,x,y,r,tint){
+ c.fillStyle=tint;c.beginPath();c.arc(x,y,r,0,PI*2);c.fill()
+}
+function drawSky(horizon,sunX,sunY,r,t){
+ const w=width,h=height
+ sky.clearRect(0,0,w,h)
+ const dusk=abs(hour-12)/6
+ const shade=sky.createLinearGradient(0,0,0,horizon)
+ shade.addColorStop(0,'#e9f5f7')
+ shade.addColorStop(.55,'#d5edf5')
+ shade.addColorStop(1,'rgb(255,'+(238-53*dusk)+','+(190-44*dusk)+')')
+ sky.fillStyle=shade;sky.fillRect(0,0,w,horizon+3)
+ disc(sky,sunX,sunY,r,'#ff6339')
+ const wisps=[[.05,.41],[.41,.34],[.6,.24],[.96,.36],[.67,.45]]
+ for(const [i,k,v,z] of clouds){
+  const [x,y]=wisps[i]
+  const cx=(x+.21*k+.01*sin(t*.21+i))*w,cy=(y+.035*v+.044*k*k)*h
+  sky.fillStyle='rgba(255,255,244,'+(.26+.58*z)+')'
+  sky.fillRect(cx,cy,w*.065*z*(1-abs(k)),.35+h*.0045*v)
+ }
+ // A flock banks across the gap between the tide title and the sun.
+ for(let i=0;i<8;i++){
+  const cx=w*((compact ? 0.503:.395)+.033*i+.043*sin(t*.22))
+  const cy=h*((compact ? 0.115:.133)+.045*sin(i*1.3)+.009*i+.017*cos(t*.74+i))
+  const size=w*(.009+.005*cos(i*2.2))+(compact?2:0)
+  const wing=-size*(.32+.3*sin(t*3+i*.6))
+  sky.save();sky.translate(cx,cy);sky.rotate(.3*sin(i))
+  sky.fillStyle='#0b2a54';sky.beginPath();sky.moveTo(-size,wing)
+  sky.quadraticCurveTo(-size*.44,wing-.17*size,0,0)
+  sky.quadraticCurveTo(size*.37,wing-.1*size,size,wing)
+  sky.quadraticCurveTo(.32*size,wing+.13*size,0,.27*size)
+  sky.quadraticCurveTo(-size*.42,wing+.07*size,-size,wing);sky.fill();sky.restore()
+ }
+}
+function waves(y,sunX,t,boatX){
+ const w=width,h=height,d=h-y
+ sea.clearRect(0,0,w,h)
+ const g=sea.createLinearGradient(0,y,0,h)
+ g.addColorStop(0,'#258ac1');g.addColorStop(.29,'#0961aa');g.addColorStop(1,'#08387f')
+ sea.fillStyle=g;sea.fillRect(0,y,w,d)
+ const wave=(p,z)=>.62*sin(p*20+z*5.2+t*.81)+.38*cos(p*35-z*3+t*.6)+.17*sin(53*p+t+z)
+ for(const {depth:u,seed:z,period:f,strength:a} of seaLines){
+  const thick=d*(.001+u*.009), yy=y+u*d
+  sea.fillStyle=a<.63 ? 'rgba(6,42,108,'+(.17+.38*a)+')':'rgba(147,223,239,'+((a-.59)*(.7-u*.58))+')'
+  sea.beginPath()
+  const move=t*.034*sin(z)
+  for(let n=0;n<=100;n++){
+   const p=n/100
+   sea.lineTo(w*p,yy+thick*2.2*wave(p+move,z))
+  }
+  for(let n=100;n>=0;n--){
+   const p=n/100
+   sea.lineTo(w*p,yy+thick*(2.2*wave(p+move,z)+max(0,1+sin(p*f*7+z+t))))
+  }
+  sea.fill()
+ }
+ for(const [x,u,k,z] of flecks){
+  const xx=w*(x+.006*sin(z+t)),yy=y+u*d
+  const light=abs(xx-sunX)<w*(.015+.083*k+.025*u)
+  const a=(1-u)**2*(.62+.34*sin(z+t*2))
+  if(light)sea.fillStyle='rgba(255,'+(153+Math.floor(95*k))+',119,'+a+')'
+  else if(abs(xx-boatX)<w*.044&&u<.33)sea.fillStyle='rgba(62,36,76,'+a*.95+')'
+  else sea.fillStyle='rgba(201,248,255,'+a*.65+')'
+  sea.fillRect(xx,yy,w*(.003+.029*u+.011*k),.5+1.35*k)
+ }
+}
+// A transient brush stroke carries the active contribution into the illustration.
+function strand(progress,fromX,toX,top){
+ if(progress<=0||progress>=1)return
+ const start=cap(1.85*progress-.85),end=cap(progress*1.85)
+ const w=width,h=height
+ for(let n=-7;n<=7;n++){
+  sea.beginPath()
+  for(let j=0;j<=58;j++){
+   const p=mix(start,end,j/58)
+   const swell=sin(p*PI)
+   const x=mix(fromX,toX,ease(p))+.06*w*sin(p*PI*2+progress)*swell
+   const y=mix(h,top,p)+swell*(n*.003*h*sin(6*p+progress*5)*sin(j/58*PI)+h*.022*sin(p*9))
+   sea.lineTo(x,y)
+  }
+  sea.globalAlpha=sin(PI*progress)
+  sea.strokeStyle=n===0?'#fff6e0':'rgba(255,246,200,.46)'
+  sea.lineWidth=n===0 ? 1.6 : .66;sea.stroke();sea.globalAlpha=1
+ }
+}
+function paint(){
+ if(!width)return
+ const w=width,h=height,t=motion
+ const ready=time>=duration
+ const horizon=h*(.542-.035*tide(hour))
+ const sunX=w*(compact ? 0.715+.033*(hour-10)/8:.69+.13*(hour-10)/8)
+ const r=min(w*.083,h*.134)
+ const sunY=h*(.21+.24*((hour-12)/6)**2)
+ drawSky(horizon,sunX,sunY,r,t)
+ const lighthouseX=w*(compact ? 0.947:.905), size=min(w*.00118,h*.00213)
+ $('#beacon').setAttribute('transform','translate('+lighthouseX+' '+(h*.457+1)+') scale('+size+')')
+ const boatX=w*((compact ? 0.518:.48)+.012*sin(t*.4))
+ $('#boat').setAttribute('transform','translate('+boatX+' '+(horizon-1+1.4*sin(1.68*t))+') rotate('+(2.1*sin(t*1.35))+') scale('+min(w*(compact ? 0.00108:.00119),h*.00204)+')')
+ waves(horizon,sunX,t,boatX)
+ strand((time-.48)/2.1,.18*w,.35*w,h*.7)
+ strand((time-4.7)/2.9,.5*w,.75*w,h*.56)
+ strand((time-8.5)/2.3,.8*w,.5*w,h*.68)
+ const reveal=ease((time-10.96)/3.2)
+ const fileIn=ease((time-8.6)/1.05),unfold=ease((time-10.28)/.68)
+ $('#file').style.opacity=fileIn*(1-unfold)
+ $('#file').style.transform='translate(-50%,-50%) translate('+(1-fileIn)*w*.29+'px,'+(1-fileIn)*h*.33+'px) rotate('+(-9*(1-fileIn))+'deg) scale('+(1+.15*unfold)+')'
+ samples.forEach((node,i)=>{
+  const f=ease((time-10.45-i*.062)/.85)
+  node.style.top=mix(50,yAt(hours[i]),f)+'%'
+  node.style.opacity=f*(1-ease((time-13.5)/.6))
+ })
+ const raw=1-ease((time-8.65)/.64)
+ const focus=ease((time-1.68)/.54)*(1-ease((time-4.25)/.8))
+ $('#raw').children[2].style.transform='translateY('+(-.49*focus)+'em)'
+ $('#raw').children[2].style.backgroundColor='rgba(255,255,255,'+focus+')'
+ $('#raw').children[2].style.color=focus>.56?'#0b2a54':'white'
+ $('#raw').style.opacity=raw
+ $('#curve').style.strokeDasharray=reveal+' 1'
+ $('#curve').style.visibility=reveal===0?'hidden':'visible'
+ $('.axis').style.opacity=1-raw
+ $('#chart').style.opacity=time<8.9?0:1
+ $('#hour').disabled=!ready
+ $('#dot').style.opacity=$('#guide').style.opacity=ease((time-13.9)/.55)
+ $('#readout').style.visibility=time>=2?'visible':'hidden'
+ const step=time<cuts[1]?0:time<cuts[2]?1:ready?3:2
+ if(current!==step){
+  current=step
+  $('#status').textContent=notes[step]
+  all('.step').forEach((b,i)=>b.setAttribute('aria-current',i===step?'step':'false'))
+ }
+ all('.bar span').forEach((el,i)=>{
+  const ratio=cap((time-cuts[i])/(cuts[i+1]-cuts[i]))
+  el.style.transform=(compact?'scaleY(':'scaleX(')+ratio+')'
+ })
+}
+
+function loop(now){
+ if(!playing||!visible||document.hidden)return
+ const dt=last?min(80,now-last)/1000:0
+ if(!last||dt>=.030){
+  last=now;motion+=dt;time=min(duration,time+dt);paint()
+  if(time===duration){playing=false;update();return}
+ }
+ frame=requestAnimationFrame(loop)
+}
+function update(){
+ cancelAnimationFrame(frame);last=0
+ const ended=time===duration
+ $('#pause').style.display=ended?'none':'flex'
+ labelButton('#pause',playing?tr('Pausar','Pause'):tr('Continuar','Play'))
+ $('#pause path').setAttribute('d',playing?'M7 4v12M13 4v12':'M5 3v14l11-7Z')
+ paint()
+ if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(loop)
+}
+function restart(){
+ playing=true;time=0;motion=0;setHour(10);update()
+}
+$('#curve').setAttribute('d',Array.from({length:181},(_,i)=>(i===0?'M':'L')+(1000*i/180)+' '+yAt(6+i/15)).join(' '))
+$('#pause').onclick=()=>{playing=!playing;update()}
+$('#replay').onclick=restart
+$('.cta').onclick=()=>{
+ $('figure').scrollIntoView({block:'nearest',behavior:media.matches?'instant':'smooth'})
+ if(!media.matches)restart()
+ else {playing=false;time=duration;update();$('#hour').focus({preventScroll:true})}
+}
+$('#lang').onclick=()=>{en=!en;localize();update()}
+$('#hour').oninput=e=>{setHour(e.target.value);paint()}
+media.addEventListener('change',()=>{if(media.matches){playing=false;time=duration;update()}})
+document.addEventListener('visibilitychange',update)
+localize();resize();update()
+new ResizeObserver(resize).observe($('.scene'))
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()},{threshold:.2}).observe($('.scene'))
+</script>
+</body>
+</html>

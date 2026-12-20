@@ -1,10 +1,14 @@
 # Gambi Agents
 
+[Product and research](./README.md) · **Status** — Exploration order agreed on 2026-12-12. The shape of a future product is open.
+
+**Open question** — Which group activities need a dedicated experience after developers have tried Gambi in tools they already use?
+
 This document records the future direction discussed for `gambi agents` and how it relates to the current Gambi product.
 
 ## What Gambi Is Today
 
-Today, Gambi is the transport and coordination layer for sharing model endpoints through a room-scoped hub.
+Today, Gambi lets applications use models and coding harnesses contributed by people on a trusted network.
 
 Current responsibilities:
 
@@ -12,13 +16,31 @@ Current responsibilities:
 - participant registration
 - tunnel-backed connectivity between hub and participant
 - OpenAI-compatible room inference endpoints
+- harness sessions, messages and workspace artifacts for applications attached to a harness participant
 - operational events and baseline observability
 
-The current project is intentionally narrow: it solves transport, routing, and operability for shared LLM endpoints.
+The application decides what people and their tools do together. Connecting a harness starts a process on the contributor's machine. It does not import an existing conversation or give the application a personal agent's memories.
+
+## Order of exploration
+
+Agreed on 2026-12-12. This sequence guides experiments. Each step can stand on its own.
+
+1. **Make Gambi easy to use from an application.** Let one developer try the full exchange on one machine, then connect another person's model or harness. A reference application should make it easy to see which parts Gambi provides and which parts the developer wrote.
+2. **Try an integration with a tool people already use.** For example, could someone ask a colleague's agent for a second opinion from their own editor? Test what the colleague needs to see, approve, limit and revoke. A connector such as MCP is one option to investigate. The current hub has no built-in authorization for this.
+3. **Consider a dedicated interface if the experiment reveals a gap.** Identify a specific group activity that existing tools make difficult. Prototype it in [gambiarra-lab](https://github.com/arthurbm/gambiarra-lab) before deciding whether it warrants a product.
+
+### Where the application takes over
+
+The hub can carry a request and return a contribution without knowing whether that contribution is a review, a vote or a verse. The application chooses who speaks, which context to share and how people decide. Collaboration can happen at different times. Keeping a record of the group's decisions and resuming a harness after a failure are separate questions. Durable execution remains open.
+
+Two questions for experiments:
+
+- **Consent.** What is the smallest contribution someone can authorize for one task? A group might need a recommendation without access to the agent's other conversations or files. Today, attached clients receive events for the whole harness participant. See the [attach contract](../reference/contracts.md#harness-attach).
+- **Isolation.** Does the group need to run a shared result, or does a contributor need to isolate the harness itself? A sandbox for a preview only addresses the first case. A Workspace is a directory. Isolation would require a separate execution boundary. An application could test an external adapter such as [OpenCore's Sandbox SDK](https://sandbox-sdk.app/docs) without changing the hub's access to participants. See [ADR-0006](../adr/0006-harness-participants-over-acp.md).
 
 ## What Gambi Agents Could Become
 
-`gambi agents` would sit one layer above the current hub. Instead of only sharing model endpoints, the system would support networks of agents that can be connected, discovered, orchestrated, and observed across heterogeneous providers and runtimes.
+`gambi agents` could sit one layer above the current hub and coordinate work across agents from different providers and runtimes.
 
 Potential characteristics:
 
@@ -66,7 +88,7 @@ Near-term decisions should preserve a clean path upward:
 
 ## Short Product Thesis
 
-Gambi today is a local-first shared inference fabric.
+Gambi connects applications to models and coding harnesses that people contribute from their machines.
 
 `gambi agents` could become the orchestration fabric built on top of that base.
 
@@ -78,4 +100,6 @@ that consume `gambi` and `gambi-sdk` from outside. A primitive graduates toward
 
 ## Related
 
+- [Landing direction](./landing.md) — how to explain the current product to developers.
+- [Market notes](../research/managed-agents-landscape.md) — comparisons and open questions about existing tools.
 - [`research-direction.md`](./research-direction.md) — exploratory research/TCC framing that builds on the `gambi agents` layer: Gambi as the practical substrate for social experiences between LLMs, validated through the Gambiarra LLM Club.
