@@ -2,7 +2,7 @@
 
 What to run after touching each area of the monorepo, plus the known test gotchas.
 
-For the day-to-day command set (install, dev, build, check-types, lint), see the root `AGENTS.md`. Per-workspace scripts live in each `package.json`.
+For the day-to-day command set (install, dev, build, check-types, lint), see the root `AGENTS.md`. Per-workspace scripts live in each `package.json`. `check-types` runs `bun check`, which follows TypeScript 7.1 whatever `typescript` version is installed, while the packed-SDK consumer check (`check:packed-types`) still runs `tsc`.
 
 ## Matrix
 

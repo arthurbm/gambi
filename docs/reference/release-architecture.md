@@ -53,7 +53,7 @@ Source of truth:
 - `scripts/npm-release.ts` (publish and verify loop, tested by `scripts/npm-release.test.ts`)
 - `scripts/cli-tarballs.ts` (packs and validates the CLI tarballs, tested by `scripts/cli-tarballs.test.ts`)
 
-The workflow has `concurrency: release`, so a second dispatch waits for the first one to finish instead of publishing or tagging at the same time. Both jobs that run Bun pin it (`bun-version: "1.4.4"`, also in `build-binaries.yml`), so a release compiles with the same Bun as the last one. Every release since v0.7.0 was built with 1.4.4, and the root `packageManager` pins the same version.
+The workflow has `concurrency: release`, so a second dispatch waits for the first one to finish instead of publishing or tagging at the same time. Both jobs that run Bun pin it (`bun-version: "1.5.0"`, also in `build-binaries.yml`), and the root `packageManager` pins the same version, so a release compiles with the same Bun as its dry runs. Releases v0.7.0 to v0.8.0 were built with 1.4.4.
 
 ### Stages
 

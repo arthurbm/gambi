@@ -361,7 +361,7 @@ const getRowKey = (item: T, index: number): string => {
 
 ### `tsc` and `dist/`
 
-`tsconfig.json` excludes `dist/`: the built bundle is JavaScript and embeds Effect, and the compiler overflows its stack on it.
+`tsconfig.json` excludes `dist/`: the built bundle is JavaScript and embeds Effect, and `tsc` 5.9, which editors use, overflows its stack on it. `bun check`, which `check-types` runs, does not.
 
 ### Input `onChange`
 

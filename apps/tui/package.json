@@ -44,7 +44,7 @@
     "dev": "bun run --watch src/index.tsx",
     "build": "bun run build.ts",
     "prepublishOnly": "bun run build",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "bun test"
   },
   "dependencies": {
