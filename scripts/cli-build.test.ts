@@ -77,7 +77,8 @@ describe("assemble", () => {
       expect(await Bun.file(packed).text()).toBe(packageName);
       expect(pkg.sha256).toBe(sha256(packageName));
       expect(pkg.sizeBytes).toBe(packageName.length);
-      if (packageName !== WINDOWS) {
+      // Windows, as a target or as the host, has no executable bit.
+      if (packageName !== WINDOWS && process.platform !== "win32") {
         expect((await stat(packed)).mode % 0o1000).toBe(0o755);
       }
     }

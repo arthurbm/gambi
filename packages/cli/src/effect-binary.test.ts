@@ -1,8 +1,10 @@
 import { expect } from "bun:test";
+import { watch } from "node:fs";
 import {
   chmod,
   copyFile,
   mkdtemp,
+  readdir,
   readFile,
   realpath,
   rm,
@@ -37,7 +39,7 @@ const PREBUILT_BINARY = process.env.GAMBI_TEST_BINARY;
 const VERSION = PREBUILT_BINARY ? await releaseVersion() : "9.9.9";
 /**
  * Windows has no signals: stopping a process there ends it at once, without
- * its shutdown. It also replaces a running binary only after it ends.
+ * its shutdown.
  */
 const IS_WINDOWS = process.platform === "win32";
 const COMPILE_TIMEOUT_MS = 120_000;
@@ -75,11 +77,12 @@ const temporaryDirectory = Effect.acquireRelease(
   ),
   (directory) =>
     Effect.promise(() =>
-      rm(directory, { force: true, recursive: true }).catch((error) => {
-        // Windows keeps the binary locked while the update it scheduled runs.
-        if (!IS_WINDOWS) {
-          throw error;
-        }
+      // Windows can hold a file for a moment after the process that used it.
+      rm(directory, {
+        force: true,
+        maxRetries: 10,
+        recursive: true,
+        retryDelay: 100,
       })
     )
 );
@@ -133,6 +136,29 @@ const linesOf = (stream: ReadableStream<Uint8Array>) => {
     }),
   };
 };
+
+/**
+ * Waits until `self update` leaves none of its own files (`.gambi*`) beside
+ * the binary. On Windows a script finishes the update after `gambi` ends:
+ * it moves the new binary into place, then removes itself.
+ */
+const updateSettled = (directory: string) =>
+  Effect.gen(function* () {
+    // Watches before it looks, and keeps one change that arrives meanwhile.
+    const changes = yield* Queue.sliding<void>(1);
+    yield* Effect.acquireRelease(
+      Effect.sync(() =>
+        watch(directory, () => Queue.offerUnsafe(changes, undefined))
+      ),
+      (watcher) => Effect.sync(() => watcher.close())
+    );
+    const left = Effect.promise(async () =>
+      (await readdir(directory)).filter((name) => name.startsWith(".gambi"))
+    );
+    while ((yield* left).length > 0) {
+      yield* Queue.take(changes);
+    }
+  }).pipe(Effect.scoped, Effect.timeout("30 seconds"));
 
 /** A release on a loopback port that serves `body` as every binary. */
 const releaseServing = (body: string) =>
@@ -465,11 +491,10 @@ it.live(
         plan: { kind: "standalone", binaryPath: binary },
         result: { kind: IS_WINDOWS ? "scheduled" : "updated" },
       });
-      if (!IS_WINDOWS) {
-        expect(yield* Effect.promise(() => readFile(binary, "utf8"))).toBe(
-          "the next gambi"
-        );
-      }
+      yield* updateSettled(directory);
+      expect(yield* Effect.promise(() => readFile(binary, "utf8"))).toBe(
+        "the next gambi"
+      );
     }).pipe(
       Effect.provide(FetchHttpClient.layer),
       Effect.timeout("90 seconds")
