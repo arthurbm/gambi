@@ -79,7 +79,7 @@ The binaries are compiled ahead of time (`bun build --compile --aot`), which Bun
 
 All five are standard runners, free for public repositories. macOS 26 is the last macOS that runs on Intel. As of 2026-12-23 GitHub has announced no retirement date for `macos-26-intel`; `macos-15-intel` retires on 2027-11-29.
 
-Each `compile` job runs `bun run --cwd packages/cli build <target>`, then runs `packages/cli/src/effect-binary.test.ts` on that binary (`GAMBI_TEST_BINARY`), then uploads the binary and its `manifest.json` as an artifact named after the target. On Windows the test skips what needs signals (exit codes and events of a graceful shutdown) and the end of `self update`, which there happens after the process ends.
+Each `compile` job runs `bun run --cwd packages/cli build <target>`, then runs `packages/cli/src/effect-binary.test.ts` on that binary (`GAMBI_TEST_BINARY`), then uploads the binary and its `manifest.json` as an artifact named after the target. On Windows the test skips what needs signals (exit codes and events of a graceful shutdown).
 
 `assemble` downloads the five builds and runs `bun run --cwd packages/cli build assemble <dir>`. It stops, before anything is published, if a platform is missing, was built for another version, or does not match the SHA-256 its build recorded. `scripts/publish.ts` also requires all five platforms, and never builds the CLI itself.
 
@@ -233,7 +233,7 @@ bun test scripts
 bun run --cwd packages/cli check-types
 bun run --cwd packages/cli build   # this machine's platform
 npm pack --dry-run --cache /tmp/npm-cache ./packages/cli/dist/npm/gambi
-npm pack --dry-run --cache /tmp/npm-cache ./packages/cli/dist/npm/gambi-linux-x64
+npm pack --dry-run --cache /tmp/npm-cache ./packages/cli/dist/npm/gambi-*   # its binary package
 bun run --cwd packages/sdk build
 ```
 
@@ -246,6 +246,7 @@ export GAMBI_RELEASE_VERSION=0.0.0-pr
 bun run --cwd packages/cli build assemble "$builds"
 bun run scripts/cli-tarballs.ts pack 0.0.0-pr
 cd "$(mktemp -d)" && npm init -y > /dev/null
+# the binary package of your platform, here linux-x64
 npm install --ignore-scripts <repo>/packages/cli/dist/tarballs/gambi-linux-x64-0.0.0-pr.tgz <repo>/packages/cli/dist/tarballs/gambi-0.0.0-pr.tgz
 ./node_modules/.bin/gambi --version
 ```

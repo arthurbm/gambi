@@ -18,7 +18,7 @@ Antes de mexer nele, leia a seção "The CLI" de [`docs/reference/effect-convent
 - `src/cli/participant-stay.ts`: a estadia de `participant join` e os eventos que ela escreve.
 - `src/cli/testing.ts`: `runCommand` e `startCommand`, para rodar um comando num teste.
 - `bin/gambi` e `scripts/postinstall.mjs`: o wrapper npm, que acha o binário da plataforma e repassa sinais.
-- `build.ts`: compila `src/cli/main.ts` para os cinco alvos e monta `dist/`.
+- `build.ts`: compila `src/cli/main.ts` para uma plataforma (por padrão, a desta máquina) e, com `assemble <dir>`, monta o `dist/` completo a partir dos cinco builds.
 
 ## Comandos
 
