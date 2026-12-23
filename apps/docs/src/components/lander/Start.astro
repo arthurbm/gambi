@@ -1,0 +1,410 @@
+---
+import Workbench from "./Workbench.astro";
+import { setupPrompt, integrationPrompt } from "../../prompts";
+import CheckIcon from "../../assets/lander/check.svg";
+import CopyIcon from "../../assets/lander/copy.svg";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const prefix = locale ? `/${locale}` : "";
+const options = [
+  {
+    id: "try",
+    title: t("landing.start.try"),
+    note: t("landing.start.tryNote"),
+    prompt: setupPrompt(locale),
+  },
+  {
+    id: "integrate",
+    title: t("landing.start.integrate"),
+    note: t("landing.start.integrateNote"),
+    prompt: integrationPrompt(locale),
+  },
+];
+---
+
+<section id="start" aria-labelledby="start-title">
+  <div class="wrap start-layout">
+    <Workbench />
+    <div class="prologue">
+      <h2 id="start-title">{t("landing.start.title")}</h2>
+      <p>{t("landing.start.intro")}</p>
+    </div>
+    <fieldset>
+      <legend class="sr-only">{t("landing.start.choice")}</legend>
+      {
+        options.map(({ id, title }, i) => (
+          <label>
+            <input name="getting-started" type="radio" value={id} checked={i === 0} />
+            {title}
+          </label>
+        ))
+      }
+      {
+        options.map(({ id, note, prompt }) => (
+          <div class={id} data-instructions data-copy>
+            <p>{note}</p>
+            <button
+              class="primary"
+              type="button"
+              hidden
+              data-success={t("agentPrompt.copied")}
+              data-failure={t("agentPrompt.failed")}
+            >
+              <>
+                <CopyIcon />
+                <CheckIcon />
+                <span>{t("landing.start.copy")}</span>
+              </>
+            </button>
+            <details>
+              <summary>{t("landing.start.preview")}</summary>
+              <pre tabindex="0"><code>{prompt}</code></pre>
+            </details>
+            <span class="feedback" role="status" />
+          </div>
+        ))
+      }
+      <div class="manual">
+        <div class="installer" data-copy>
+          <span>{t("landing.start.terminal")}</span>
+          <a href={prefix + "/start/installation/"}>{t("landing.start.other")}</a>
+          <div class="command">
+            <code>npm install -g gambi</code>
+            <button
+              type="button"
+              hidden
+              data-success={t("agentPrompt.copied")}
+              data-failure={t("landing.start.failed")}
+            >
+              <CopyIcon />
+              <CheckIcon />
+              <span class="sr-only">{t("landing.start.command")}</span>
+            </button>
+          </div>
+          <span class="feedback" role="status"></span>
+        </div>
+        <a href={prefix + "/start/quickstart/"}>{t("landing.start.manual")}</a>
+        <a href={prefix + "/guides/bring-your-harness/"}>{t("landing.start.manualAgent")}</a>
+        <a href={prefix + "/reference/sdk/"}>{t("landing.start.sdk")}</a>
+      </div>
+    </fieldset>
+  </div>
+</section>
+<script>
+  for (const block of document.querySelectorAll("[data-copy]")) {
+    const button = block.querySelector("button");
+    const label = button?.querySelector("span");
+    const details = block.querySelector("details");
+    const code = block.querySelector("code");
+    const status = block.querySelector(".feedback");
+    if (!(button && label && code && status)) continue;
+    const idle = label.textContent;
+    let timer: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        status.classList.add("sr-only");
+        status.textContent = button.dataset.success ?? "";
+        label.textContent = status.textContent;
+        button.classList.add("copied");
+      } catch {
+        label.textContent = idle;
+        button.classList.remove("copied");
+        if (details) details.open = true;
+        status.classList.remove("sr-only");
+        status.textContent = button.dataset.failure ?? "";
+        window.getSelection()?.selectAllChildren(code);
+      }
+      timer = setTimeout(() => {
+        label.textContent = idle;
+        status.textContent = "";
+        button.classList.remove("copied");
+      }, 3500);
+    });
+  }
+</script>
+<style>
+  #start {
+    background: linear-gradient(#0a2145 0%, #103164 65%, #205484 100%);
+    color: #f6fbfc;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  #start::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/grain.svg");
+    opacity: 0.1;
+    pointer-events: none;
+  }
+  .start-layout {
+    display: grid;
+    grid-template-columns: 4.5fr 5.5fr;
+    gap: 4vw;
+    position: relative;
+    padding: clamp(4rem, 6vw, 6.5rem) 0 clamp(6rem, 9vw, 10rem);
+  }
+  .prologue {
+    position: relative;
+    z-index: 1;
+    padding-bottom: clamp(8.5rem, 15vw, 14rem);
+  }
+  h2 {
+    max-width: 13ch;
+  }
+  .prologue p {
+    margin-top: 1.1em;
+    max-width: 36ch;
+    color: #d2e6f5;
+    text-wrap: pretty;
+  }
+  fieldset {
+    position: relative;
+    align-self: start;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    background: #d0e6e9;
+    border-radius: 1.25rem;
+    color: #0b2a54;
+    box-shadow: 0 7px 0 #071b38;
+    --pad: clamp(1.25rem, 2.8vw, 2.6rem);
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.54em;
+    text-align: center;
+    padding: 1.25em 0.5em;
+    font-size: 0.98em;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 610;
+    cursor: pointer;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+  label::before {
+    content: "";
+    width: 0.85em;
+    height: 0.85em;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid #637d91;
+    box-sizing: border-box;
+  }
+  label:has(:checked)::before {
+    background: #105da0;
+    border-color: #105da0;
+    box-shadow: inset 0 0 0 2px #fffef6;
+  }
+  label:has(:checked) {
+    background: #fffef6;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid #ff9a58;
+    outline-offset: -4px;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  fieldset > div {
+    grid-column: 1/-1;
+    min-width: 0;
+    background: #fffef6;
+    padding-inline: var(--pad);
+  }
+  fieldset:has([value="try"]:checked) .integrate,
+  fieldset:has([value="integrate"]:checked) .try {
+    display: none;
+  }
+  [data-instructions] {
+    padding-block: var(--pad) 1.3em;
+  }
+  [data-instructions] p {
+    margin: 0 0 1.3em;
+    line-height: 1.48;
+    text-wrap: pretty;
+  }
+  #start .primary {
+    width: 100%;
+    padding-inline: 0.6em;
+    font-size: 0.98em;
+    background: #0b2a54;
+    color: white;
+  }
+  #start .primary:hover {
+    background: #124983;
+  }
+  [data-copy] button :global(svg) {
+    height: 1.08em;
+    width: 1.08em;
+    flex: none;
+  }
+  #start .primary.copied {
+    background: #046d63;
+  }
+  [data-copy] button[hidden],
+  [data-copy] button:not(.copied) :global(svg:nth-child(2)),
+  .copied :global(svg:first-child) {
+    display: none;
+  }
+  details {
+    margin-top: 1em;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.52em;
+    cursor: pointer;
+    font-size: 0.92em;
+    font-weight: 540;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    width: 0.43em;
+    height: 0.43em;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    transform: translateY(-0.12em) rotate(45deg);
+  }
+  [open] summary::after {
+    transform: translateY(0.1em) rotate(225deg);
+  }
+  pre {
+    font: 0.86rem/1.55 var(--e-mono);
+    max-height: 19rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 1rem;
+    background: #e5eff1;
+    color: #102f55;
+    padding: 1rem;
+    border-radius: 0.7rem;
+  }
+  .manual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em 1.2em;
+    font-size: 0.85em;
+    justify-content: center;
+    align-items: center;
+    padding-block: 1.3em 1.6em;
+    border-top: 1px dashed #93aab1;
+    border-radius: 0 0 1.25rem 1.25rem;
+  }
+  .installer {
+    display: flex;
+    gap: 0.52rem 0.9rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    margin-bottom: 0.4rem;
+    font-weight: 560;
+  }
+  .command {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7em;
+    background: #102d52;
+    color: white;
+    border-radius: 0.55rem;
+    padding-left: 0.9em;
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+  .command code {
+    font: 0.9rem/1.4 var(--e-mono);
+    white-space: nowrap;
+  }
+  .command button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .command button:is(:hover, .copied) {
+    color: #81f8ce;
+  }
+  .installer .feedback:empty {
+    display: none;
+  }
+  @media (max-width: 380px) {
+    .command code {
+      font-size: 0.78rem;
+    }
+  }
+  .installer a {
+    font-weight: 450;
+  }
+  .manual a {
+    color: #0d447e;
+    text-decoration: underline;
+  }
+  @media (max-width: 1050px) {
+    label {
+      font-size: 0.94em;
+    }
+    fieldset {
+      --pad: 1.35rem;
+    }
+  }
+  @media (max-width: 850px) {
+    .start-layout {
+      grid-template-columns: 1fr;
+      gap: 1.8em;
+      padding-block: 4em clamp(10rem, 35vw, 14rem);
+    }
+    .prologue {
+      padding: 0;
+    }
+    h2 {
+      max-width: 18ch;
+    }
+    .prologue p {
+      max-width: 54ch;
+    }
+  }
+  @media (max-width: 500px) {
+    label {
+      font-size: 0.94rem;
+      padding: 1.1em 0.5em;
+    }
+    label::before {
+      display: none;
+    }
+    label:has(:checked) {
+      text-decoration: underline;
+      text-underline-offset: 0.23em;
+    }
+    #start .primary {
+      font-size: 0.9em;
+    }
+    fieldset {
+      --pad: 1.1rem;
+    }
+  }
+</style>

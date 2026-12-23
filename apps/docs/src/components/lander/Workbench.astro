@@ -1,0 +1,50 @@
+---
+import lamp from "../../assets/lander/workbench.webp";
+---
+
+<div class="bench" aria-hidden="true">
+  <img src={lamp.src} width={lamp.width} height={lamp.height} loading="lazy" alt="" />
+</div>
+<style>
+  .bench {
+    width: 49%;
+    position: absolute;
+    left: -3%;
+    bottom: 1.35rem;
+    pointer-events: none;
+  }
+  .bench::before {
+    content: "";
+    position: absolute;
+    inset: -42% -20% -5% -20%;
+    background: radial-gradient(ellipse 40% 64% at 41% 65%, #ffb64854, transparent);
+  }
+  .bench::after {
+    content: "";
+    position: absolute;
+    bottom: -2rem;
+    left: -100vw;
+    right: -100vw;
+    height: clamp(3.75rem, 5vw, 5.5rem);
+    background: linear-gradient(#c38a57 0 4%, #925936 5% 51%, #532e24 52% 61%, #301f27 62%);
+  }
+  img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 850px) {
+    .bench {
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 28rem);
+      bottom: 0.8rem;
+    }
+    .bench::after {
+      bottom: -1rem;
+      height: 2.4rem;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+// Both geometries are in the stage's 1,200-unit coordinate system. The first
+// wire joins the app to Gambi. The other two follow the edges of the lids.
+const layouts = [
+  {
+    name: "wide",
+    paths: [
+      "M600 244V353",
+      "M515 363C484 363 502 306 468 306S461 363 425 363",
+      "M685 363C716 363 698 306 732 306S739 363 773 363",
+    ],
+  },
+  {
+    name: "compact",
+    paths: [
+      "M600 395V590",
+      "M478 616C406 616 532 781 425 781",
+      "M722 616C794 616 668 781 770 781",
+    ],
+  },
+];
+---
+
+<svg class="wires" viewBox="0 0 1200 492" aria-hidden="true">
+  {
+    layouts.map(({ name, paths }) => (
+      <g class={name} data-routes>
+        {paths.map((d, i) => (
+          <g class="lead">
+            <path id={`wire-${name}-${i}`} d={d} />
+            <use href={`#wire-${name}-${i}`} class="shine" />
+          </g>
+        ))}
+      </g>
+    ))
+  }
+  {
+    ["bibi", "arthur"].map((owner, i) => (
+      <g data-signal={owner} opacity="0">
+        <g class="signal">
+          <circle r="24" fill="currentColor" opacity=".18" />
+          <circle r="17" fill="currentColor" stroke="#fff8db" stroke-width="2.5" />
+          <g
+            fill="none"
+            stroke="white"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            stroke-width="2.3"
+          >
+            <path class="join" d="M-8 0L-2 6 9-6" />
+            <path class="request" d="M-6-4Q-5-9 0-9C8-9 7-2 2 0Q0 1 0 4M0 9V8" />
+            <path
+              class="reply"
+              d={
+                i === 0
+                  ? "M-9-7H9V5H-2L-8 9V5H-9ZM-4-2H4"
+                  : "M-6-9H2L7-4V9H-6ZM2-9V-4H7M-2 1H3M-2 5H2"
+              }
+            />
+          </g>
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    overflow: visible;
+    z-index: 2;
+    pointer-events: none;
+    color: #1f446b;
+    --shine: #54899e;
+    --gauge: 7;
+  }
+  :global([data-theme="dark"]) .wires {
+    color: #5690b9;
+    --shine: #b2eff5;
+  }
+  .lead {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: var(--gauge);
+  }
+  .shine {
+    stroke: var(--shine);
+    stroke-width: calc(var(--gauge) * 0.52);
+  }
+  [data-signal] {
+    color: #0b2a54;
+  }
+  [data-kind="request"] {
+    color: #ba3518;
+  }
+  [data-kind="reply"] {
+    color: #09736c;
+  }
+  [data-signal]:not([data-kind="join"]) .join,
+  [data-signal]:not([data-kind="reply"]) .reply,
+  [data-signal]:not([data-kind="request"]) .request,
+  .compact {
+    display: none;
+  }
+  @container (max-width: 610px) {
+    .wires {
+      --gauge: 13;
+    }
+    .wide {
+      display: none;
+    }
+    .compact {
+      display: block;
+    }
+    .signal {
+      transform: scale(2.2);
+    }
+  }
+</style>

@@ -111,10 +111,13 @@ export default defineConfig({
         starlightLinksValidator(),
         starlightLlmsTxt({
           projectName: "Gambi",
+          // Keep the diagram's caption without flattening its labels into prose.
+          customSelectors: { all: ["[data-llms-skip]"] },
           description:
             "Local-first hub for sharing OpenAI-compatible model endpoints and local coding harnesses. Model requests and ACP messages travel through participant-opened tunnels.",
           promote: [
             "start/introduction*",
+            "how-it-works*",
             "start/installation*",
             "start/quickstart*",
             "guides/bring-your-harness*",
@@ -153,7 +156,7 @@ export default defineConfig({
           attrs: {
             property: "og:image:alt",
             content:
-              "Agent tools are built for one person. With Gambi, you build for many. Six people's agents and models connected to one hub.",
+              "People and AI, together in your app. Gambi connects your app to Bibi’s model and Arthur’s coding agent.",
           },
         },
         {
@@ -223,6 +226,11 @@ export default defineConfig({
               label: "Introduction",
               translations: { "pt-BR": "Introdução" },
               slug: "start/introduction",
+            },
+            {
+              label: "How it works",
+              translations: { "pt-BR": "Como funciona" },
+              slug: "how-it-works",
             },
             {
               label: "Installation",
