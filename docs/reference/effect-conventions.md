@@ -21,7 +21,7 @@ For anything those two do not cover, read the source in `packages/protocol/node_
 - The workspace resolves one copy of `effect`. Two copies break schema decoding and service lookup.
 - `bun test scripts/effect-foundation.test.ts` fails when a range, a second version, or a second copy appears.
 - A bump is its own change: update every `package.json` at once, run the whole suite, and read the release notes. The `cli`, `http`, `http-api`, `rpc`, `socket` and `process` modules are marked unstable and may break in a minor.
-- Bun is pinned to `1.4.4` (`packageManager` in the root `package.json` and `bun-version` in the release workflows).
+- Bun is pinned to `1.5.0` (`packageManager` in the root `package.json` and `bun-version` in the release workflows).
 
 ## Imports
 
