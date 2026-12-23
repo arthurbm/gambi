@@ -22,9 +22,17 @@ export interface FakeHarnessCommand {
 export const fakeAgentPath = (): string =>
   fileURLToPath(new URL("../fake-acp-agent.ts", import.meta.url));
 
+/**
+ * The root of Bun's virtual filesystem, as a path or as a URL: `/$bunfs/`, and
+ * `B:\~BUN\` on Windows. A URL may escape the `$` or the `~`.
+ */
+const VIRTUAL_FILESYSTEM =
+  /[\\/](?:\$|%24)bunfs[\\/]|B:[\\/]+(?:~|%7E)BUN[\\/]/i;
+
 /** Inside a compiled `gambi` binary the sources live in Bun's virtual filesystem. */
-export const isCompiledBinary = (): boolean =>
-  fakeAgentPath().includes("$bunfs");
+export const isCompiledBinary = (
+  moduleUrl: string = import.meta.url
+): boolean => VIRTUAL_FILESYSTEM.test(moduleUrl);
 
 /**
  * The command of the `fake` harness: the deterministic ACP agent, for tests
