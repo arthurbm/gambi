@@ -22,7 +22,7 @@ When documentation diverges from code, implement against the code and note the d
 bun install                         # setup
 bun run dev                         # run hub locally (gambi hub serve)
 bun run dev:cli -- <subcommand>     # run any CLI subcommand
-bun run check-types                 # turbo check-types across the monorepo
+bun run check-types                 # bun check in every package, via turbo
 bun x ultracite fix                 # format before committing
 ```
 

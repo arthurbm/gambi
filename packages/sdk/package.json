@@ -52,7 +52,7 @@
   "scripts": {
     "build": "bun run build.ts",
     "prepublishOnly": "bun run build",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "check:packed-types": "bun run scripts/check-packed-types.ts"
   },
   "dependencies": {

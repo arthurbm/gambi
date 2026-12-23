@@ -7,7 +7,7 @@
     "./effect": "./src/effect.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit"
+    "check-types": "bun check --no-script"
   },
   "dependencies": {
     "effect": "4.1.4"

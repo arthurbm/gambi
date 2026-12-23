@@ -27,7 +27,7 @@
   "scripts": {
     "dev": "bun run src/cli/main.ts",
     "build": "bun run build.ts",
-    "check-types": "tsc --noEmit"
+    "check-types": "bun check --no-script"
   },
   "devDependencies": {
     "@effect/platform-bun": "4.1.4",
