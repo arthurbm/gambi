@@ -1,0 +1,201 @@
+name: CLI Binaries
+
+# The only definition of how the CLI binaries are built. `release.yml` and
+# `build-binaries.yml` call it, and a pull request that can change the
+# binaries runs it, so every platform is proven before a release.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to build"
+        required: true
+        type: string
+      version:
+        description: "Version to build, without the v"
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - ".github/workflows/cli-binaries.yml"
+      - "bun.lock"
+      - "package.json"
+      - "packages/cli/**"
+      - "packages/core/**"
+      - "packages/protocol/**"
+      - "scripts/cli-tarballs.ts"
+      - "!**/*.md"
+
+permissions:
+  contents: read
+
+# A new push replaces the run of its pull request. A release never shares a
+# group, so nothing cancels it.
+concurrency:
+  group: cli-binaries-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  GAMBI_RELEASE_VERSION: ${{ inputs.version || '0.0.0-pr' }}
+
+jobs:
+  # `--aot` cannot cross-compile: each platform builds, and is tested, on its
+  # own runner. Targets and the per-target fallback: `packages/cli/build.ts`.
+  compile:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      # One failure keeps the other builds, for "Re-run failed jobs".
+      fail-fast: false
+      matrix:
+        include:
+          - target: gambi-linux-x64
+            runner: ubuntu-latest
+          - target: gambi-linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: gambi-darwin-arm64
+            runner: macos-latest
+          # The last macOS with an Intel image.
+          - target: gambi-darwin-x64
+            runner: macos-26-intel
+          - target: gambi-windows-x64
+            runner: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Pinned so a release builds the same binaries as its dry runs.
+          bun-version: "1.5.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Compile
+        run: bun run --cwd packages/cli build ${{ matrix.target }}
+
+      # A hub, a room, a streamed inference and more, on the binary that ships.
+      - name: Test the binary
+        run: bun test ./packages/cli/src/effect-binary.test.ts
+        env:
+          GAMBI_TEST_BINARY: packages/cli/dist/releases/${{ matrix.target }}${{ runner.os == 'Windows' && '.exe' || '' }}
+
+      # Last, so a failed job leaves no artifact and can run again. The
+      # manifest carries the version and the sha256 that `assemble` checks.
+      - name: Upload the binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            packages/cli/dist/manifest.json
+            packages/cli/dist/releases
+          if-no-files-found: error
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 0 }}
+
+  # Fails, before anything is published, when a platform is missing or its
+  # binary is not the one that was built and tested.
+  assemble:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
+      # One folder per platform. The pattern leaves `gambi-cli-dist` out.
+      - name: Download the binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gambi-*64
+          path: ${{ runner.temp }}/builds
+
+      - name: Assemble the CLI distribution
+        run: bun run --cwd packages/cli build assemble "$RUNNER_TEMP/builds"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      # upload-artifact drops file modes, so the binaries would reach npm as
+      # 0644 (#83). Tarballs keep them; publish uses these exact files.
+      - name: Pack and validate CLI tarballs
+        run: bun run scripts/cli-tarballs.ts pack "$GAMBI_RELEASE_VERSION"
+
+      - name: Summarize build outputs
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const manifest = JSON.parse(
+            fs.readFileSync("packages/cli/dist/manifest.json", "utf8")
+          );
+
+          console.log("CLI distribution manifest:");
+          console.log(`  version: ${manifest.version}`);
+          console.log(`  wrapper: ${manifest.wrapperPackageDir}`);
+          console.log("  binary packages:");
+          for (const pkg of manifest.binaryPackages) {
+            console.log(
+              `    - ${pkg.packageName} (${pkg.assetName}) ${pkg.sizeBytes} bytes sha256:${(pkg.sha256 || "").slice(0, 12)}...`
+            );
+          }
+          console.log("  release assets:");
+          for (const asset of manifest.releaseAssets || []) {
+            console.log(
+              `    - ${asset.assetName} (${asset.releaseAssetPath}) ${asset.sizeBytes} bytes sha256:${(asset.sha256 || "").slice(0, 12)}...`
+            );
+          }
+
+          const lines = [
+            "## CLI build output",
+            "",
+            `Version: \`${manifest.version}\``,
+            "",
+            "### Binary packages",
+            "",
+            "| Package | Asset | Size (bytes) | SHA256 |",
+            "|---|---|---:|---|",
+            ...manifest.binaryPackages.map(
+              (pkg) =>
+                `| \`${pkg.packageName}\` | \`${pkg.assetName}\` | ${pkg.sizeBytes ?? "n/a"} | \`${pkg.sha256 || "n/a"}\` |`
+            ),
+            "",
+            "### Release assets",
+            "",
+            "| Asset | Path | Size (bytes) | SHA256 |",
+            "|---|---|---:|---|",
+            ...(manifest.releaseAssets || []).map(
+              (asset) =>
+                `| \`${asset.assetName}\` | \`${asset.releaseAssetPath}\` | ${asset.sizeBytes ?? "n/a"} | \`${asset.sha256 || "n/a"}\` |`
+            ),
+          ];
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            `${lines.join("\n")}\n`
+          );
+          NODE
+
+      - name: Upload CLI distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: gambi-cli-dist
+          path: packages/cli/dist
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 0 }}

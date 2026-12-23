@@ -1,7 +1,14 @@
 import { expect } from "bun:test";
-import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import {
+  chmod,
+  copyFile,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   FAKE_MODEL,
   fakeProvider,
@@ -13,14 +20,26 @@ import { makeManagementClient } from "@gambi/protocol";
 import { it } from "@gambi/testing/effect";
 import { Effect, Queue, Stream } from "effect";
 import { FetchHttpClient } from "effect/http";
+import { compileCli, hostTarget, releaseVersion } from "../build";
 
 /**
- * The CLI (`cli/main.ts`) survives `bun build --compile`: `effect`,
- * `effect/cli`, `@effect/platform-bun` and the hub all run from one binary,
- * and that binary can replace itself with `self update`.
+ * The CLI (`cli/main.ts`) survives being compiled the way a release compiles
+ * it (`build.ts`): `effect`, `effect/cli`, `@effect/platform-bun` and the hub
+ * all run from one binary, and that binary can replace itself with
+ * `self update`.
+ *
+ * `GAMBI_TEST_BINARY` is the path of a binary `build.ts` already built, with
+ * the version it built: a release tests the exact files it ships. Without it,
+ * the test compiles its own.
  */
 
-const ENTRYPOINT = join(import.meta.dir, "cli", "main.ts");
+const PREBUILT_BINARY = process.env.GAMBI_TEST_BINARY;
+const VERSION = PREBUILT_BINARY ? await releaseVersion() : "9.9.9";
+/**
+ * Windows has no signals: stopping a process there ends it at once, without
+ * its shutdown. It also replaces a running binary only after it ends.
+ */
+const IS_WINDOWS = process.platform === "win32";
 const COMPILE_TIMEOUT_MS = 120_000;
 
 const run = (cmd: string[], env: Record<string, string> = {}) =>
@@ -49,9 +68,20 @@ const run = (cmd: string[], env: Record<string, string> = {}) =>
   );
 
 const temporaryDirectory = Effect.acquireRelease(
-  Effect.promise(() => mkdtemp(join(tmpdir(), "gambi-effect-binary-"))),
+  // The real path: macOS links its temporary folder and Windows shortens it,
+  // and the binary reports where it really is.
+  Effect.promise(async () =>
+    realpath(await mkdtemp(join(tmpdir(), "gambi-effect-binary-")))
+  ),
   (directory) =>
-    Effect.promise(() => rm(directory, { force: true, recursive: true }))
+    Effect.promise(() =>
+      rm(directory, { force: true, recursive: true }).catch((error) => {
+        // Windows keeps the binary locked while the update it scheduled runs.
+        if (!IS_WINDOWS) {
+          throw error;
+        }
+      })
+    )
 );
 
 /** A process of the binary, with its stdout on a pipe. Killed when the scope closes. */
@@ -126,24 +156,24 @@ it.live(
   () =>
     Effect.gen(function* () {
       const directory = yield* temporaryDirectory;
-      const binary = join(directory, "gambi");
-
-      const build = yield* run([
-        process.execPath,
-        "build",
-        ENTRYPOINT,
-        "--compile",
-        "--define",
-        'process.env.GAMBI_CLI_VERSION="9.9.9"',
-        `--outfile=${binary}`,
-      ]);
-      expect(build).toMatchObject({ exitCode: 0 });
+      const target = hostTarget();
+      // A copy, because the last step replaces it.
+      const binary = join(directory, target.binaryName);
+      yield* Effect.promise(() =>
+        PREBUILT_BINARY
+          ? copyFile(resolve(PREBUILT_BINARY), binary)
+          : compileCli({ outfile: binary, target, version: VERSION })
+      );
+      yield* Effect.promise(() => chmod(binary, 0o755));
 
       expect(yield* run([binary, "--version"])).toEqual({
         exitCode: 0,
         stderr: "",
-        stdout: "gambi v9.9.9\n",
+        stdout: `gambi v${VERSION}\n`,
       });
+      const joinHelp = yield* run([binary, "participant", "join", "--help"]);
+      expect(joinHelp.exitCode).toBe(0);
+      expect(joinHelp.stdout).toContain("--participant-id");
 
       const hub = yield* spawned([
         binary,
@@ -289,7 +319,10 @@ it.live(
         participant: { id: "endpoint-1", status: "online" },
       });
       endpoint.kill("SIGTERM");
-      expect(yield* Effect.promise(() => endpoint.exited)).toBe(0);
+      const endpointExit = yield* Effect.promise(() => endpoint.exited);
+      if (!IS_WINDOWS) {
+        expect(endpointExit).toBe(0);
+      }
 
       // A harness participant hosted by the same binary. Its fake harness
       // is the binary itself, and the hub and the participant agree on the
@@ -320,7 +353,7 @@ it.live(
       expect(JSON.parse(yield* joiningEvents.next).type).toBe("registered");
       expect(JSON.parse(yield* joiningEvents.next)).toMatchObject({
         type: "tunnel_connected",
-        data: { hubVersion: "9.9.9" },
+        data: { hubVersion: VERSION },
       });
       const params = { code: roomCode, id: "arthur-1" };
       const attached = yield* client.harness.events({ params }).pipe(
@@ -370,25 +403,31 @@ it.live(
         message: { jsonrpc: "2.0", id: 17, result: { stopReason: "end_turn" } },
       });
       joining.kill("SIGTERM");
-      expect(yield* Effect.promise(() => joining.exited)).toBe(0);
-      const shutdown = (yield* joiningEvents.rest)
-        .trim()
-        .split("\n")
-        .map((line) => JSON.parse(line))
-        // The prompt's file change can settle while the participant is leaving.
-        .filter(
-          (event) =>
-            !(event.type === "artifact_sent" && event.data.reason === "watch")
-        );
-      expect(shutdown).toMatchObject([
-        { type: "leaving" },
-        { type: "artifact_sent", data: { reason: "final" } },
-        { type: "left" },
-      ]);
-      expect(() => process.kill(harnessStarted.data.pid, 0)).toThrow();
+      const joiningExit = yield* Effect.promise(() => joining.exited);
+      if (!IS_WINDOWS) {
+        expect(joiningExit).toBe(0);
+        const shutdown = (yield* joiningEvents.rest)
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line))
+          // The prompt's file change can settle while the participant is leaving.
+          .filter(
+            (event) =>
+              !(event.type === "artifact_sent" && event.data.reason === "watch")
+          );
+        expect(shutdown).toMatchObject([
+          { type: "leaving" },
+          { type: "artifact_sent", data: { reason: "final" } },
+          { type: "left" },
+        ]);
+        expect(() => process.kill(harnessStarted.data.pid, 0)).toThrow();
+      }
 
       hub.kill("SIGTERM");
-      expect(yield* Effect.promise(() => hub.exited)).toBe(0);
+      const hubExit = yield* Effect.promise(() => hub.exited);
+      if (!IS_WINDOWS) {
+        expect(hubExit).toBe(0);
+      }
 
       // Nothing listens there any more: a named connectivity error.
       const unreachable = yield* run([binary, "room", "list", "--hub", hubUrl]);
@@ -417,19 +456,20 @@ it.live(
         ),
       });
 
-      const installedAt = yield* Effect.promise(() => realpath(binary));
       const updated = yield* run([binary, "self", "update"], {
         GAMBI_UPDATE_BASE_URL: releaseUrl,
       });
       expect(updated.stderr).toBe("");
       expect(updated.exitCode).toBe(0);
       expect(JSON.parse(updated.stdout).data).toMatchObject({
-        plan: { kind: "standalone", binaryPath: installedAt },
-        result: { kind: "updated" },
+        plan: { kind: "standalone", binaryPath: binary },
+        result: { kind: IS_WINDOWS ? "scheduled" : "updated" },
       });
-      expect(yield* Effect.promise(() => readFile(binary, "utf8"))).toBe(
-        "the next gambi"
-      );
+      if (!IS_WINDOWS) {
+        expect(yield* Effect.promise(() => readFile(binary, "utf8"))).toBe(
+          "the next gambi"
+        );
+      }
     }).pipe(
       Effect.provide(FetchHttpClient.layer),
       Effect.timeout("90 seconds")

@@ -1,10 +1,31 @@
 #!/usr/bin/env bun
+/**
+ * Builds the CLI distribution (`dist/`): the platform binaries, their npm
+ * packages, the `gambi` wrapper package and `manifest.json`.
+ *
+ * Usage:
+ *   bun run build.ts                 # the platform it runs on
+ *   bun run build.ts <package>       # one platform, such as gambi-linux-x64
+ *   bun run build.ts assemble <dir>  # all platforms, from prebuilt binaries
+ *
+ * `--aot` cannot cross-compile, so a release builds each platform on its own
+ * runner and then assembles the five builds (`cli-binaries.yml`). `<dir>`
+ * holds the `dist/` of each build in a folder named after its package.
+ *
+ * `GAMBI_RELEASE_VERSION` sets the version; the default is the one in
+ * `package.json`.
+ */
 import { createHash } from "node:crypto";
 import { chmod, copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { $ } from "bun";
 
-interface PlatformTarget {
+export interface PlatformTarget {
+  /**
+   * Compile ahead of time. It is experimental in Bun: `false` puts this
+   * platform back on `bun build --compile` with the JIT.
+   */
+  aot: boolean;
   arch: "arm64" | "x64";
   assetName: string;
   binaryName: string;
@@ -15,7 +36,7 @@ interface PlatformTarget {
   platform: "darwin" | "linux" | "windows";
 }
 
-interface BuildManifest {
+export interface BuildManifest {
   binaryPackages: Array<{
     assetName: string;
     packageDir: string;
@@ -51,9 +72,10 @@ interface SourcePackage {
   version: string;
 }
 
-const TARGETS: PlatformTarget[] = [
+export const TARGETS: PlatformTarget[] = [
   {
     platform: "linux",
+    aot: true,
     arch: "x64",
     compileTarget: "bun-linux-x64",
     packageName: "gambi-linux-x64",
@@ -64,6 +86,7 @@ const TARGETS: PlatformTarget[] = [
   },
   {
     platform: "linux",
+    aot: true,
     arch: "arm64",
     compileTarget: "bun-linux-arm64",
     packageName: "gambi-linux-arm64",
@@ -74,6 +97,7 @@ const TARGETS: PlatformTarget[] = [
   },
   {
     platform: "darwin",
+    aot: true,
     arch: "arm64",
     compileTarget: "bun-darwin-arm64",
     packageName: "gambi-darwin-arm64",
@@ -84,6 +108,7 @@ const TARGETS: PlatformTarget[] = [
   },
   {
     platform: "darwin",
+    aot: true,
     arch: "x64",
     compileTarget: "bun-darwin-x64",
     packageName: "gambi-darwin-x64",
@@ -94,6 +119,7 @@ const TARGETS: PlatformTarget[] = [
   },
   {
     platform: "windows",
+    aot: true,
     arch: "x64",
     compileTarget: "bun-windows-x64",
     packageName: "gambi-windows-x64",
@@ -104,17 +130,14 @@ const TARGETS: PlatformTarget[] = [
   },
 ];
 
-const DIST_DIR = resolve("./dist");
-const DIST_NPM_DIR = join(DIST_DIR, "npm");
-const DIST_RELEASES_DIR = join(DIST_DIR, "releases");
-const WRAPPER_PACKAGE_DIR = join(DIST_NPM_DIR, "gambi");
-const LICENSE_PATH = resolve("../../LICENSE");
-const WRAPPER_BIN_SOURCE = resolve("./bin/gambi");
-const WRAPPER_POSTINSTALL_SOURCE = resolve("./scripts/postinstall.mjs");
-const WRAPPER_README_SOURCE = resolve("./README.md");
+const CLI_DIR = import.meta.dir;
+const DIST_DIR = join(CLI_DIR, "dist");
+const ENTRYPOINT = join(CLI_DIR, "src/cli/main.ts");
+const LICENSE_PATH = join(CLI_DIR, "../../LICENSE");
 
-function toPosixPath(pathname: string) {
-  return pathname.replaceAll("\\", "/");
+/** A path as the manifest writes it: from `packages/cli`, with `/`. */
+function manifestPath(pathname: string) {
+  return relative(CLI_DIR, pathname).replaceAll("\\", "/");
 }
 
 async function writeJson(pathname: string, value: unknown) {
@@ -134,42 +157,79 @@ async function copyIfExists(source: string, target: string) {
   await copyFile(source, target);
 }
 
-async function build() {
-  const sourcePackage = (await Bun.file(
-    "./package.json"
+async function readSourcePackage() {
+  return (await Bun.file(
+    join(CLI_DIR, "package.json")
   ).json()) as SourcePackage;
-  const version =
-    process.env.GAMBI_RELEASE_VERSION?.trim() || sourcePackage.version;
-  const versionDefine = `process.env.GAMBI_CLI_VERSION=${JSON.stringify(version)}`;
+}
 
-  await rm(DIST_DIR, { recursive: true, force: true });
-  await mkdir(DIST_RELEASES_DIR, { recursive: true });
-  await mkdir(DIST_NPM_DIR, { recursive: true });
-  console.log("✓ Cleaned dist/");
+/** The version this build is for. */
+export async function releaseVersion() {
+  return (
+    process.env.GAMBI_RELEASE_VERSION?.trim() ||
+    (await readSourcePackage()).version
+  );
+}
 
+/** The target of the machine this runs on. */
+export function hostTarget() {
+  const host = TARGETS.find(
+    (target) =>
+      target.npmOs === process.platform && target.npmCpu === process.arch
+  );
+  if (!host) {
+    throw new Error(
+      `No CLI target for ${process.platform}/${process.arch}. Name one of: ${TARGETS.map((target) => target.packageName).join(", ")}`
+    );
+  }
+  return host;
+}
+
+/** Compiles the CLI for `target` into `outfile`. */
+export async function compileCli(options: {
+  outfile: string;
+  target: PlatformTarget;
+  version: string;
+}) {
+  const { outfile, target, version } = options;
+  const mode = target.aot ? ["--aot"] : [];
+  // Without --aot, Bun loads `.env` and `bunfig.toml` from the folder the
+  // binary runs in. Off for both, so every platform reads the same settings.
+  const autoload = [
+    "--no-compile-autoload-dotenv",
+    "--no-compile-autoload-bunfig",
+  ];
+  const define = `process.env.GAMBI_CLI_VERSION=${JSON.stringify(version)}`;
+  await $`${process.execPath} build ${ENTRYPOINT} --compile ${mode} ${autoload} --target=${target.compileTarget} --define ${define} --outfile=${outfile}`;
+}
+
+/**
+ * Writes the npm packages and the manifest of `targets` around the binaries
+ * already in `<distDir>/releases`.
+ */
+async function packageDistribution(options: {
+  distDir: string;
+  targets: PlatformTarget[];
+  version: string;
+}) {
+  const { distDir, targets, version } = options;
+  const sourcePackage = await readSourcePackage();
+  const npmDir = join(distDir, "npm");
+  const wrapperPackageDir = join(npmDir, "gambi");
   const binaryPackages: BuildManifest["binaryPackages"] = [];
-  const releaseAssetPaths: string[] = [];
-  const releaseAssets: BuildManifest["releaseAssets"] = [];
 
-  for (const target of TARGETS) {
-    const releaseAssetPath = join(DIST_RELEASES_DIR, target.assetName);
-    const packageDir = join(DIST_NPM_DIR, target.packageName);
-    const packageBinaryDir = join(packageDir, "bin");
-    const packageBinaryPath = join(packageBinaryDir, target.binaryName);
+  for (const target of targets) {
+    const releaseAssetPath = join(distDir, "releases", target.assetName);
+    const packageDir = join(npmDir, target.packageName);
+    const packageBinaryPath = join(packageDir, "bin", target.binaryName);
 
-    console.log(`  Building ${target.assetName}...`);
-    await mkdir(packageBinaryDir, { recursive: true });
-    await $`bun build ./src/cli/main.ts --compile --target=${target.compileTarget} --define ${versionDefine} --outfile=${releaseAssetPath}`;
+    await mkdir(join(packageDir, "bin"), { recursive: true });
     await copyFile(releaseAssetPath, packageBinaryPath);
 
     if (target.platform !== "windows") {
       await chmod(releaseAssetPath, 0o755);
       await chmod(packageBinaryPath, 0o755);
     }
-
-    const releaseAssetFile = Bun.file(releaseAssetPath);
-    const sha256 = await hashFileSha256(releaseAssetPath);
-    const sizeBytes = releaseAssetFile.size;
 
     await copyIfExists(LICENSE_PATH, join(packageDir, "LICENSE"));
     await writeJson(join(packageDir, "package.json"), {
@@ -189,38 +249,33 @@ async function build() {
 
     binaryPackages.push({
       packageName: target.packageName,
-      packageDir: toPosixPath(relative(process.cwd(), packageDir)),
-      releaseAssetPath: toPosixPath(relative(process.cwd(), releaseAssetPath)),
+      packageDir: manifestPath(packageDir),
+      releaseAssetPath: manifestPath(releaseAssetPath),
       assetName: target.assetName,
       platform: target.platform,
-      sha256,
-      sizeBytes,
+      sha256: await hashFileSha256(releaseAssetPath),
+      sizeBytes: Bun.file(releaseAssetPath).size,
     });
-    const relativeReleaseAssetPath = toPosixPath(
-      relative(process.cwd(), releaseAssetPath)
-    );
-    releaseAssetPaths.push(relativeReleaseAssetPath);
-    releaseAssets.push({
-      assetName: target.assetName,
-      releaseAssetPath: relativeReleaseAssetPath,
-      sha256,
-      sizeBytes,
-    });
-    console.log(`✓ Built ${target.assetName}`);
   }
 
   console.log("  Preparing wrapper package...");
-  await mkdir(join(WRAPPER_PACKAGE_DIR, "bin"), { recursive: true });
-  await copyFile(WRAPPER_BIN_SOURCE, join(WRAPPER_PACKAGE_DIR, "bin", "gambi"));
+  await mkdir(join(wrapperPackageDir, "bin"), { recursive: true });
   await copyFile(
-    WRAPPER_POSTINSTALL_SOURCE,
-    join(WRAPPER_PACKAGE_DIR, "postinstall.mjs")
+    join(CLI_DIR, "bin/gambi"),
+    join(wrapperPackageDir, "bin", "gambi")
   );
-  await copyIfExists(LICENSE_PATH, join(WRAPPER_PACKAGE_DIR, "LICENSE"));
-  await copyFile(WRAPPER_README_SOURCE, join(WRAPPER_PACKAGE_DIR, "README.md"));
-  await chmod(join(WRAPPER_PACKAGE_DIR, "bin", "gambi"), 0o755);
+  await copyFile(
+    join(CLI_DIR, "scripts/postinstall.mjs"),
+    join(wrapperPackageDir, "postinstall.mjs")
+  );
+  await copyIfExists(LICENSE_PATH, join(wrapperPackageDir, "LICENSE"));
+  await copyFile(
+    join(CLI_DIR, "README.md"),
+    join(wrapperPackageDir, "README.md")
+  );
+  await chmod(join(wrapperPackageDir, "bin", "gambi"), 0o755);
 
-  await writeJson(join(WRAPPER_PACKAGE_DIR, "package.json"), {
+  await writeJson(join(wrapperPackageDir, "package.json"), {
     name: "gambi",
     version,
     description: sourcePackage.description,
@@ -236,8 +291,9 @@ async function build() {
     scripts: {
       postinstall: "bun ./postinstall.mjs || node ./postinstall.mjs",
     },
+    // All the platforms, even when this build has only one of them.
     optionalDependencies: Object.fromEntries(
-      binaryPackages.map((entry) => [entry.packageName, version])
+      TARGETS.map((target) => [target.packageName, version])
     ),
     publishConfig: {
       access: "public",
@@ -245,20 +301,121 @@ async function build() {
   });
   console.log("✓ Prepared wrapper package");
 
+  const releaseAssets = binaryPackages.map(
+    ({ assetName, releaseAssetPath, sha256, sizeBytes }) => ({
+      assetName,
+      releaseAssetPath,
+      sha256,
+      sizeBytes,
+    })
+  );
   const manifest: BuildManifest = {
     version,
-    wrapperPackageDir: toPosixPath(
-      relative(process.cwd(), WRAPPER_PACKAGE_DIR)
-    ),
+    wrapperPackageDir: manifestPath(wrapperPackageDir),
     binaryPackages,
-    releaseAssetPaths,
+    releaseAssetPaths: releaseAssets.map((asset) => asset.releaseAssetPath),
     releaseAssets,
   };
-  await writeJson(join(DIST_DIR, "manifest.json"), manifest);
+  await writeJson(join(distDir, "manifest.json"), manifest);
 
   console.log(
-    `\n✓ Build completed: wrapper + ${binaryPackages.length} binary packages`
+    `\n✓ dist/ is ready: wrapper + ${binaryPackages.length} binary packages`
   );
+  return manifest;
 }
 
-await build();
+async function cleanDist(distDir: string) {
+  await rm(distDir, { recursive: true, force: true });
+  await mkdir(join(distDir, "releases"), { recursive: true });
+}
+
+/** Compiles one platform into `dist/`. */
+async function build(target: PlatformTarget) {
+  const version = await releaseVersion();
+  await cleanDist(DIST_DIR);
+  console.log(`  Building ${target.assetName}...`);
+  await compileCli({
+    outfile: join(DIST_DIR, "releases", target.assetName),
+    target,
+    version,
+  });
+  await packageDistribution({ distDir: DIST_DIR, targets: [target], version });
+}
+
+/** What is wrong with the build of `target` in `buildDir`; empty when it is fine. */
+async function checkBuild(
+  target: PlatformTarget,
+  buildDir: string,
+  version: string
+): Promise<string[]> {
+  const manifestFile = Bun.file(join(buildDir, "manifest.json"));
+  const binary = join(buildDir, "releases", target.assetName);
+  if (!((await manifestFile.exists()) && (await Bun.file(binary).exists()))) {
+    return [`missing build in ${buildDir}`];
+  }
+  const built = (await manifestFile.json()) as BuildManifest;
+  if (built.version !== version) {
+    return [`built for ${built.version}, expected ${version}`];
+  }
+  const expected = built.releaseAssets.find(
+    (asset) => asset.assetName === target.assetName
+  )?.sha256;
+  const actual = await hashFileSha256(binary);
+  return actual === expected
+    ? []
+    : [`sha256 is ${actual}, but its build recorded ${expected}`];
+}
+
+/**
+ * Makes the full distribution from the build of every platform. Checks each
+ * binary against the version and the sha256 its build recorded, and throws
+ * with every problem before it touches `distDir`.
+ */
+export async function assemble(options: {
+  buildsDir: string;
+  distDir?: string;
+  version: string;
+}) {
+  const { buildsDir, distDir = DIST_DIR, version } = options;
+  const problems: string[] = [];
+  for (const target of TARGETS) {
+    const buildDir = join(buildsDir, target.packageName);
+    problems.push(
+      ...(await checkBuild(target, buildDir, version)).map(
+        (problem) => `${target.packageName}: ${problem}`
+      )
+    );
+  }
+  if (problems.length > 0) {
+    throw new Error(`Cannot assemble the CLI:\n  ${problems.join("\n  ")}`);
+  }
+
+  await cleanDist(distDir);
+  for (const { assetName, packageName } of TARGETS) {
+    await copyFile(
+      join(buildsDir, packageName, "releases", assetName),
+      join(distDir, "releases", assetName)
+    );
+  }
+  return await packageDistribution({ distDir, targets: TARGETS, version });
+}
+
+if (import.meta.main) {
+  const [command, buildsDir] = Bun.argv.slice(2);
+  const target = command
+    ? TARGETS.find(({ packageName }) => packageName === command)
+    : hostTarget();
+  if (command === "assemble" && buildsDir) {
+    await assemble({
+      buildsDir: resolve(buildsDir),
+      version: await releaseVersion(),
+    });
+  } else if (target) {
+    await build(target);
+  } else {
+    console.error(
+      `Usage: bun run build.ts [${TARGETS.map(({ packageName }) => packageName).join("|")}]\n       bun run build.ts assemble <dir>`
+    );
+    process.exit(2);
+  }
+}

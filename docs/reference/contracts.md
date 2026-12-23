@@ -508,4 +508,6 @@ If neither OpenCode check gives a recognized answer, the join continues with a w
 | any variable named by `--header-env` | Value of that provider header |
 | `PATH` | Where harness detection looks for `opencode`, `claude`, `claude-agent-acp`, `codex`, and `codex-acp` |
 
+The binaries read these from the environment of the process only, not from a `.env` in the current folder.
+
 Named environments are gone in 0.8: `--env`, `GAMBI_ENV`, and `~/.config/gambi/config.json` no longer exist. Use `--hub` or `GAMBI_HUB`.
