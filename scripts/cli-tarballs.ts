@@ -5,8 +5,8 @@
  *
  * `actions/upload-artifact` drops file modes, so binaries that crossed from
  * `build-cli` to `publish` as loose files reached npm as 0644 (#83). A tarball
- * keeps the mode, so `build-cli` packs right after building and `publish`
- * publishes those exact files.
+ * keeps the mode, so `build-cli` packs right after assembling `dist/` and
+ * `publish` publishes those exact files.
  *
  * Usage:
  *   bun run scripts/cli-tarballs.ts pack <version>      # in build-cli
@@ -15,10 +15,16 @@
 import { chmod, mkdir, readdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { $ } from "bun";
+import { TARGETS } from "../packages/cli/build";
 
 export const CLI_DIR = resolve(import.meta.dir, "../packages/cli");
 export const TARBALL_DIR = join(CLI_DIR, "dist/tarballs");
 export const WRAPPER_NAME = "gambi";
+/**
+ * Every platform a release ships. Not read from the manifest: a local build
+ * has only one platform, and must not pass for a release.
+ */
+export const BINARY_NAMES = TARGETS.map((target) => target.packageName);
 
 interface CliManifest {
   binaryPackages: Array<{ packageDir: string; packageName: string }>;
@@ -199,7 +205,7 @@ if (import.meta.main) {
     await packCliTarballs(manifest);
   }
   const tarballs = await validateCliTarballs({
-    binaries: manifest.binaryPackages.map((pkg) => pkg.packageName),
+    binaries: BINARY_NAMES,
     dir: TARBALL_DIR,
     version,
   });

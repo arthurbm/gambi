@@ -99,98 +99,15 @@ jobs:
         env:
           RELEASE_BUMP: ${{ inputs.bump }}
 
+  # Compiles, tests and packs the CLI, and uploads it as `gambi-cli-dist`.
   build-cli:
     needs: version
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          ref: ${{ needs.version.outputs.ref }}
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          # Pinned so a release builds the same binaries as its dry runs.
-          # v0.7.0 to v0.8.0 were built with 1.4.4.
-          bun-version: "1.5.0"
-
-      - name: Install dependencies
-        run: bun install
-
-      - name: Build CLI distribution
-        run: GAMBI_RELEASE_VERSION=${{ needs.version.outputs.version }} bun run --cwd packages/cli build
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: "24"
-
-      # upload-artifact drops file modes, so the binaries would reach npm as
-      # 0644 (#83). Tarballs keep them; publish uses these exact files.
-      - name: Pack and validate CLI tarballs
-        run: bun run scripts/cli-tarballs.ts pack ${{ needs.version.outputs.version }}
-
-      - name: Summarize build outputs
-        run: |
-          node <<'NODE'
-          const fs = require("node:fs");
-          const manifest = JSON.parse(
-            fs.readFileSync("packages/cli/dist/manifest.json", "utf8")
-          );
-
-          console.log("CLI distribution manifest:");
-          console.log(`  version: ${manifest.version}`);
-          console.log(`  wrapper: ${manifest.wrapperPackageDir}`);
-          console.log("  binary packages:");
-          for (const pkg of manifest.binaryPackages) {
-            console.log(
-              `    - ${pkg.packageName} (${pkg.assetName}) ${pkg.sizeBytes} bytes sha256:${(pkg.sha256 || "").slice(0, 12)}...`
-            );
-          }
-          console.log("  release assets:");
-          for (const asset of manifest.releaseAssets || []) {
-            console.log(
-              `    - ${asset.assetName} (${asset.releaseAssetPath}) ${asset.sizeBytes} bytes sha256:${(asset.sha256 || "").slice(0, 12)}...`
-            );
-          }
-
-          const lines = [
-            "## CLI build output",
-            "",
-            `Version: \`${manifest.version}\``,
-            "",
-            "### Binary packages",
-            "",
-            "| Package | Asset | Size (bytes) | SHA256 |",
-            "|---|---|---:|---|",
-            ...manifest.binaryPackages.map(
-              (pkg) =>
-                `| \`${pkg.packageName}\` | \`${pkg.assetName}\` | ${pkg.sizeBytes ?? "n/a"} | \`${pkg.sha256 || "n/a"}\` |`
-            ),
-            "",
-            "### Release assets",
-            "",
-            "| Asset | Path | Size (bytes) | SHA256 |",
-            "|---|---|---:|---|",
-            ...(manifest.releaseAssets || []).map(
-              (asset) =>
-                `| \`${asset.assetName}\` | \`${asset.releaseAssetPath}\` | ${asset.sizeBytes ?? "n/a"} | \`${asset.sha256 || "n/a"}\` |`
-            ),
-          ];
-          fs.appendFileSync(
-            process.env.GITHUB_STEP_SUMMARY,
-            `${lines.join("\n")}\n`
-          );
-          NODE
-
-      - name: Upload CLI distribution
-        uses: actions/upload-artifact@v7
-        with:
-          name: gambi-cli-dist
-          path: packages/cli/dist
+    uses: ./.github/workflows/cli-binaries.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.version.outputs.ref }}
+      version: ${{ needs.version.outputs.version }}
 
   publish:
     needs: [version, build-cli]
@@ -366,6 +283,7 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const path = require("node:path");
+          const { createHash } = require("node:crypto");
           const manifest = JSON.parse(
             fs.readFileSync("packages/cli/dist/manifest.json", "utf8")
           );
@@ -387,10 +305,18 @@ jobs:
                 );
               }
             }
+            const sha256 = createHash("sha256")
+              .update(fs.readFileSync(resolvedPath))
+              .digest("hex");
+            if (sha256 !== asset.sha256) {
+              throw new Error(
+                `SHA-256 mismatch for ${resolvedPath}: expected ${asset.sha256}, got ${sha256}`
+              );
+            }
           }
 
           console.log(
-            `Verified ${expectedAssets.length} release assets exist before GitHub upload.`
+            `Verified ${expectedAssets.length} release assets before GitHub upload.`
           );
           NODE
 

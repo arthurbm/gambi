@@ -10,8 +10,9 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { BunFileSystem } from "@effect/platform-bun";
 import { it } from "@gambi/testing/effect";
-import { Effect, PlatformError } from "effect";
+import { Effect, FileSystem, Layer, PlatformError } from "effect";
 import {
   type RunOptions,
   runCommand,
@@ -663,71 +664,40 @@ it.live(
 
 const WINDOWS = { platform: "win32", arch: "x64" } as const;
 
-it.live(
-  "on Windows the running binary is replaced by a script that outlives gambi",
-  () =>
-    Effect.gen(function* () {
-      const { binaryPath, directory } = yield* installedBinary("gambi.exe");
-      const release = yield* releaseWith({
-        "gambi-windows-x64.exe": "new-binary",
-      });
-      const spawned: SpawnedCommand[] = [];
+it.live("on Windows the running binary moves aside for the new one", () =>
+  Effect.gen(function* () {
+    const { binaryPath, directory } = yield* installedBinary("gambi.exe");
+    const release = yield* releaseWith({
+      "gambi-windows-x64.exe": "new-binary",
+    });
 
-      const result = yield* runCommand(["self", "update"], {
-        installation: { ...WINDOWS, execPath: binaryPath, pid: 4242 },
-        env: { GAMBI_UPDATE_BASE_URL: release.url },
-        spawner: spawnerThat((command) => {
-          spawned.push(command);
-          return {};
-        }),
-      });
+    const result = yield* runCommand(["self", "update"], {
+      installation: { ...WINDOWS, execPath: binaryPath, pid: 4242 },
+      env: { GAMBI_UPDATE_BASE_URL: release.url },
+    });
 
-      expect(result.stderr).toBe("");
-      expect(result.exitCode).toBe(0);
-      expect(JSON.parse(result.stdout).data).toMatchObject({
-        plan: { kind: "standalone", platform: "win32", binaryPath },
-        result: { kind: "scheduled" },
-      });
-
-      // Windows does not let a running executable be replaced: the new one
-      // waits beside it, and a detached PowerShell script moves it once
-      // this process is gone.
-      const downloadedPath = join(directory, ".gambi.exe.tmp-4242");
-      const scriptPath = join(directory, ".gambi.exe.update-4242.ps1");
-      expect(yield* Effect.promise(() => readFile(binaryPath, "utf8"))).toBe(
-        "old-binary"
-      );
-      expect(
-        yield* Effect.promise(() => readFile(downloadedPath, "utf8"))
-      ).toBe("new-binary");
-      expect(spawned).toMatchObject([
-        {
-          command: "powershell.exe",
-          args: [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            scriptPath,
-            "-ParentPid",
-            "4242",
-            "-SourcePath",
-            downloadedPath,
-            "-DestinationPath",
-            binaryPath,
-          ],
-          options: { detached: true, stdout: "ignore", windowsHide: true },
-          keptAlive: true,
-        },
-      ]);
-      expect(
-        yield* Effect.promise(() => readFile(scriptPath, "utf8"))
-      ).toContain("Move-Item -Force $SourcePath $DestinationPath");
-    })
+    expect(result.stderr).toBe("");
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout).data).toMatchObject({
+      plan: { kind: "standalone", platform: "win32", binaryPath },
+      result: { kind: "updated" },
+    });
+    expect(yield* Effect.promise(() => readFile(binaryPath, "utf8"))).toBe(
+      "new-binary"
+    );
+    const oldPath = join(directory, ".gambi.exe.old-4242");
+    expect(yield* Effect.promise(() => readFile(oldPath, "utf8"))).toBe(
+      "old-binary"
+    );
+    expect((yield* Effect.promise(() => readdir(directory))).sort()).toEqual([
+      ".gambi.exe.old-4242",
+      "gambi.exe",
+    ]);
+  })
 );
 
 it.live(
-  "on Windows a script that cannot start leaves the binary and no temporary file",
+  "on Windows a new binary that cannot take the place puts the old one back",
   () =>
     Effect.gen(function* () {
       const { binaryPath, directory } = yield* installedBinary("gambi.exe");
@@ -738,24 +708,27 @@ it.live(
       const result = yield* runCommand(["self", "update"], {
         installation: { ...WINDOWS, execPath: binaryPath },
         env: { GAMBI_UPDATE_BASE_URL: release.url },
-        spawner: spawnerThat(() =>
-          PlatformError.systemError({
-            _tag: "NotFound",
-            module: "ChildProcess",
-            method: "spawn",
-            description: "spawn powershell.exe ENOENT",
-          })
-        ),
+        fileSystem: Layer.effect(
+          FileSystem.FileSystem,
+          Effect.map(FileSystem.FileSystem, (fs) => ({
+            ...fs,
+            rename: (from: string, to: string) =>
+              from.includes(".tmp-")
+                ? Effect.fail(
+                    PlatformError.systemError({
+                      _tag: "PermissionDenied",
+                      module: "FileSystem",
+                      method: "rename",
+                    })
+                  )
+                : fs.rename(from, to),
+          }))
+        ).pipe(Layer.provide(BunFileSystem.layer)),
       });
 
       expect(result.exitCode).toBe(1);
       expect(result.stdout).toBe("");
-      expect(JSON.parse(result.stderr).error).toMatchObject({
-        name: "UpdateNotScheduled",
-        message:
-          "Could not start the PowerShell script that finishes the update.",
-        exitCode: 1,
-      });
+      expect(JSON.parse(result.stderr).error.name).toBe("BinaryReplaceFailed");
       expect(yield* Effect.promise(() => readFile(binaryPath, "utf8"))).toBe(
         "old-binary"
       );
@@ -763,6 +736,39 @@ it.live(
         "gambi.exe",
       ]);
     })
+);
+
+it.live("on Windows an update removes what earlier ones left", () =>
+  Effect.gen(function* () {
+    const { binaryPath, directory } = yield* installedBinary("gambi.exe");
+    const release = yield* releaseWith({
+      "gambi-windows-x64.exe": "new-binary",
+    });
+    // Update 1 moved a binary aside. Update 2 is of 0.8.0, whose script never
+    // ran. Update 3 is downloading now. The last file is not of an update.
+    for (const name of [
+      ".gambi.exe.old-1",
+      ".gambi.exe.tmp-2",
+      ".gambi.exe.update-2.ps1",
+      ".gambi.exe.tmp-3",
+      ".gambi.exe.old-notes",
+    ]) {
+      yield* Effect.promise(() => writeFile(join(directory, name), name));
+    }
+
+    const result = yield* runCommand(["self", "update"], {
+      installation: { ...WINDOWS, execPath: binaryPath, pid: 4242 },
+      env: { GAMBI_UPDATE_BASE_URL: release.url },
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect((yield* Effect.promise(() => readdir(directory))).sort()).toEqual([
+      ".gambi.exe.old-4242",
+      ".gambi.exe.old-notes",
+      ".gambi.exe.tmp-3",
+      "gambi.exe",
+    ]);
+  })
 );
 
 it.effect("a test that does not script the subprocess starts none", () =>

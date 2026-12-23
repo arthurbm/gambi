@@ -2,10 +2,11 @@
  * What a person reads when a harness is not installed or not logged in. The
  * machine is a double (`HarnessTools`): no real harness runs here.
  */
-import { expect } from "bun:test";
+import { expect, test } from "bun:test";
 import { BunServices } from "@effect/platform-bun";
 import { it } from "@gambi/testing/effect";
 import { Effect, Layer } from "effect";
+import { isCompiledBinary } from "./adapters.ts";
 import {
   type CommandResult,
   HarnessTools,
@@ -346,6 +347,23 @@ it.effect(
       );
     })
 );
+
+test("a compiled binary is recognized by where Bun puts its modules", () => {
+  for (const compiled of [
+    "file:///$bunfs/root/gambi",
+    "file:///$bunfs/_.._/core/src/harness/adapters.ts",
+    "file:///B:/~BUN/root/gambi.exe",
+    "file:///B:/%7EBUN/root/gambi.exe",
+    "B:/~BUN/root/gambi.exe",
+    "B:\\~BUN\\root\\gambi.exe",
+  ]) {
+    expect([compiled, isCompiledBinary(compiled)]).toEqual([compiled, true]);
+  }
+  expect(isCompiledBinary("file:///C:/gambi/src/harness/adapters.ts")).toBe(
+    false
+  );
+  expect(isCompiledBinary()).toBe(false);
+});
 
 it.effect("the fake harness that cannot be found says how to point at it", () =>
   Effect.gen(function* () {

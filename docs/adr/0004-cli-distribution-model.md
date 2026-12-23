@@ -60,6 +60,8 @@ Sem isso, npm e GitHub Release poderiam, em teoria, embalar binários compilados
 
 **Rejeitada:** *rebuild por job* — economia zero (build é caro), risco real (artifacts divergentes).
 
+**Atualização (2026-12-23):** os binários agora são compilados com `bun build --compile --aot`, que não faz cross-compile. O `build-cli` passou a chamar um workflow reutilizável (`cli-binaries.yml`) com um job por plataforma, cada um no seu runner nativo, e um job que monta o `packages/cli/dist` a partir dos cinco. A decisão continua a mesma: cada binário é compilado uma vez, no commit do D4, e os mesmos bytes vão para o npm e para o GitHub Release. A montagem confere o SHA-256 de cada binário e para o release se faltar uma plataforma. O mesmo workflow roda nos PRs que mexem nos binários. O AOT ainda é experimental no Bun, então cada plataforma pode voltar ao build sem AOT com `aot: false` em `packages/cli/build.ts`. Detalhes em `docs/reference/release-architecture.md`.
+
 #### D4 — Release pinned a um commit
 
 `version` job captura o SHA logo no início. Todos os checkouts seguintes usam esse SHA exato, não `main`.
@@ -70,7 +72,7 @@ Sem pin, três jobs poderiam ler três revisões: tags Git, pacotes npm e GitHub
 
 #### D5 — Verificação pós-publish explícita
 
-Após publicar, `publish` valida via npm metadata API que cada pacote saiu com a versão e dist-tag esperadas. `github-release` valida nome e tamanho de cada asset contra o manifest do build.
+Após publicar, `publish` valida via npm metadata API que cada pacote saiu com a versão e dist-tag esperadas. `github-release` valida nome, tamanho e SHA-256 de cada asset contra o manifest do build antes do upload, e nome e tamanho depois.
 
 Sem isso, falhas parciais (registro rejeitou um pacote, asset corrompeu no upload) passavam silenciosamente.
 

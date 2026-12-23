@@ -2,11 +2,7 @@
 
 import { resolve } from "node:path";
 import { $ } from "bun";
-import {
-  packCliTarballs,
-  TARBALL_DIR,
-  validateCliTarballs,
-} from "./cli-tarballs";
+import { BINARY_NAMES, TARBALL_DIR, validateCliTarballs } from "./cli-tarballs";
 import {
   NpmReleaseError,
   type NpmVerificationResult,
@@ -61,26 +57,19 @@ async function readCliManifest() {
   return (await file.json()) as CliDistributionManifest;
 }
 
-async function ensureCliDistribution() {
-  const existing = await readCliManifest();
-  if (existing?.version === VERSION) {
-    console.log(`Using existing CLI distribution for v${VERSION}`);
-    return existing;
-  }
-
-  console.log(`Building CLI distribution for v${VERSION}...`);
-  await $`GAMBI_RELEASE_VERSION=${VERSION} bun run --cwd packages/cli build`;
-
-  const rebuilt = await readCliManifest();
-  if (!rebuilt || rebuilt.version !== VERSION) {
+/**
+ * The distribution `build-cli` made. It is never built here: each platform
+ * compiles on its own runner, so one machine cannot make all of them.
+ */
+async function requireCliDistribution() {
+  const manifest = await readCliManifest();
+  if (!manifest || manifest.version !== VERSION) {
     throw new Error(
-      "CLI distribution manifest is missing or has the wrong version"
+      `packages/cli/dist is for ${manifest?.version ?? "no version"}, not ${VERSION}. Assemble it first (docs/reference/release-architecture.md).`
     );
   }
-
-  console.log("Packing CLI tarballs...");
-  await packCliTarballs(rebuilt);
-  return rebuilt;
+  console.log(`Using CLI distribution for v${VERSION}`);
+  return manifest;
 }
 
 console.log(`\n=== Publishing Gambi v${VERSION} ===\n`);
@@ -113,13 +102,13 @@ console.log("\nBuilding publishable artifacts...");
 await $`bun run --cwd packages/sdk build`;
 await $`bun run --cwd apps/tui build`;
 
-const cliManifest = await ensureCliDistribution();
+const cliManifest = await requireCliDistribution();
 
 // The CLI packages publish from the tarballs build-cli packed (file modes
 // survive in a tarball, not in a workflow artifact; #83). Check all of them
 // before publishing any.
 const cliTarballs = await validateCliTarballs({
-  binaries: cliManifest.binaryPackages.map((pkg) => pkg.packageName),
+  binaries: BINARY_NAMES,
   dir: TARBALL_DIR,
   version: VERSION,
 });
@@ -194,10 +183,7 @@ async function writeReleaseReport(status: string, error?: string) {
 const basePackages: ReleasePackage[] = [
   { name: "gambi-sdk", dir: resolve("packages/sdk") },
   { name: "gambi-tui", dir: resolve("apps/tui") },
-  ...cliManifest.binaryPackages.map((binaryPackage) => ({
-    name: binaryPackage.packageName,
-    tarball: cliTarball(binaryPackage.packageName),
-  })),
+  ...BINARY_NAMES.map((name) => ({ name, tarball: cliTarball(name) })),
 ];
 const wrapperPackage: ReleasePackage = {
   name: "gambi",

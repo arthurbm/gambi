@@ -136,69 +136,27 @@ export class BinaryReplaceFailed extends Schema.TaggedError<BinaryReplaceFailed>
   }
 }
 
-/** On Windows, the script that finishes the update could not be started. */
-export class UpdateNotScheduled extends Schema.TaggedError<UpdateNotScheduled>()(
-  "UpdateNotScheduled",
-  { binaryPath: Schema.String, cause: Schema.Defect() }
-) {
-  override get message(): string {
-    return "Could not start the PowerShell script that finishes the update.";
-  }
-
-  get hint(): string {
-    return "Check that powershell.exe is on PATH.";
-  }
-}
-
-export interface StandaloneUpdateResult {
-  /**
-   * `updated`: the new binary is in place. `scheduled`: on Windows, it is
-   * put in place right after this process ends.
-   */
-  readonly kind: "scheduled" | "updated";
-}
-
-const updated: StandaloneUpdateResult = { kind: "updated" };
-const scheduled: StandaloneUpdateResult = { kind: "scheduled" };
-
 const DOWNLOAD_USER_AGENT = "gambi-cli-update";
 
-/**
- * Windows does not let a running executable be replaced. This script waits
- * for gambi to end, moves the new binary over the old one and removes
- * itself.
- */
-const WINDOWS_UPDATER_SCRIPT = [
-  "param(",
-  "  [int]$ParentPid,",
-  "  [string]$SourcePath,",
-  "  [string]$DestinationPath",
-  ")",
-  '$ErrorActionPreference = "Stop"',
-  "while (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue) {",
-  "  Start-Sleep -Milliseconds 200",
-  "}",
-  "Move-Item -Force $SourcePath $DestinationPath",
-  'Write-Host "[INFO] Gambi update finished."',
-  "Remove-Item -Force $PSCommandPath",
-  "",
-].join("\n");
+/** The files an update makes on Windows, after `.gambi.exe`; the number is its pid. */
+const LEFTOVER = /^\.(?:old-\d+|update-\d+\.ps1)$/;
+const ABANDONED_DOWNLOAD = /^\.tmp-(\d+)$/;
 
 /**
  * Updates a standalone binary: downloads the binary of `plan` to a file
  * beside the installed one, then puts it in its place.
  *
- * Elsewhere than Windows that is a rename, which is atomic: the installed
- * binary is always whole, the old one or the new one. On Windows a detached
- * script does it once this process is gone.
+ * Elsewhere than Windows that is one rename, which is atomic. Windows refuses
+ * to delete or overwrite a running executable but lets it be renamed, so
+ * there the old binary first moves aside. It stays beside the new one until
+ * the next update, because this process still runs from it.
  *
- * A failure, or a Ctrl+C, leaves the old binary and no temporary file.
+ * A failure, or a Ctrl+C, leaves a working binary and no temporary file.
  */
 export const applyStandaloneUpdate = Effect.fn("update.applyStandaloneUpdate")(
   function* (plan: StandaloneUpdatePlan) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const { pid } = yield* Installation;
     const client = (yield* HttpClient.HttpClient).pipe(
       HttpClient.filterStatusOk
@@ -215,13 +173,30 @@ export const applyStandaloneUpdate = Effect.fn("update.applyStandaloneUpdate")(
     const replaceFailed = (cause: unknown) =>
       new BinaryReplaceFailed({ binaryPath: plan.binaryPath, cause });
 
-    const beside = (suffix: string) =>
-      path.join(
-        path.dirname(plan.binaryPath),
-        `.${path.basename(plan.binaryPath)}.${suffix}-${pid}`
-      );
-    const downloadedPath = beside("tmp");
-    const scriptPath = `${beside("update")}.ps1`;
+    const directory = path.dirname(plan.binaryPath);
+    const prefix = `.${path.basename(plan.binaryPath)}`;
+    const downloadedPath = path.join(directory, `${prefix}.tmp-${pid}`);
+    const oldPath = path.join(directory, `${prefix}.old-${pid}`);
+
+    /**
+     * What earlier updates left on Windows: the binaries they moved aside,
+     * and the script of 0.8.0 and older, which never ran, with its download.
+     * A download without a script may belong to an update running now.
+     */
+    const removeLeftovers = Effect.gen(function* () {
+      const names = yield* fs.readDirectory(directory);
+      for (const name of names) {
+        const suffix = name.startsWith(prefix) ? name.slice(prefix.length) : "";
+        const download = ABANDONED_DOWNLOAD.exec(suffix);
+        if (
+          LEFTOVER.test(suffix) ||
+          (download && names.includes(`${prefix}.update-${download[1]}.ps1`))
+        ) {
+          // Windows refuses while a process still runs from the file.
+          yield* Effect.ignore(fs.remove(path.join(directory, name)));
+        }
+      }
+    }).pipe(Effect.ignore);
 
     const download = Effect.gen(function* () {
       const response = yield* client
@@ -238,65 +213,27 @@ export const applyStandaloneUpdate = Effect.fn("update.applyStandaloneUpdate")(
       );
     });
 
-    const replaceNow = Effect.gen(function* () {
+    const moveIntoPlace = fs.rename(downloadedPath, plan.binaryPath);
+    const swap = Effect.gen(function* () {
+      yield* fs.rename(plan.binaryPath, oldPath);
+      yield* moveIntoPlace.pipe(
+        Effect.onError(() => Effect.ignore(fs.rename(oldPath, plan.binaryPath)))
+      );
+    }).pipe(Effect.uninterruptible);
+
+    const replace = Effect.gen(function* () {
       yield* fs.chmod(downloadedPath, 0o755);
-      yield* fs.rename(downloadedPath, plan.binaryPath);
-      return updated;
+      yield* plan.platform === "win32" ? swap : moveIntoPlace;
+      return { kind: "updated" } as const;
     }).pipe(Effect.mapError(replaceFailed));
 
-    const replaceWhenGambiEnds = Effect.gen(function* () {
-      yield* fs
-        .writeFileString(scriptPath, WINDOWS_UPDATER_SCRIPT)
-        .pipe(Effect.mapError(replaceFailed));
-      const updater = yield* spawner.spawn(
-        ChildProcess.make(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            scriptPath,
-            "-ParentPid",
-            String(pid),
-            "-SourcePath",
-            downloadedPath,
-            "-DestinationPath",
-            plan.binaryPath,
-          ],
-          {
-            detached: true,
-            stdin: "ignore",
-            stdout: "ignore",
-            stderr: "ignore",
-            windowsHide: true,
-          }
-        )
-      );
-      // Let go of it: a subprocess gambi still holds is killed when this
-      // scope closes, and would keep gambi from ending.
-      yield* updater.unref;
-      return scheduled;
-    }).pipe(
-      Effect.scoped,
-      Effect.catchTag("PlatformError", (cause) =>
-        Effect.fail(
-          new UpdateNotScheduled({ binaryPath: plan.binaryPath, cause })
-        )
-      )
-    );
-
+    if (plan.platform === "win32") {
+      yield* removeLeftovers;
+    }
     return yield* download.pipe(
-      Effect.andThen(
-        plan.platform === "win32" ? replaceWhenGambiEnds : replaceNow
-      ),
+      Effect.andThen(replace),
       Effect.onError(() =>
-        Effect.all(
-          [downloadedPath, scriptPath].map((file) =>
-            Effect.ignore(fs.remove(file, { force: true }))
-          ),
-          { discard: true }
-        )
+        Effect.ignore(fs.remove(downloadedPath, { force: true }))
       )
     );
   }
