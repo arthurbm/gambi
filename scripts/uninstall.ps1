@@ -30,6 +30,10 @@ function Uninstall-Gambi {
     Remove-Item $binaryPath -Force
     Write-Host "[INFO] Removed $binaryPath" -ForegroundColor Green
 
+    # Remove what "gambi self update" leaves beside the binary
+    Get-ChildItem (Split-Path $binaryPath) -Filter ".$BinaryName.*" -Force |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+
     # Remove install directory if empty
     if ((Test-Path $InstallDir) -and -not (Get-ChildItem $InstallDir)) {
         Remove-Item $InstallDir -Force
