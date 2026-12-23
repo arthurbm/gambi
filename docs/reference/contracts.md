@@ -409,7 +409,7 @@ The table from typed error to exit code is `failureKinds` in `packages/cli/src/c
 | Code | Meaning | Typed errors |
 |---|---|---|
 | `0` | Success. Also a group or `gambi` without a subcommand (help is shown). | |
-| `1` | Internal failure: a bug here or in the hub. | `InternalError`, `HubListenFailed`, `PackageManagerFailed`, `PackageManagerUnavailable`, `BinaryReplaceFailed`, `UpdateNotScheduled`, `UnexpectedFailure` (a defect) |
+| `1` | Internal failure: a bug here or in the hub. | `InternalError`, `HubListenFailed`, `PackageManagerFailed`, `PackageManagerUnavailable`, `BinaryReplaceFailed`, `UnexpectedFailure` (a defect) |
 | `2` | Invalid usage. Retrying will not help. | every parse error (`MissingOption`, `InvalidValue`, `UnrecognizedOption`, ...), a cancelled prompt for a missing flag, `PortInUse`, `InvalidRequest`, `FlagsDoNotCombine`, `WorkspaceFailed` |
 | `3` | Something the command depends on is not there: the hub, the network, the provider, the harness. Retry later. | `HubUnreachable`, `NotAHub`, `MdnsAnnounceFailed`, `EndpointUnreachable`, `ModelNotOnEndpoint`, `TunnelOpenFailed`, `HarnessNotReady`, `HarnessStartFailed`, `HarnessFailed`, `UnknownInstallSource`, `UpdateDownloadFailed` |
 | `4` | The hub refused the request, replaced the runtime, or removed it. | `RoomNotFound`, `ParticipantNotFound`, `InvalidPassword`, `VersionMismatch`, `ParticipantReplaced`, `ParticipantRemoved`, `ParticipantOfAnotherRuntime` |
@@ -495,7 +495,7 @@ If neither OpenCode check gives a recognized answer, the join continues with a w
 
 - `participant leave` reads the participant's `runtimeId` from the room listing and sends it with the removal. Success prints `{ "data": { "participantId" } }`. A connected `participant join` ends with `ParticipantRemoved`. If ownership changes between the list and the removal, `participant leave` exits with `ParticipantOfAnotherRuntime` (code `4`) and the new owner stays.
 - `events watch` ends with `0` on Ctrl+C and also when the hub closes the stream. It does not reconnect.
-- `self update` updates to the latest release (it cannot pick a version) with `bun`, with `npm`, or by replacing the standalone binary, depending on how gambi was installed. Outside a terminal it updates without asking. Answering no (or cancelling the question) exits `0`. A package manager failure exits `1` with its own exit code in `details.code`; a failed download exits `3`.
+- `self update` updates to the latest release (it cannot pick a version) with `bun`, with `npm`, or by replacing the standalone binary, depending on how gambi was installed. Outside a terminal it updates without asking. Answering no (or cancelling the question) exits `0`. A package manager failure exits `1` with its own exit code in `details.code`; a failed download exits `3`. On Windows the replaced standalone binary stays beside the new one as `.gambi.exe.old-<pid>` until the next update.
 
 ## CLI environment variables
 

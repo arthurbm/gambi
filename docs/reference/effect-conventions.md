@@ -602,7 +602,7 @@ layer(layerHub(), { excludeTestServices: true })("room commands", (it) => {
 - A command in a test reaches this machine only. `fetch` refuses any host but loopback, so serve what the command downloads from a `Bun.serve` on `127.0.0.1`.
 - A command in a test starts no process unless the test says so. `options.spawner: spawnerThat((command) => ({ exitCode, stdout, stderr }))` plays the subprocess and shows the test the command line; without it, spawning fails the test.
 - `options.installation` says what the running `gambi` is (`execPath`, `argv`, `platform`, `arch`, `pid`). The default is an installation of unknown origin.
-- `options.stdin` is what is piped into the command, and `options.machine` the hardware it runs on.
+- `options.stdin` is what is piped into the command, and `options.machine` the hardware it runs on. `options.fileSystem` replaces the disk, for a failure the real one cannot give.
 - `options.spawner: realSpawner` really starts processes, for a test that runs the `fake` harness. A real harness (OpenCode, Claude Code, Codex) never runs in a test: put empty executable files on a `PATH` of the test (`options.env`) and play their status commands with `spawnerThat`.
 - `startCommand(args)` starts a long-running command: read its events with `nextEvent`, send `signal("SIGTERM")`, then await `result`.
 - Assert on stdout, stderr and the exit code. Do not call a handler or `Output` directly.

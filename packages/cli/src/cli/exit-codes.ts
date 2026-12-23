@@ -59,7 +59,6 @@ export const failureKinds = {
   PackageManagerUnavailable: "internal",
   UnknownInstallSource: "connectivity",
   UpdateDownloadFailed: "connectivity",
-  UpdateNotScheduled: "internal",
 
   // Hosting a participant (`commands/participant-join.ts`).
   EndpointUnreachable: "connectivity",

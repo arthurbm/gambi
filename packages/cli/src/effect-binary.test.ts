@@ -1,10 +1,8 @@
 import { expect } from "bun:test";
-import { watch } from "node:fs";
 import {
   chmod,
   copyFile,
   mkdtemp,
-  readdir,
   readFile,
   realpath,
   rm,
@@ -136,29 +134,6 @@ const linesOf = (stream: ReadableStream<Uint8Array>) => {
     }),
   };
 };
-
-/**
- * Waits until `self update` leaves none of its own files (`.gambi*`) beside
- * the binary. On Windows a script finishes the update after `gambi` ends:
- * it moves the new binary into place, then removes itself.
- */
-const updateSettled = (directory: string) =>
-  Effect.gen(function* () {
-    // Watches before it looks, and keeps one change that arrives meanwhile.
-    const changes = yield* Queue.sliding<void>(1);
-    yield* Effect.acquireRelease(
-      Effect.sync(() =>
-        watch(directory, () => Queue.offerUnsafe(changes, undefined))
-      ),
-      (watcher) => Effect.sync(() => watcher.close())
-    );
-    const left = Effect.promise(async () =>
-      (await readdir(directory)).filter((name) => name.startsWith(".gambi"))
-    );
-    while ((yield* left).length > 0) {
-      yield* Queue.take(changes);
-    }
-  }).pipe(Effect.scoped, Effect.timeout("30 seconds"));
 
 /** A release on a loopback port that serves `body` as every binary. */
 const releaseServing = (body: string) =>
@@ -489,9 +464,8 @@ it.live(
       expect(updated.exitCode).toBe(0);
       expect(JSON.parse(updated.stdout).data).toMatchObject({
         plan: { kind: "standalone", binaryPath: binary },
-        result: { kind: IS_WINDOWS ? "scheduled" : "updated" },
+        result: { kind: "updated" },
       });
-      yield* updateSettled(directory);
       expect(yield* Effect.promise(() => readFile(binary, "utf8"))).toBe(
         "the next gambi"
       );

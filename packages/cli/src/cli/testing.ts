@@ -10,6 +10,7 @@
  */
 import {
   BunChildProcessSpawner,
+  BunFileSystem,
   BunHttpServer,
   BunServices,
   BunSocket,
@@ -21,6 +22,7 @@ import {
   Console,
   Effect,
   Fiber,
+  type FileSystem,
   Layer,
   Option,
   PlatformError,
@@ -64,6 +66,8 @@ export interface RunOptions {
    * does not change what a command does.
    */
   readonly env?: Readonly<Record<string, string>> | undefined;
+  /** The disk. Default: the real one. */
+  readonly fileSystem?: Layer.Layer<FileSystem.FileSystem> | undefined;
   /**
    * What the running `gambi` knows about itself, over `UNKNOWN_INSTALLATION`.
    * Default: an executable `self update` cannot tell the origin of.
@@ -109,12 +113,6 @@ export const TEST_MACHINE: Machine["Service"] = {
 export interface SpawnedCommand {
   readonly args: readonly string[];
   readonly command: string;
-  /**
-   * Whether the CLI let go of the subprocess (`unref`), so that it keeps
-   * running after the command ends. A subprocess the CLI still holds is
-   * killed when the command ends.
-   */
-  readonly keptAlive: boolean;
   readonly options: ChildProcess.CommandOptions;
 }
 
@@ -152,16 +150,12 @@ export const spawnerThat = (
       if (command._tag !== "StandardCommand") {
         return Effect.die(new Error("spawnerThat does not play a pipeline."));
       }
-      let referenced = true;
       const script = respond({
         command: command.command,
         args: command.args.map((arg) =>
           Redacted.isRedacted(arg) ? "<redacted>" : arg
         ),
         options: command.options,
-        get keptAlive() {
-          return !referenced;
-        },
       });
       if (script instanceof PlatformError.PlatformError) {
         return Effect.fail(script);
@@ -182,12 +176,7 @@ export const spawnerThat = (
           all: Stream.merge(stdout, stderr),
           getInputFd: () => Sink.drain,
           getOutputFd: () => Stream.empty,
-          unref: Effect.sync(() => {
-            referenced = false;
-            return Effect.sync(() => {
-              referenced = true;
-            });
-          }),
+          unref: Effect.succeed(Effect.void),
         })
       );
     })
@@ -336,6 +325,7 @@ export const startCommand = (
           Layer.succeed(Machine, options.machine ?? TEST_MACHINE),
           options.mdns ?? Mdns.layerTest,
           options.spawner ?? refuseToSpawn,
+          options.fileSystem ?? BunFileSystem.layer,
           FetchHttpClient.layer,
           Layer.succeed(FetchHttpClient.Fetch, loopbackOnlyFetch),
           BunSocket.layerWebSocketConstructor
