@@ -138,6 +138,10 @@ export class BinaryReplaceFailed extends Schema.TaggedError<BinaryReplaceFailed>
 
 const DOWNLOAD_USER_AGENT = "gambi-cli-update";
 
+/** The files an update makes on Windows, after `.gambi.exe`; the number is its pid. */
+const LEFTOVER = /^\.(?:old-\d+|update-\d+\.ps1)$/;
+const ABANDONED_DOWNLOAD = /^\.tmp-(\d+)$/;
+
 /**
  * Updates a standalone binary: downloads the binary of `plan` to a file
  * beside the installed one, then puts it in its place.
@@ -182,11 +186,11 @@ export const applyStandaloneUpdate = Effect.fn("update.applyStandaloneUpdate")(
     const removeLeftovers = Effect.gen(function* () {
       const names = yield* fs.readDirectory(directory);
       for (const name of names) {
+        const suffix = name.startsWith(prefix) ? name.slice(prefix.length) : "";
+        const download = ABANDONED_DOWNLOAD.exec(suffix);
         if (
-          name.startsWith(`${prefix}.old-`) ||
-          name.startsWith(`${prefix}.update-`) ||
-          (name.startsWith(`${prefix}.tmp-`) &&
-            names.includes(`${name.replace(".tmp-", ".update-")}.ps1`))
+          LEFTOVER.test(suffix) ||
+          (download && names.includes(`${prefix}.update-${download[1]}.ps1`))
         ) {
           // Windows refuses while a process still runs from the file.
           yield* Effect.ignore(fs.remove(path.join(directory, name)));

@@ -745,13 +745,13 @@ it.live("on Windows an update removes what earlier ones left", () =>
       "gambi-windows-x64.exe": "new-binary",
     });
     // Update 1 moved a binary aside. Update 2 is of 0.8.0, whose script never
-    // ran. Update 3 is downloading now. The last file is not of gambi.
+    // ran. Update 3 is downloading now. The last file is not of an update.
     for (const name of [
       ".gambi.exe.old-1",
       ".gambi.exe.tmp-2",
       ".gambi.exe.update-2.ps1",
       ".gambi.exe.tmp-3",
-      "gambi.exe.old-notes",
+      ".gambi.exe.old-notes",
     ]) {
       yield* Effect.promise(() => writeFile(join(directory, name), name));
     }
@@ -764,9 +764,9 @@ it.live("on Windows an update removes what earlier ones left", () =>
     expect(result.exitCode).toBe(0);
     expect((yield* Effect.promise(() => readdir(directory))).sort()).toEqual([
       ".gambi.exe.old-4242",
+      ".gambi.exe.old-notes",
       ".gambi.exe.tmp-3",
       "gambi.exe",
-      "gambi.exe.old-notes",
     ]);
   })
 );
