@@ -382,6 +382,17 @@ export class StripScene {
 
   // ---------- layout ----------
 
+  /** Fits the page again, moving no more than what changed. */
+  fit() {
+    const { clientWidth, clientHeight } = this.options.canvas;
+    if (clientWidth !== this.width || clientHeight !== this.height) {
+      this.resize();
+    } else if (this.appEnd().distanceTo(this.appCord.far.at) > 0.001) {
+      this.layAppCord();
+      this.wake();
+    }
+  }
+
   resize = () => {
     const { clientWidth, clientHeight } = this.options.canvas;
     if (clientWidth === 0) {
@@ -475,6 +486,30 @@ export class StripScene {
     );
   }
 
+  /** Where the app's cord meets the app, on the table. */
+  private appEnd() {
+    const port = this.options.appPort();
+    return this.tableAt(port.x, port.y).setY(CORD_RADIUS);
+  }
+
+  private layAppCord() {
+    const { near, far } = this.appCord;
+    near.at.set(STRIP.length / 2 - 0.05, 0.33, 0);
+    near.out.set(1, 0, 0);
+    far.at.copy(this.appEnd());
+    // The last stretch meets the app's edge at a right angle.
+    const port = this.options.appPort();
+    const before = this.tableAt(
+      port.x,
+      port.y + (port.side === "bottom" ? 60 : -60)
+    );
+    far.out.copy(before.sub(far.at).setY(0).normalize());
+    this.appCord.lay(0.62, 1.02);
+    for (let i = 0; i < 40; i++) {
+      this.appCord.simulate(1 / 60);
+    }
+  }
+
   private layCords() {
     const { width, height } = this;
     this.plugs.forEach((plug, index) => {
@@ -494,22 +529,7 @@ export class StripScene {
       }
     });
 
-    this.appCord.near.at.set(STRIP.length / 2 - 0.05, 0.33, 0);
-    this.appCord.near.out.set(1, 0, 0);
-    const port = this.options.appPort();
-    const end = this.tableAt(port.x, port.y);
-    end.y = CORD_RADIUS;
-    this.appCord.far.at.copy(end);
-    // The last stretch meets the app's edge at a right angle.
-    const before = this.tableAt(
-      port.x,
-      port.y + (port.side === "bottom" ? 60 : -60)
-    );
-    this.appCord.far.out.copy(before.sub(end).setY(0).normalize());
-    this.appCord.lay(0.62, 1.02);
-    for (let i = 0; i < 40; i++) {
-      this.appCord.simulate(1 / 60);
-    }
+    this.layAppCord();
     this.quietFor = 0;
   }
 

@@ -353,18 +353,19 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
   li:first-child .made::after {
     inset: 0.7rem 1.1rem 0.2rem;
   }
-  li:is([data-state="asking"], [data-state="empty"]) .made::after {
+  li:global([data-bare]) .made::after {
     opacity: 1;
   }
   .made > :global(*) {
     transition: clip-path 480ms var(--ease-out);
     clip-path: inset(-10% 0 -10% 0);
   }
-  li:is([data-state="asking"], [data-state="empty"]) .made > :global(*) {
+  li:global([data-bare]) .made > :global(*) {
+    visibility: hidden;
     clip-path: inset(-10% 100% -10% 0);
     transition-duration: 1ms;
   }
-  li:is([data-state="kept"], [data-state="off"]) .made {
+  li:is([data-state="kept"], [data-state="off"]):not(:global([data-bare])) .made {
     filter: grayscale(1);
     opacity: 0.62;
   }
@@ -543,6 +544,10 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
       bottom: 1rem;
       justify-items: center;
       text-align: center;
+    }
+    /* The keyboard's switch shows up in the same place. */
+    .power:focus ~ .hint {
+      opacity: 0;
     }
   }
   @media (max-width: 34rem) {

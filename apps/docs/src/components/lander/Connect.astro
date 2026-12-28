@@ -10,16 +10,22 @@ const { t } = Astro.locals;
 const { locale } = Astro.locals.starlightRoute;
 const href = (path: string) => (locale ? `/${locale}${path}` : path);
 
-const join = (id: string, share: string) => `gambi participant join \\
+const join = (id: string, ...share: string[]) => `gambi participant join \\
   --hub http://192.168.1.10:3000 \\
   --room ABC123 \\
   --participant-id ${id} \\
-  ${share} \\
+  ${share.join(" \\\n  ")} \\
   --no-specs`;
 
 const rows = [
   { command: join("bibi", "--model qwen3:8b"), key: "model", who: "bibi" },
-  { command: join("arthur", "--harness codex"), key: "agent", who: "arthur" },
+  {
+    // A new folder: the agent's files can be shared with the room.
+    command: `mkdir gambi-workshop &&
+${join("arthur", "--harness codex", "--workspace ./gambi-workshop")}`,
+    key: "agent",
+    who: "arthur",
+  },
 ];
 ---
 
@@ -233,12 +239,14 @@ const rows = [
   article:global([data-run="1"]) .light {
     animation: trip 2600ms var(--ease-in-out) 1;
   }
-  article:global([data-run="0"]) .got > *,
-  article:global([data-run="1"]) .got > * {
-    clip-path: inset(-10% 100% -10% 0);
-  }
-  article:global([data-run="1"]) .got > * {
-    animation: arrive 460ms var(--ease-out) 2500ms forwards;
+  @media (prefers-reduced-motion: no-preference) {
+    article:global([data-run="0"]) .got > *,
+    article:global([data-run="1"]) .got > * {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    article:global([data-run="1"]) .got > * {
+      animation: arrive 460ms var(--ease-out) 2500ms forwards;
+    }
   }
   @keyframes trip {
     0% {

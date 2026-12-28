@@ -138,6 +138,10 @@ const more = [
   }
 
   /* ---------- blind test ---------- */
+  .ask,
+  [data-next] {
+    scroll-margin-block: 1.5rem;
+  }
   .score {
     display: flex;
     gap: 0.7rem;
@@ -366,6 +370,16 @@ const more = [
     }
   };
 
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  /** Hands over the focus, and scrolls only if its place is out of view. */
+  const lead = (element: HTMLElement | null) => {
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView({
+      behavior: calm.matches ? "instant" : "smooth",
+      block: "nearest",
+    });
+  };
+
   const blind = document.querySelector<HTMLElement>("[data-blind]");
   const next = blind?.querySelector<HTMLButtonElement>("[data-next]");
   if (blind && next) {
@@ -416,7 +430,7 @@ const more = [
           next.textContent = last ? (next.dataset.again ?? "") : nextLabel;
           next.hidden = false;
           // The button that had the focus is gone; the next step takes it.
-          next.focus({ preventScroll: true });
+          lead(next);
         });
       }
     }
@@ -434,12 +448,12 @@ const more = [
       next.hidden = true;
       text(status, "");
       arrive();
-      rounds[at].querySelector<HTMLElement>(".ask")?.focus({ preventScroll: true });
+      lead(rounds[at].querySelector<HTMLElement>(".ask"));
     });
 
     new IntersectionObserver(
-      ([entry], observer) => {
-        if (entry.isIntersecting) {
+      (entries, observer) => {
+        if (entries.at(-1)?.isIntersecting) {
           observer.disconnect();
           arrive();
         }

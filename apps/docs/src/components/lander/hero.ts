@@ -86,10 +86,18 @@ export const startHero = async (hero: HTMLElement) => {
   const pieces = guests.map((_, index) =>
     hero.querySelector<HTMLElement>(`[data-piece="${index}"]`)
   );
+  /** Whose answer the app has. A page without motion starts full. */
+  const answered = new Set<number>(still ? guests.keys() : []);
+  /** With the strip off, the app still shows only what had already arrived. */
+  const isBare = (guest: number, state: State) =>
+    state === "asking" ||
+    state === "empty" ||
+    (state === "off" && !answered.has(guest));
   const show = (guest: number, state: State) => {
     const piece = pieces[guest];
     if (piece) {
       piece.dataset.state = state;
+      piece.toggleAttribute("data-bare", isBare(guest, state));
       piece
         .querySelector("button")
         ?.setAttribute(
@@ -99,8 +107,6 @@ export const startHero = async (hero: HTMLElement) => {
     }
   };
 
-  /** Whose answer the app has. A page without motion starts full. */
-  const answered = new Set<number>(still ? guests.keys() : []);
   /** Shows an answer. Someone who comes back brings a new one. */
   const deliver = (guest: number) => {
     const made = pieces[guest]?.querySelector<HTMLElement>("[data-takes]");
@@ -237,11 +243,15 @@ export const startHero = async (hero: HTMLElement) => {
       document.documentElement,
       { attributeFilter: ["data-theme"] }
     );
-    new ResizeObserver(() => scene.resize()).observe(hero);
+    // An answer can change the app's height, and the cord ends at its edge.
+    const sizes = new ResizeObserver(() => scene.fit());
+    sizes.observe(hero);
+    sizes.observe(app);
     // The app's buttons move the plugs too, so the scene keeps running while
     // any of the opening is on screen, even if the strip itself is not.
-    new IntersectionObserver(([entry]) => {
-      scene.setVisible(entry.isIntersecting);
+    // One call can bring several entries, oldest first.
+    new IntersectionObserver((entries) => {
+      scene.setVisible(entries.at(-1)?.isIntersecting ?? true);
     }).observe(hero);
 
     if (still) {
