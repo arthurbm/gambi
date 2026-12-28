@@ -1,20 +1,25 @@
 ---
 /**
- * Three apps someone could write on top of Gambi, each shown as the thing it
- * would put on screen. The blind test really works.
+ * Two small apps someone could write on top of Gambi, here to be used. The
+ * answers are written in advance; the page says so and calls no AI. Without
+ * JavaScript each one shows its first state, which is already readable.
  */
 const { t } = Astro.locals;
 const { locale } = Astro.locals.starlightRoute;
 const href = (path: string) => (locale ? `/${locale}${path}` : path);
 
-const answers = [
-  { key: "a", who: "caio" },
-  { key: "b", who: "bibi" },
+/** Who wrote A and B changes, so the position gives nothing away. */
+const rounds = [
+  { a: "caio", b: "bibi", key: "one" },
+  { a: "bibi", b: "caio", key: "two" },
+  { a: "caio", b: "bibi", key: "three" },
 ] as const;
-const turns = [
-  { key: "one", who: "bibi" },
-  { key: "two", who: "caio" },
-  { key: "three", who: "bibi" },
+const suggestions = ["one", "two"] as const;
+const more = [
+  ["arena", "#model-arena"],
+  ["jury", "#jury-panel"],
+  ["debate", "#debate-club"],
+  ["npcs", "#multi-persona-npcs"],
 ] as const;
 ---
 
@@ -22,81 +27,164 @@ const turns = [
   <h2 id="builds-title" class="title">{t("landing.builds.title")}</h2>
   <p class="lead">{t("landing.builds.lead")}</p>
 
-  <div class="blind">
+  <div class="build">
     <div class="about">
       <h3 class="sub">{t("landing.blind.title")}</h3>
       <p>{t("landing.blind.text")}</p>
-      <a href={href("/guides/patterns/#model-arena")}>{t("landing.blind.link")}</a>
+      <ol class="score" aria-hidden="true">{rounds.map(() => <li></li>)}</ol>
     </div>
-    <div class="vote" data-vote>
-      <p class="ask">{t("landing.blind.question")}</p>
-      <div class="answers">
-        {answers.map(({ key, who }) => (
-          <div class="answer" data-who={who}>
-            <p>{t(`landing.blind.${key}`)}</p>
-            <button type="button" aria-pressed="false">{t("landing.blind.pick")}</button>
-            <p class="author" hidden><span>{t(`landing.blind.${key}.author`)}</span><small>{t("landing.blind.picked")}</small></p>
+    <div class="play" data-blind data-bibi={t("landing.blind.final.bibi")} data-caio={t("landing.blind.final.caio")}>
+      {rounds.map(({ key, a, b }, index) => (
+        <div class="round" hidden={index > 0}>
+          <p class="ask" tabindex="-1">{t(`landing.blind.${key}`)}</p>
+          <div class="answers">
+            {[{ other: b, side: "a", who: a }, { other: a, side: "b", who: b }].map(({ side, who, other }) => (
+              <div class="answer" data-who={who} data-result={t("landing.blind.result", { chosen: t(`landing.blind.${who}`), other: t(`landing.blind.${other}`) })}>
+                <p>{t(`landing.blind.${key}.${side}`)}</p>
+                <button class="quiet" type="button" disabled>{t("landing.blind.pick")}</button>
+                <p class="author" hidden><span>{t(`landing.blind.${who}`)}</span><small>{t("landing.blind.picked")}</small></p>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <p class="sr-only" role="status" data-vote-status></p>
+        </div>
+      ))}
+      <p class="after">
+        <span role="status" data-status></span>
+        <button class="quiet" type="button" data-next data-again={t("landing.blind.again")} hidden>{t("landing.blind.next")}</button>
+      </p>
     </div>
   </div>
 
-  <div class="pair">
-    <div>
-      <h3 class="sub">{t("landing.debate.title")}</h3>
-      <p>{t("landing.debate.text")}</p>
-      <a href={href("/guides/patterns/#debate-club")}>{t("landing.debate.link")}</a>
-      <ol class="talk">
-        {turns.map(({ key, who }) => (
-          <li data-who={who}><strong>{t(`landing.debate.${key}.who`)}</strong> {t(`landing.debate.${key}`)}</li>
-        ))}
-        <li class="verdict"><strong>{t("landing.debate.verdict.who")}</strong> {t("landing.debate.verdict")}</li>
-      </ol>
-    </div>
-    <div>
+  <div class="build">
+    <div class="about">
       <h3 class="sub">{t("landing.review.title")}</h3>
       <p>{t("landing.review.text")}</p>
-      <a href={href("/guides/bring-your-harness/")}>{t("landing.review.link")}</a>
+    </div>
+    <div class="play review" data-review>
       <div class="draft">
-        <p class="draft-text" set:html={t("landing.review.draft")} />
-        <p class="signed"><span data-who="arthur">{t("landing.review.by")}</span><span data-who="lu">{t("landing.review.reviewer")}</span></p>
+        <p class="by" data-who="arthur">{t("landing.review.by")}</p>
+        <p class="text">{t("landing.review.start")}<span data-change="one"><del>{t("landing.review.one.old")}</del><span class="gap"> </span><ins>{t("landing.review.one.new")}</ins></span>{t("landing.review.middle")}<span data-change="two"><del>{t("landing.review.two.old")}</del><span class="gap"> </span><ins>{t("landing.review.two.new")}</ins></span>{t("landing.review.end")}</p>
+        <p class="after">
+          <span role="status" data-status data-final={t("landing.review.final")}></span>
+          <button class="quiet" type="button" data-again hidden>{t("landing.review.again")}</button>
+        </p>
+      </div>
+      <div class="notes">
+        <p class="by" data-who="lu">{t("landing.review.reviewer")}</p>
+        <ul>
+          {suggestions.map((key) => (
+            <li data-note={key}>
+              <p>{t(`landing.review.${key}.why`)}</p>
+              <div class="choices" role="group" aria-label={t(`landing.review.${key}.why`)}>
+                <button class="quiet" type="button" data-choice="accept" aria-pressed="false" disabled>{t("landing.review.accept")}</button>
+                <button class="quiet" type="button" data-choice="refuse" aria-pressed="false" disabled>{t("landing.review.refuse")}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </div>
+
+  <p class="note">{t("landing.builds.note")} {t("landing.builds.more")} {more.map(([key, anchor], index) => <>{index > 0 && ", "}<a href={href(`/guides/patterns/${anchor}`)}>{t(`landing.builds.${key}`)}</a></>)}.</p>
 </section>
 
 <style>
-  .about,
-  .pair > div {
+  .build {
     display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 0.8rem;
-  }
-  .about p,
-  .pair > div > p {
-    max-width: 44ch;
-    color: var(--g-ink-2);
-  }
-  .builds a {
-    font-weight: 650;
-  }
-  .blind {
-    display: grid;
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
     gap: 2rem clamp(2rem, 5vw, 5rem);
     margin-top: clamp(3rem, 5vw, 4.75rem);
     padding-top: 2rem;
-    border-top: 3px solid var(--g-line-strong);
+    border-top: 3px solid var(--g-frame);
+  }
+  .about {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+  }
+  .about p {
+    max-width: 40ch;
+    color: var(--g-ink-2);
+  }
+  .quiet {
+    min-height: 3rem;
+    padding: 0 1.2rem;
+    border: 2px solid var(--g-quiet-line);
+    border-radius: 10px;
+    background: var(--g-quiet);
+    color: var(--g-quiet-ink);
+    font-weight: 650;
+  }
+  .quiet:enabled:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.2em;
+  }
+  .quiet[hidden],
+  .round[hidden],
+  .author[hidden] {
+    display: none;
+  }
+  .after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    min-height: 3rem;
+    margin-top: 1.1rem;
+    font-weight: 650;
+  }
+
+  /* ---------- blind test ---------- */
+  .score {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 0.8rem;
+  }
+  /* Three sockets; each pick plugs its author's colour in. */
+  .score li {
+    --edge: polygon(28% 0, 72% 0, 100% 22%, 100% 78%, 72% 100%, 28% 100%, 0 78%, 0 22%);
+    position: relative;
+    width: 2.2rem;
+    height: 3.2rem;
+    background: var(--g-ink);
+    clip-path: var(--edge);
+  }
+  .score li::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background:
+      radial-gradient(circle at 50% 24%, var(--g-ink) 3px, transparent 3.6px),
+      radial-gradient(circle at 62% 50%, var(--g-ink) 3px, transparent 3.6px),
+      radial-gradient(circle at 50% 76%, var(--g-ink) 3px, transparent 3.6px),
+      var(--g-ground);
+    clip-path: var(--edge);
+  }
+  .score li::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--who);
+    clip-path: var(--edge);
+    transform: translateY(-101%);
+    transition: transform 420ms var(--ease-out);
+  }
+  .score li[data-who]::after {
+    transform: none;
   }
   .ask {
-    font-size: clamp(1.25rem, 1.9vw, 1.65rem);
-    font-weight: 650;
-    font-variation-settings: "wdth" 106;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
+    font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+    font-weight: 680;
+    font-variation-settings: "wdth" 108;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+  .ask:focus {
+    outline: none;
   }
   .answers {
     display: grid;
@@ -110,14 +198,16 @@ const turns = [
     display: grid;
     grid-template-rows: 1fr auto;
     gap: 1.6rem;
+    min-height: 13.5rem;
     padding: 1.35rem;
     overflow: hidden;
-    border: 3px solid var(--g-line-strong);
+    border: 3px solid var(--g-frame);
     border-radius: 16px;
+    background: var(--g-sheet);
     font-size: 1.15rem;
     transition: color 220ms ease 120ms;
   }
-  /* The vote floods each answer with its author's cord colour. */
+  /* The choice floods each answer with its author's cord colour. */
   .answer::before {
     content: "";
     position: absolute;
@@ -127,25 +217,26 @@ const turns = [
     clip-path: circle(0 at 50% 100%);
     transition: clip-path 620ms var(--ease-out);
   }
-  :global([data-voted]) .answer {
+  .round:global([data-picked]) .answer {
     color: var(--on-who);
   }
-  :global([data-voted]) .answer::before {
+  .round:global([data-picked]) .answer::before {
     clip-path: circle(150% at 50% 100%);
   }
-  .answer button {
-    min-height: 3rem;
-    padding: 0 1.1rem;
-    border: 0;
-    border-radius: 10px;
-    background: var(--g-button);
-    color: var(--g-button-ink);
-    font-weight: 650;
+  /* Answers come in one after the other. */
+  .play:global([data-arriving]) .answer > p:first-child {
+    animation: arrive 620ms var(--ease-out) 350ms both;
   }
-  .answer button:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 0.12em;
-    text-underline-offset: 0.2em;
+  .play:global([data-arriving]) .answer + .answer > p:first-child {
+    animation-delay: 900ms;
+  }
+  @keyframes arrive {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
   .author {
     display: flex;
@@ -166,114 +257,234 @@ const turns = [
     font-variation-settings: normal;
     letter-spacing: 0;
   }
-  .picked .author small {
+  .answer:global(.picked) .author small {
     display: inline;
   }
-  .answer :is(button, .author)[hidden] {
-    display: none;
-  }
 
-  .pair {
+  /* ---------- shared draft ---------- */
+  .review {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3.5rem clamp(2rem, 6vw, 6.5rem);
-    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 1.25rem;
   }
-  .pair > div {
-    padding-top: 2rem;
-    border-top: 3px solid var(--g-line-strong);
-  }
-  .talk {
-    display: grid;
-    gap: 1.1rem;
-    width: 100%;
-    margin-top: 1.2rem;
-  }
-  .talk li {
-    max-width: 30rem;
-    padding-inline-start: 1rem;
-    border-inline-start: 8px solid var(--who, var(--g-app));
-  }
-  .talk li:nth-child(even) {
-    justify-self: end;
-  }
-  .talk strong {
-    display: block;
-    font-weight: 700;
-  }
-  .talk .verdict {
-    justify-self: start;
-    max-width: none;
-    width: 100%;
-    padding: 0.9rem 1rem;
-    border: 0;
-    background: #ffc90a;
-    color: #131417;
+  .draft,
+  .notes {
+    padding: 1.35rem;
+    border: 3px solid var(--g-frame);
+    border-radius: 16px;
+    background: var(--g-sheet);
   }
   .draft {
-    width: 100%;
-    margin-top: 1.2rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
   }
-  .draft-text {
-    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
-    line-height: 1.55;
-  }
-  .draft :global(del) {
-    color: var(--g-ink-2);
-    text-decoration-color: var(--g-ink);
-    text-decoration-thickness: 3px;
-  }
-  .draft :global(ins) {
-    background: linear-gradient(var(--g-ink), var(--g-ink)) 0 100% / 100% 3px no-repeat;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .signed {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.6rem;
-    margin-top: 1.3rem;
+  .by {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 8px solid var(--who);
     font-weight: 650;
   }
-  .signed span {
-    padding-inline-start: 0.8rem;
-    border-inline-start: 8px solid var(--who);
+  .text {
+    margin-top: 1.2rem;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    line-height: 1.5;
   }
+  del {
+    color: var(--g-ink-2);
+    text-decoration-thickness: 3px;
+  }
+  ins {
+    font-weight: 700;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.18em;
+  }
+  [data-change]:global([data-answer]) .gap,
+  [data-change]:global([data-answer="accept"]) del,
+  [data-change]:global([data-answer="refuse"]) ins {
+    display: none;
+  }
+  [data-change]:global([data-answer]) :is(del, ins) {
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+  }
+  .notes li {
+    padding-top: 1.1rem;
+  }
+  .notes li + li {
+    margin-top: 1.2rem;
+    border-top: 1px solid var(--g-line);
+  }
+  .choices {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+  .choices .quiet {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border-color: var(--g-frame);
+    background: transparent;
+    color: var(--g-ink);
+  }
+  .choices .quiet[aria-pressed="true"] {
+    border-color: var(--g-ink);
+    background: var(--g-ink);
+    color: var(--g-ground);
+  }
+
+  .note {
+    max-width: 80ch;
+    margin-top: 2.25rem;
+    color: var(--g-ink-2);
+  }
+  .note a {
+    color: var(--g-ink);
+    font-weight: 650;
+  }
+
   @media (max-width: 60rem) {
-    .blind,
-    .pair {
+    .build {
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 34rem) {
-    .answers {
+  @media (max-width: 44rem) {
+    .answers,
+    .review {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .answer {
+      min-height: 0;
     }
   }
 </style>
 
 <script>
-  for (const vote of document.querySelectorAll<HTMLElement>("[data-vote]")) {
-    const answers = vote.querySelectorAll<HTMLElement>(".answer");
-    const status = vote.querySelector("[data-vote-status]");
-    for (const answer of answers) {
-      answer.querySelector("button")?.addEventListener("click", () => {
-        vote.dataset.voted = "";
-        const names: string[] = [];
-        for (const each of answers) {
-          const author = each.querySelector<HTMLElement>(".author");
-          const button = each.querySelector("button");
-          if (author && button) {
-            author.hidden = false;
-            button.hidden = true;
-            names.push(author.querySelector("span")?.textContent ?? "");
-          }
+  const text = (element: Element | null, value: string) => {
+    if (element) {
+      element.textContent = value;
+    }
+  };
+
+  const blind = document.querySelector<HTMLElement>("[data-blind]");
+  const next = blind?.querySelector<HTMLButtonElement>("[data-next]");
+  if (blind && next) {
+    const rounds = [...blind.querySelectorAll<HTMLElement>(".round")];
+    const sockets = document.querySelectorAll<HTMLElement>(".score li");
+    const status = blind.querySelector("[data-status]");
+    const nextLabel = next.textContent ?? "";
+    let at = 0;
+    let picks: string[] = [];
+
+    /** Turns a round's answers to their authors, or back to hidden. */
+    const reveal = (round: HTMLElement, open: boolean) => {
+      round.toggleAttribute("data-picked", open);
+      for (const answer of round.querySelectorAll<HTMLElement>(".answer")) {
+        answer.classList.toggle("picked", false);
+        const author = answer.querySelector<HTMLElement>(".author");
+        const button = answer.querySelector<HTMLButtonElement>("button");
+        if (author && button) {
+          author.hidden = !open;
+          button.hidden = open;
         }
-        answer.classList.add("picked");
-        if (status) {
-          status.textContent = names.join(". ");
+      }
+    };
+    const arrive = () => {
+      delete blind.dataset.arriving;
+      // Read a size so the animation starts over.
+      blind.getBoundingClientRect();
+      blind.dataset.arriving = "";
+    };
+    const summary = () => {
+      const bibi = picks.filter((who) => who === "bibi").length;
+      const winner = bibi >= 2 ? "bibi" : "caio";
+      const count = Math.max(bibi, picks.length - bibi);
+      return (blind.dataset[winner] ?? "").replace("{{count}}", String(count));
+    };
+
+    for (const answer of blind.querySelectorAll<HTMLElement>(".answer")) {
+      const button = answer.querySelector("button");
+      if (button) {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          reveal(rounds[at], true);
+          answer.classList.add("picked");
+          picks.push(answer.dataset.who ?? "");
+          sockets[at].dataset.who = answer.dataset.who;
+          const last = at === rounds.length - 1;
+          text(status, last ? summary() : (answer.dataset.result ?? ""));
+          next.textContent = last ? (next.dataset.again ?? "") : nextLabel;
+          next.hidden = false;
+          // The button that had the focus is gone; the next step takes it.
+          next.focus({ preventScroll: true });
+        });
+      }
+    }
+    next.addEventListener("click", () => {
+      rounds[at].hidden = true;
+      at = (at + 1) % rounds.length;
+      if (at === 0) {
+        picks = [];
+        for (const socket of sockets) {
+          delete socket.dataset.who;
+        }
+      }
+      reveal(rounds[at], false);
+      rounds[at].hidden = false;
+      next.hidden = true;
+      text(status, "");
+      arrive();
+      rounds[at].querySelector<HTMLElement>(".ask")?.focus({ preventScroll: true });
+    });
+
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (entry.isIntersecting) {
+          observer.disconnect();
+          arrive();
+        }
+      },
+      { threshold: 0.4 }
+    ).observe(blind);
+  }
+
+  const review = document.querySelector<HTMLElement>("[data-review]");
+  const again = review?.querySelector<HTMLButtonElement>("[data-again]");
+  if (review && again) {
+    const changes = review.querySelectorAll<HTMLElement>("[data-change]");
+    const choices = review.querySelectorAll<HTMLButtonElement>("[data-choice]");
+    const status = review.querySelector<HTMLElement>("[data-status]");
+
+    const settle = () => {
+      const done = [...changes].every((change) => change.dataset.answer);
+      again.hidden = !done;
+      text(status, done ? (status?.dataset.final ?? "") : "");
+    };
+    for (const choice of choices) {
+      const note = choice.closest<HTMLElement>("[data-note]");
+      const change = review.querySelector<HTMLElement>(
+        `[data-change="${note?.dataset.note}"]`
+      );
+      choice.disabled = false;
+      choice.addEventListener("click", () => {
+        if (note && change) {
+          change.dataset.answer = choice.dataset.choice;
+          for (const each of note.querySelectorAll("[data-choice]")) {
+            each.setAttribute("aria-pressed", String(each === choice));
+          }
+          settle();
         }
       });
     }
+    again.addEventListener("click", () => {
+      for (const change of changes) {
+        delete change.dataset.answer;
+      }
+      for (const choice of choices) {
+        choice.setAttribute("aria-pressed", "false");
+      }
+      settle();
+      choices[0].focus({ preventScroll: true });
+    });
   }
 </script>

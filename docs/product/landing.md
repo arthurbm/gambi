@@ -33,22 +33,24 @@ A página gira em torno de um objeto real, um filtro de linha brasileiro sobre u
 - **O filtro** é o hub.
 - **Cada plugue** é a IA de uma pessoa, com uma cor de fio e o nome escrito em fita crepe.
 - **O fio terra**, verde e amarelo, leva até "Seu app".
-- **O app** se preenche com o que cada IA devolve. Quem puxa um plugue vê aquela parte sair.
+- **O app** se preenche com o que cada IA devolve. Quem puxa um plugue vê a resposta continuar ali, esmaecida. Ao voltar, a pessoa traz outra.
 
-O exemplo é uma página de evento. A Bibi traz o Qwen, o Arthur traz o Codex, a Lu traz o Claude Code e o Caio traz o Llama. As mesmas pessoas e cores aparecem nos comandos, nos exemplos e no diagrama de "Como funciona".
+Uma legenda fixa diz em palavras o que a imagem não diz sozinha: "O Gambi é o filtro de linha. Ele leva os pedidos do seu app até cada IA e traz as respostas. O app e as regras são seus."
+
+O exemplo é uma página de evento. A Bibi traz o Qwen, o Arthur traz o Codex, a Lu traz o Claude Code e o Caio traz o Llama. As mesmas pessoas e cores aparecem nas seções seguintes e no diagrama de "Como funciona".
 
 Gambiarra aqui é engenhosidade, tratada a sério. O objeto já traz a referência brasileira, sem precisar de cenário regional.
 
 ## Sequência da página
 
-1. **Abertura.** O filtro de linha, o app e duas ações: "Começar" e "Configurar com meu agente".
-2. **Um comando de cada lado.** O que a pessoa roda no computador dela, o que você escreve no app e o que volta. Um caso com modelo e outro com agente.
-3. **O resto é ideia sua.** Um teste às cegas em que dá para votar, um debate e um texto a várias mãos.
+1. **Abertura.** O filtro de linha, o app, a legenda e duas ações: "Começar" e "Configurar com meu agente".
+2. **Quem faz o quê.** A pessoa conecta a IA, o Gambi leva o pedido e traz a resposta, seu app pede e recebe. Um caso com modelo e outro com agente. O comando para entrar fica recolhido, e a API compatível com a da OpenAI aparece em uma frase.
+3. **O resto é ideia sua.** Dois exemplos para usar ali mesmo: um teste às cegas em três rodadas e um texto em que o visitante aceita ou recusa sugestões. Uma nota avisa que nenhuma IA é chamada, e uma linha leva a outros padrões.
 4. **Antes de conectar.** O que passa pelo Gambi, o que fica no computador da pessoa, o aviso de rede de confiança e cinco perguntas.
 5. **Começar.** Um bloco de comando e um botão que copia as instruções para o agente.
 6. **Clube.** De onde vem o nome e um link para o Gambiarra LLM Club.
 
-Os detalhes ficam em "Como funciona", que monta o mesmo filtro um passo por vez, e na documentação.
+Os detalhes ficam em "Como funciona", que monta o mesmo filtro um passo por vez e traz o código, e na documentação.
 
 ## O que foi rejeitado
 
@@ -60,6 +62,10 @@ Os detalhes ficam em "Como funciona", que monta o mesmo filtro um passo por vez,
 | Rede na abertura e bancada logo abaixo | A mesma história aparecia duas vezes, com imagens sem relação entre si. |
 | Ilustração tropical ou infantil, e o frevo na home | A referência regional passou do ponto. |
 | Seção de início com vários caminhos | Confundia. Ficaram um bloco de comando e um botão tracejado, com o executor.sh como referência. |
+| Código na home | Hoje a maioria pede a integração a um agente. Vale mais mostrar como o produto é usado. O código fica em "Como funciona". |
+| Três exemplos, com um debate | Só o teste às cegas respondia ao visitante. Ficaram dois, e os dois são para usar. |
+| Resposta que some quando o plugue sai | Sugeria que o app perde o que já recebeu. |
+| Bloco de início todo amarelo no tema escuro | Ofuscava. No escuro, o amarelo fica na ação principal, na faixa de 8px e na aba ativa. |
 | Tons pastel | Fora da direção. A página usa cores cheias. |
 | Visual genérico de site de IA | Não dizia nada sobre o Gambi. |
 | Símbolos para a marca | Descartados nos estudos. A assinatura é só o nome, em minúsculas. |
@@ -74,11 +80,8 @@ Manter os limites de confiança e privacidade claros. Não prometer sessões dur
 
 ## Perguntas em aberto
 
-- **Compreensão.** Em cinco segundos, dá para entender que pessoas diferentes conectam suas IAs a um app? A pessoa consegue dizer o que recebe ao instalar o Gambi e o que ainda precisa programar?
-- **Exemplo ou produto.** Fica claro que a página de evento é um app que alguém poderia criar, e não algo que vem com o Gambi?
+- **Compreensão.** Em cinco segundos, dá para entender que pessoas diferentes conectam suas IAs a um app? A pessoa consegue dizer o que recebe ao instalar o Gambi e o que ainda precisa programar? A legenda basta para separar o Gambi do app de exemplo?
 - **Integrar a um projeto existente.** Hoje o texto para o agente só cuida da primeira configuração. Onde entraria um texto para integrar o Gambi a um projeto, sem criar um terceiro caminho em "Começar"?
-- **Decisão humana.** A votação e o texto a várias mãos bastam para mostrar que as pessoas mudam o resultado? Na abertura, a ação do visitante é só conectar e desconectar.
-- **Código dos exemplos.** O texto a várias mãos leva ao guia de agentes, sem uma receita própria. Vale escrever uma?
 
 ## Aplicação de referência
 

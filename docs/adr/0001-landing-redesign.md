@@ -479,17 +479,21 @@ CTAs:       Get started (desce até o começo) · Set up with my agent (copia o 
 
 A primeira tela continua sem nomear categoria. A comparação 1→N contra N↔N sai da página: ela dependia de o visitante aceitar que as outras ferramentas atendem uma pessoa só.
 
-**Conceito:** um filtro de linha brasileiro (tomadas NBR 14136), desenhado ao vivo em three.js sobre uma mesa amarela, quase preta no tema escuro. O filtro é o hub. A IA de cada pessoa é um plugue, com uma cor de fio e o nome escrito em fita crepe. O fio terra verde e amarelo vai do filtro até "Seu app", um painel em HTML que se preenche com o que cada IA devolve. Quem puxa um plugue vê aquela parte sair do app. A gambiarra aparece como engenhosidade e é tratada a sério.
+**Conceito:** um filtro de linha brasileiro (tomadas NBR 14136), desenhado ao vivo em three.js sobre uma mesa amarela, quase preta no tema escuro. O filtro é o hub. A IA de cada pessoa é um plugue, com uma cor de fio e o nome escrito em fita crepe. O fio terra verde e amarelo vai do filtro até "Seu app", um painel em HTML que se preenche com o que cada IA devolve. Quem puxa um plugue vê a resposta ficar no app, esmaecida, porque apagá-la sugeria que o app perde o que recebeu. Ao voltar, a pessoa traz uma resposta nova. Uma legenda fixa diz qual parte é o Gambi ("O Gambi é o filtro de linha."), já que a metáfora sozinha não dizia. A gambiarra aparece como engenhosidade e é tratada a sério.
 
 **Ordem de seções (no lugar da E12):**
 
 ```text
-Nav · Hero (filtro de linha + seu app) · Um comando de cada lado ·
-O resto é ideia sua (três exemplos) · Antes de conectar (limites + perguntas) ·
+Nav · Hero (filtro de linha + seu app) · Quem faz o quê (pessoa, gambi, seu app) ·
+O resto é ideia sua (dois exemplos para usar) · Antes de conectar (limites + perguntas) ·
 Começar · Clube · Footer
 ```
 
-A página "Como funciona" (`/how-it-works/`) mostra o mesmo filtro como diagrama de ligação, um passo por vez. "Hub", "sala" e "túnel" são explicados ali.
+**Sem código na landing:** hoje a maioria das pessoas pede a integração a um agente de código, então mostrar como o produto é usado vale mais do que mostrar código. Cada linha vai da pessoa ao gambi, que leva o pedido e traz a resposta, e dali ao que o app pede e recebe. O comando para entrar fica recolhido, e a API compatível com a da OpenAI aparece em uma frase.
+
+**Exemplos:** um teste às cegas em três rodadas e um texto em que o visitante aceita ou recusa duas sugestões. Uma nota avisa que nenhuma IA é chamada. Outros padrões viram links em uma linha.
+
+A página "Como funciona" (`/how-it-works/`) mostra o mesmo filtro como diagrama de ligação, um passo por vez. "Hub", "sala" e "túnel" são explicados ali, e é ali que fica o código.
 
 **Clube e lab (emenda a E10 e a E13):** o Gambiarra LLM Club ganha uma seção curta no fim da página, que conta de onde vem o nome e leva para `gambiarra.club`. O limite da E10 continua: o clube não é a identidade do produto. O exemplo "Squads" da E13 sai, e a landing segue sem citar o `gambiarra-lab`.
 
@@ -500,11 +504,14 @@ A página "Como funciona" (`/how-it-works/`) mostra o mesmo filtro como diagrama
 - *Rede na hero e bancada logo abaixo:* contavam a mesma história duas vezes, com imagens sem relação entre si.
 - *Ilustração tropical ou infantil, e o experimento de frevo na home:* passavam do ponto na referência regional.
 - *Seção de início com vários caminhos:* confundia. Ficam um bloco de comando e um botão tracejado para o agente, com o executor.sh como referência.
+- *Código na home:* ocupava o lugar da explicação de como o produto é usado.
+- *Três exemplos, com um debate:* só o teste às cegas respondia ao visitante. Ficaram dois, e os dois são para usar.
+- *Bloco de início todo amarelo no tema escuro:* ofuscava. No escuro, o amarelo fica na ação principal, na faixa de 8px e na aba ativa.
 - *Tons pastel e soluções visuais genéricas de site de IA.*
 
 **Consequências:**
 
-- A landing passa a depender de `three`, carregado só quando o navegador consegue desenhar a cena. Nos outros casos, uma imagem da mesma cena ocupa o lugar.
+- A landing passa a depender de `three`, carregado só quando o navegador consegue desenhar a cena. Nos outros casos, ou se a cena falhar ou demorar mais de 6 segundos, uma imagem dela ocupa o lugar e o app aparece completo.
 - As imagens estáticas e o `og.png` precisam ser refeitos quando a cena muda. A receita está em `apps/docs/DESIGN.md`, seção "Stills".
 - Claro e escuro têm o mesmo peso, e cada mudança na cena precisa ser conferida nos dois.
 

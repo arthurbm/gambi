@@ -16,8 +16,7 @@ const localeRedirect = readFileSync(
 );
 
 /**
- * Code blocks sit on the dark slab in both themes (DESIGN.md, "The Printed
- * Display Rule"), so Expressive Code gets one theme built from the syntax
+ * Code blocks sit on the dark slab in both themes (DESIGN.md), so Expressive Code gets one theme built from the syntax
  * tokens in src/styles/tokens.css.
  */
 const slab = {

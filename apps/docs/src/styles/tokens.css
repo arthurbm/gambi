@@ -63,6 +63,9 @@
   --g-ink-2: #44474e;
   --g-line: #d5d7db;
   --g-line-strong: #131417;
+  --g-frame: #131417;
+  --g-start: #ffc90a;
+  --g-on-start: #131417;
   --g-sheet: #ffffff;
   --g-bibi: #d3161c;
   --g-arthur: #0f78c8;
@@ -70,6 +73,9 @@
   --g-caio: #e85d04;
   --g-app: #14803a;
   --g-button: #131417;
+  --g-quiet: #131417;
+  --g-quiet-ink: #ffffff;
+  --g-quiet-line: #131417;
   --g-button-ink: #ffffff;
 
   --e-text: "Archivo Variable", system-ui, sans-serif;
@@ -106,7 +112,10 @@
   --g-ink: #f5f5f3;
   --g-ink-2: #b6b9c0;
   --g-line: #34373d;
-  --g-line-strong: #f5f5f3;
+  --g-line-strong: #7b818c;
+  --g-frame: #646a75;
+  --g-start: #1d1f23;
+  --g-on-start: #f5f5f3;
   --g-sheet: #1d1f23;
   --g-bibi: #ff4b45;
   --g-arthur: #3ba7f5;
@@ -114,6 +123,9 @@
   --g-caio: #ff8a2b;
   --g-app: #35c76a;
   --g-button: #ffc90a;
+  --g-quiet: #2b2e34;
+  --g-quiet-ink: #f5f5f3;
+  --g-quiet-line: #868c97;
   --g-button-ink: #131417;
 
   color-scheme: dark;

@@ -1,7 +1,7 @@
 /*
- * Shared by every section of the landing. The hero and the closing block sit
- * on the yellow table; everything between them is black on white (or the
- * reverse), so the cord colours are the only other colour on the page.
+ * Shared by every section of the landing. The hero sits on the yellow table,
+ * and so does the closing block in the light theme. Everything between them is
+ * neutral, so the cord colours stand out.
  */
 :root[data-has-hero],
 :root[data-has-hero] body {

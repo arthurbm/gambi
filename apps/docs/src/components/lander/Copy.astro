@@ -28,7 +28,7 @@ const {
 } = Astro.props;
 ---
 
-<button class:list={["copy", { quiet }, className]} type="button" data-copy={text} data-failed={failed} data-source={source}>
+<button class:list={["copy", { quiet }, className]} type="button" data-copy={text} data-failed={failed} data-source={source} disabled>
   <slot />
   <span class="copy-labels">
     <span class="copy-idle">{label}</span>
@@ -43,6 +43,11 @@ const {
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
+  }
+  /* Until the script runs. */
+  .copy:disabled {
+    color: inherit;
+    cursor: default;
   }
   .copy-labels {
     display: grid;
@@ -94,6 +99,7 @@ const {
     const status = button.querySelector("[role=status]");
     const done = button.querySelector(".copy-done")?.textContent ?? "";
     let timer: ReturnType<typeof setTimeout>;
+    button.disabled = false;
     button.addEventListener("click", async () => {
       let message = done;
       try {

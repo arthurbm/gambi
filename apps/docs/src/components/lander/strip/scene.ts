@@ -54,6 +54,10 @@ export interface StripSceneOptions {
   /** Page rectangle the app's cord runs into, relative to the canvas. */
   appPort: () => { side: "bottom" | "top"; x: number; y: number };
   onChange: (guest: number, pluggedIn: boolean) => void;
+  /** Drawing stopped for good: a render threw, or the GPU took the context. */
+  onFail: () => void;
+  /** The visitor's hand is on this plug. */
+  onHand: (guest: number) => void;
   onPower: (on: boolean) => void;
   /** Plugs jump to their place instead of travelling. */
   quiet: boolean;
@@ -64,6 +68,16 @@ interface Move {
   ease: (t: number) => number;
   position: Vector3;
   turn: Quaternion;
+}
+
+/** A pointer that is down on something, from press to release. */
+interface Press {
+  at: Vector3;
+  id: number;
+  moved: boolean;
+  target: number | "rocker";
+  x: number;
+  y: number;
 }
 
 interface PlugState {
@@ -88,6 +102,8 @@ const NARROW_PX = 832;
 const LIFT = 1.9;
 const REST_Z = 3.1;
 const PULSE_MS = 480;
+/** A finger that travels further than this, in pixels, is not tapping. */
+const TAP_SLOP = 10;
 const TAPE_AT = 0.2;
 const TAPE_AT_NARROW = 0.33;
 
@@ -130,9 +146,10 @@ export class StripScene {
   private readonly floor = new Plane(new Vector3(0, 1, 0), 0);
   private readonly pointer = new Vector2();
   private appPulse: PlugState["pulse"] = null;
-  private grabbed: { guest: number; moved: boolean; at: Vector3 } | null = null;
+  private press: Press | null = null;
+  private readonly hands = new AbortController();
+  private failed = false;
   private hovered: number | null = null;
-  private pressing = false;
   private width = 1;
   private height = 1;
   private narrow = false;
@@ -320,8 +337,17 @@ export class StripScene {
     ]);
   }
 
+  isPowered() {
+    return this.powered;
+  }
+
+  /** In a socket, or on its way there, whether or not the strip is on. */
+  isSeated(guest: number) {
+    return this.plugs[guest].socket !== null;
+  }
+
   isPlugged(guest: number) {
-    return this.powered && this.plugs[guest].socket !== null;
+    return this.powered && this.isSeated(guest);
   }
 
   setBusy(guest: number, busy: boolean) {
@@ -491,11 +517,13 @@ export class StripScene {
 
   private listen() {
     const { canvas } = this.options;
-    canvas.addEventListener("pointermove", this.onMove);
-    canvas.addEventListener("pointerdown", this.onDown);
-    canvas.addEventListener("pointerleave", () => this.hover(null));
-    window.addEventListener("pointerup", this.onUp);
-    window.addEventListener("pointercancel", this.onCancel);
+    const { signal } = this.hands;
+    canvas.addEventListener("pointermove", this.onMove, { signal });
+    canvas.addEventListener("pointerdown", this.onDown, { signal });
+    canvas.addEventListener("pointerup", this.onUp, { signal });
+    canvas.addEventListener("pointercancel", this.onCancel, { signal });
+    canvas.addEventListener("pointerleave", () => this.hover(null), { signal });
+    canvas.addEventListener("webglcontextlost", this.fail, { signal });
   }
 
   private pick(event: PointerEvent): number | "rocker" | null {
@@ -514,33 +542,53 @@ export class StripScene {
       : (hit.object.userData.guest as number);
   }
 
+  /** Where the pointer is, on the plane a carried plug moves in. */
+  private carryPoint(event: PointerEvent) {
+    const box = this.options.canvas.getBoundingClientRect();
+    return this.tableAt(
+      event.clientX - box.left,
+      event.clientY - box.top,
+      LIFT * 0.8
+    );
+  }
+
   private readonly onMove = (event: PointerEvent) => {
-    const grabbed = this.grabbed;
-    if (!grabbed) {
+    const { press } = this;
+    if (!press) {
       const target = this.pick(event);
       this.options.canvas.style.cursor = target === null ? "" : "grab";
       this.hover(typeof target === "number" ? target : null);
       return;
     }
+    if (press.id !== event.pointerId) {
+      return;
+    }
     if (event.pointerType === "touch") {
+      const travel = Math.hypot(
+        event.clientX - press.x,
+        event.clientY - press.y
+      );
+      if (travel > TAP_SLOP) {
+        this.press = null;
+      }
       return;
     }
-    const box = this.options.canvas.getBoundingClientRect();
-    const at = this.tableAt(
-      event.clientX - box.left,
-      event.clientY - box.top,
-      LIFT * 0.8
-    );
-    if (!grabbed.moved && at.distanceTo(grabbed.at) < 0.35) {
+    if (press.target !== "rocker") {
+      this.drag(press, press.target, this.carryPoint(event));
+    }
+  };
+
+  private drag(press: Press, guest: number, at: Vector3) {
+    if (!press.moved && at.distanceTo(press.at) < 0.35) {
       return;
     }
-    const plug = this.plugs[grabbed.guest];
-    if (!grabbed.moved) {
-      grabbed.moved = true;
+    const plug = this.plugs[guest];
+    if (!press.moved) {
+      press.moved = true;
       this.options.canvas.style.cursor = "grabbing";
       if (plug.socket !== null) {
         plug.socket = null;
-        this.options.onChange(grabbed.guest, false);
+        this.options.onChange(guest, false);
       }
     }
     this.run(plug, [
@@ -551,53 +599,71 @@ export class StripScene {
         turn: UPRIGHT,
       },
     ]);
-  };
+  }
 
   private readonly onDown = (event: PointerEvent) => {
+    // One hand at a time, with the main button. On a Mac, control-click is
+    // the secondary button.
+    if (this.press || event.button !== 0 || !event.isPrimary || event.ctrlKey) {
+      return;
+    }
     const target = this.pick(event);
-    this.pressing = target === "rocker";
-    if (typeof target !== "number") {
+    if (target === null) {
       return;
     }
-    const box = this.options.canvas.getBoundingClientRect();
-    this.grabbed = {
-      at: this.tableAt(
-        event.clientX - box.left,
-        event.clientY - box.top,
-        LIFT * 0.8
-      ),
-      guest: target,
+    this.press = {
+      at: this.carryPoint(event),
+      id: event.pointerId,
       moved: false,
+      target,
+      x: event.clientX,
+      y: event.clientY,
     };
+    // A finger may still turn out to be scrolling; a mouse means it.
+    if (event.pointerType !== "touch") {
+      this.options.canvas.setPointerCapture(event.pointerId);
+      if (target !== "rocker") {
+        this.options.onHand(target);
+      }
+    }
   };
 
-  /** The browser took the touch over to scroll: nothing was meant. */
-  private readonly onCancel = () => {
-    this.pressing = false;
-    if (this.grabbed?.moved) {
-      this.onUp();
+  /** The browser took the pointer over, to scroll: nothing was meant. */
+  private readonly onCancel = (event: PointerEvent) => {
+    const { press } = this;
+    if (press?.id !== event.pointerId) {
+      return;
     }
-    this.grabbed = null;
+    this.press = null;
+    if (press.moved && press.target !== "rocker") {
+      this.drop(press.target);
+    }
   };
 
-  private readonly onUp = () => {
-    if (this.pressing) {
-      this.pressing = false;
-      this.setPower(!this.powered);
+  private readonly onUp = (event: PointerEvent) => {
+    const { press } = this;
+    if (press?.id !== event.pointerId) {
       return;
     }
-    const grabbed = this.grabbed;
-    if (!grabbed) {
-      return;
-    }
-    this.grabbed = null;
+    this.press = null;
     this.options.canvas.style.cursor = "";
-    const { guest, moved } = grabbed;
-    const plug = this.plugs[guest];
-    if (!moved) {
-      this.toggle(guest);
+    if (press.target === "rocker") {
+      if (this.pick(event) === "rocker") {
+        this.setPower(!this.powered);
+      }
       return;
     }
+    if (press.moved) {
+      this.drop(press.target);
+      return;
+    }
+    this.options.onHand(press.target);
+    this.toggle(press.target);
+  };
+
+  /** Lets go of a carried plug: into the socket under it, or on the table. */
+  private drop(guest: number) {
+    const plug = this.plugs[guest];
     const { x, z } = plug.moves[0]?.position ?? plug.group.position;
     const taken = new Set(this.plugs.map((other) => other.socket));
     const socket = SOCKETS.findIndex(
@@ -616,7 +682,7 @@ export class StripScene {
         turn: LYING,
       },
     ]);
-  };
+  }
 
   toggle(guest: number) {
     if (this.plugs[guest].socket === null) {
@@ -749,9 +815,20 @@ export class StripScene {
     rocker.material.emissiveIntensity = glow;
   }
 
+  private readonly fail = () => {
+    if (this.failed) {
+      return;
+    }
+    this.failed = true;
+    cancelAnimationFrame(this.frame);
+    this.hands.abort();
+    this.renderer.dispose();
+    this.options.onFail();
+  };
+
   wake() {
     this.quietFor = 0;
-    if (this.frame === 0 && this.visible) {
+    if (this.frame === 0 && this.visible && !this.failed) {
       this.last = performance.now();
       this.frame = requestAnimationFrame(this.tick);
     }
@@ -759,6 +836,15 @@ export class StripScene {
 
   private readonly tick = (now: number) => {
     this.frame = 0;
+    try {
+      this.draw(now);
+    } catch (error) {
+      console.error(error);
+      this.fail();
+    }
+  };
+
+  private draw(now: number) {
     const elapsed = Math.min(now - this.last, 50);
     this.last = now;
     let fastest = 0;
@@ -786,5 +872,5 @@ export class StripScene {
     if (this.visible && this.quietFor < 40) {
       this.frame = requestAnimationFrame(this.tick);
     }
-  };
+  }
 }

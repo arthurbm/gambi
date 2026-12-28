@@ -9,8 +9,10 @@
 import AgentButton from "./AgentButton.astro";
 import { people } from "./people";
 import dark from "../../assets/lander/strip-dark.webp";
+import darkMedium from "../../assets/lander/strip-dark-medium.webp";
 import darkNarrow from "../../assets/lander/strip-dark-narrow.webp";
 import light from "../../assets/lander/strip-light.webp";
+import lightMedium from "../../assets/lander/strip-light-medium.webp";
 import lightNarrow from "../../assets/lander/strip-light-narrow.webp";
 
 const { t } = Astro.locals;
@@ -32,9 +34,10 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
 
 <section class="hero" aria-labelledby="hero-title" data-hero data-guests={JSON.stringify(people)}>
   <div class="stage" aria-hidden="true">
-    {[{ narrow: lightNarrow, theme: "light", wide: light }, { narrow: darkNarrow, theme: "dark", wide: dark }].map(({ theme, wide, narrow }) => (
+    {[{ medium: lightMedium, narrow: lightNarrow, theme: "light", wide: light }, { medium: darkMedium, narrow: darkNarrow, theme: "dark", wide: dark }].map(({ theme, wide, medium, narrow }) => (
       <picture class:list={["still", theme]}>
-        <source media="(max-width: 52rem)" srcset={narrow.src} />
+        <source media="(max-width: 34rem)" srcset={narrow.src} />
+        <source media="(max-width: 52rem)" srcset={medium.src} />
         <img src={wide.src} alt="" loading="lazy" decoding="async" />
       </picture>
     ))}
@@ -53,6 +56,7 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
         <a class="go" href="#start">{t("landing.hero.start")}</a>
         <AgentButton />
       </div>
+      <p class="role-near"><strong>{t("landing.hero.role")}</strong> {t("landing.hero.roleText")}</p>
     </div>
 
     <div class="app" data-app>
@@ -62,9 +66,9 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
           <li data-who={key} data-piece={at} data-state="done">
             <div class="made">
               {key === "lu" && (
-                <svg class="art" viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t("landing.app.lu.alt")}>
-                  <path fill="#d3161c" d="M0 0h400v128H0z"></path>
-                  <circle cx="200" cy="86" r="76" fill="#ffc90a"></circle>
+                <svg class="art" data-takes="sun|night|noon" viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t("landing.app.lu.alt")}>
+                  <path class="sky" d="M0 0h400v128H0z"></path>
+                  <circle cx="200" cy="86" r="76" class="sun"></circle>
                   <path fill="#131417" d="M0 104h400v24H0z"></path>
                   <path fill="#fff" d="M154 56h92v22a46 40 0 0 1-92 0z"></path>
                   <path fill="none" stroke="#fff" stroke-width="10" d="M244 64h12a13 13 0 0 1 0 26h-16"></path>
@@ -73,20 +77,26 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
                   <path fill="#fff" d="M32 26h44v8H32zm0 17h30v8H32zm292-17h44v8h-44zm14 17h30v8h-30z"></path>
                 </svg>
               )}
-              {key === "bibi" && <p class="event-name">{t("landing.app.bibi")}</p>}
-              {key === "caio" && <p class="event-topic">{t("landing.app.caio")}</p>}
-              {key === "arthur" && <p class="event-text">{t("landing.app.arthur")}</p>}
+              {key !== "lu" && <p class={`event-${key}`} data-takes={t(`landing.app.${key}.takes`)}>{t(`landing.app.${key}.takes`).split("|")[0]}</p>}
             </div>
             <button type="button" data-toggle={at} aria-pressed="true" disabled>
               <i aria-hidden="true"></i>
               <span class="by">{t(`landing.app.${key}.by`)}</span>
               <span class="asking">{t(`landing.app.${key}.asking`)}</span>
               <span class="gone">{t("landing.app.gone", { name })}</span>
+              <span class="kept">{t("landing.app.kept", { name })}</span>
+              <span class="off">{t("landing.app.off")}</span>
             </button>
           </li>
         ))}
       </ul>
     </div>
+  </div>
+
+  <button class="power" type="button" data-power aria-pressed="true" hidden>{t("landing.app.power")}</button>
+
+  <div class="band role">
+    <p><strong>{t("landing.hero.role")}</strong> {t("landing.hero.roleText")}</p>
   </div>
 
   <p class="band hint" data-hint hidden>
@@ -119,15 +129,22 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
   :global(.hero[data-live]) canvas {
     opacity: 1;
   }
-  /* The same scene as a picture, for browsers that cannot draw it. */
+  /*
+   * The same scene as a picture, for browsers that cannot draw it. The app's
+   * cord in it runs on far past the app, which covers it, and is cut off here
+   * before it could come out above.
+   */
   .still {
+    position: absolute;
+    inset: 10rem 0 0;
     display: none;
+    overflow: hidden;
   }
   .still img {
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: max(100%, 90rem);
+    width: min(100%, 120rem);
     max-width: none;
     transform: translateX(-50%);
   }
@@ -208,6 +225,7 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
     box-shadow: 0 7px 0 #131417;
   }
   :global(:root[data-theme="dark"]) .app {
+    background: #ebecee;
     box-shadow: 0 0 0 1px #4a4e56;
   }
   .app-bar {
@@ -253,19 +271,19 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
     width: 100%;
     height: 7rem;
   }
-  .event-name {
+  .event-bibi {
     font-size: 2.15rem;
     font-weight: 720;
     font-variation-settings: "wdth" 116;
     letter-spacing: -0.04em;
     line-height: 1.05;
   }
-  .event-topic {
+  .event-caio {
     font-size: 1.12rem;
     font-weight: 600;
     line-height: 1.3;
   }
-  .event-text {
+  .event-arthur {
     line-height: 1.4;
   }
   li button {
@@ -299,8 +317,28 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
     background: var(--who);
     clip-path: polygon(28% 0, 72% 0, 100% 22%, 100% 78%, 72% 100%, 28% 100%, 0 78%, 0 22%);
   }
+  .sky {
+    fill: #d3161c;
+  }
+  .sun {
+    fill: #ffc90a;
+  }
+  .art[data-take="1"] .sky {
+    fill: #0f78c8;
+  }
+  .art[data-take="1"] .sun {
+    fill: #ff6a13;
+  }
+  .art[data-take="2"] .sky {
+    fill: #ffc90a;
+  }
+  .art[data-take="2"] .sun {
+    fill: #d3161c;
+  }
   .asking,
-  .gone {
+  .gone,
+  .kept,
+  .off {
     visibility: hidden;
   }
   /* While nothing has arrived, the piece's place is marked on the page. */
@@ -315,25 +353,31 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
   li:first-child .made::after {
     inset: 0.7rem 1.1rem 0.2rem;
   }
-  li:not([data-state="done"]) .made::after {
+  li:is([data-state="asking"], [data-state="empty"]) .made::after {
     opacity: 1;
   }
   .made > :global(*) {
     transition: clip-path 480ms var(--ease-out);
     clip-path: inset(-10% 0 -10% 0);
   }
-  li:not([data-state="done"]) .made > :global(*) {
+  li:is([data-state="asking"], [data-state="empty"]) .made > :global(*) {
     clip-path: inset(-10% 100% -10% 0);
     transition-duration: 1ms;
+  }
+  li:is([data-state="kept"], [data-state="off"]) .made {
+    filter: grayscale(1);
+    opacity: 0.62;
   }
   li:not([data-state="done"]) .by {
     visibility: hidden;
   }
   li[data-state="asking"] .asking,
-  li[data-state="empty"] .gone {
+  li[data-state="empty"] .gone,
+  li[data-state="kept"] .kept,
+  li[data-state="off"] .off {
     visibility: visible;
   }
-  li[data-state="empty"] i {
+  li:is([data-state="empty"], [data-state="kept"], [data-state="off"]) i {
     background: #a4a8af;
   }
   li[data-state="asking"] i {
@@ -345,25 +389,81 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
     }
   }
 
+  /* The red switch for the keyboard. It shows only while it has the focus. */
+  .power {
+    position: absolute;
+    bottom: 1rem;
+    left: var(--gutter);
+    z-index: 2;
+    padding: 0.6rem 1rem;
+    border: 2px solid currentColor;
+    border-radius: var(--round);
+    background: var(--g-table);
+    font-weight: 650;
+  }
+  .power:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Says which part of the picture is Gambi. Under the app, beside the strip. */
+  .role {
+    position: absolute;
+    right: 0;
+    bottom: 3.6rem;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    justify-items: end;
+    pointer-events: none;
+  }
+  .role p {
+    width: 25rem;
+    line-height: 1.4;
+  }
+  .hero-copy > .role-near {
+    display: none;
+    max-width: 30rem;
+    font-size: 1.0625rem;
+  }
+  :is(.role, .role-near) strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 1.35rem;
+    font-weight: 720;
+    font-variation-settings: "wdth" 114;
+    letter-spacing: -0.02em;
+  }
   .hint {
     position: absolute;
     right: 0;
     bottom: 1.4rem;
     left: 0;
     z-index: 1;
-    font-weight: 600;
-    text-align: end;
+    display: grid;
+    justify-items: end;
     pointer-events: none;
   }
-  .hint-touch {
+  .hint[hidden] {
+    display: none;
+  }
+  .hint span {
+    width: 25rem;
+  }
+  .hint .hint-touch {
     display: none;
   }
   @media (hover: none) {
-    .hint-mouse {
+    .hint .hint-mouse {
       display: none;
     }
-    .hint-touch {
-      display: inline;
+    .hint .hint-touch {
+      display: block;
     }
   }
 
@@ -371,35 +471,85 @@ const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
     .hero-grid {
       grid-template-columns: minmax(0, 1fr) minmax(18rem, 21rem);
     }
+    .hint span {
+      width: 21rem;
+    }
+    /* No room beside the strip here, so the caption moves above it. */
+    .hero-grid {
+      min-height: clamp(56rem, calc(100svh - 4.5rem), 64rem);
+    }
+    .app-bar {
+      font-size: 0.82rem;
+    }
+    .role {
+      display: none;
+    }
+    .hero-copy > .role-near {
+      display: block;
+    }
   }
   @media (max-width: 52rem) {
-    .hero-grid {
-      display: block;
-      min-height: 0;
-      padding-bottom: 4.75rem;
-    }
     /* Text, then the strip, then the app the cord runs down into. */
-    .stage {
-      top: var(--stage-top, 24rem);
-      bottom: auto;
-      height: 36rem;
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
-    .still img {
-      top: 0;
-      bottom: auto;
-      width: 100%;
+    .hero-grid {
+      display: contents;
+    }
+    .hero-copy {
+      padding: clamp(2rem, 4.5vw, 4rem) var(--gutter) 0;
+    }
+    .stage {
+      position: relative;
+      grid-row: 3;
+      height: 36rem;
+      margin-bottom: -3rem;
     }
     .app {
-      margin-top: 33rem;
-      max-width: 26rem;
-      margin-inline: auto;
+      width: min(26rem, 100% - 2 * var(--gutter));
+      margin-bottom: 4.75rem;
+      justify-self: center;
+    }
+    /* At its own size, with the strip where the scene would put it. */
+    .still {
+      top: 0;
+    }
+    .still img {
+      left: 55%;
+      width: auto;
+      height: 100%;
+      transform: translateX(-55.12%);
+    }
+    .hero-copy > .role-near {
+      display: none;
+    }
+    .role {
+      display: grid;
+      position: relative;
+      bottom: auto;
+      grid-row: 2;
+      justify-items: start;
+      margin-top: 2.5rem;
+    }
+    .role p,
+    .hint span {
+      width: auto;
+    }
+    .role p {
+      max-width: 34rem;
     }
     .hint {
       bottom: 1rem;
+      justify-items: center;
       text-align: center;
     }
   }
   @media (max-width: 34rem) {
+    .still img {
+      left: 70%;
+      transform: translateX(-70.93%);
+    }
     .app-bar {
       font-size: 0.82rem;
     }

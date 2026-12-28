@@ -25,8 +25,8 @@ Then guide me one step at a time, and ask before installing anything, sharing a 
    - Joins: ask me for the hub URL and pass it as \`--hub\` from now on. This CLI must be on the same minor version as the hub (0.8.x with 0.8.x); if the join fails with \`VersionMismatch\`, install the version the error names.
 3. If I don't have a room code yet, create a room with \`gambi room create --name "<name>" --no-interactive\` and show me the code.
 4. Ask me what I want to share:
-   - A model: look for an OpenAI-compatible server already running (Ollama on localhost:11434, LM Studio on localhost:1234, vLLM on localhost:8000), list its models, and join with \`gambi participant join --room <code> --participant-id <id> --model <model> --endpoint <url>\`.
-   - A harness: agree on a new, empty workspace. Check that Claude Code, Codex, or OpenCode is installed and logged in, as the bring-your-harness page describes, then join with \`gambi participant join --room <code> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <folder>\`.
+   - A model: look for an OpenAI-compatible server already running (Ollama on localhost:11434, LM Studio on localhost:1234, vLLM on localhost:8000), list its models, and join with \`gambi participant join --room <code> --participant-id <id> --model <model> --endpoint <url> --no-specs\`.
+   - A harness: agree on a new, empty workspace. Check that Claude Code, Codex, or OpenCode is installed and logged in, as the bring-your-harness page describes, then join with \`gambi participant join --room <code> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <folder> --no-specs\`.
    \`participant join\` stays in the foreground, so run it in its own terminal.
 5. Prove it works:
    - \`curl <hub-url>/rooms/<code>/v1/models\` lists the model participants of the room that are connected.
@@ -55,8 +55,8 @@ Depois me guie um passo de cada vez, e pergunte antes de instalar algo, comparti
    - Vai entrar: peça a URL do hub e passe com \`--hub\` daqui em diante. Esta CLI precisa estar na mesma minor do hub (0.8.x com 0.8.x); se o join falhar com \`VersionMismatch\`, instale a versão que o erro indica.
 3. Se eu ainda não tiver um código de sala, crie uma sala com \`gambi room create --name "<nome>" --no-interactive\` e me mostre o código.
 4. Pergunte o que eu quero compartilhar:
-   - Um modelo: procure um servidor compatível com OpenAI já rodando (Ollama em localhost:11434, LM Studio em localhost:1234, vLLM em localhost:8000), liste os modelos dele e entre com \`gambi participant join --room <código> --participant-id <id> --model <modelo> --endpoint <url>\`.
-   - Um harness: combine comigo uma nova pasta vazia. Confira se Claude Code, Codex ou OpenCode está instalado e logado, como descreve a página "Traga seu harness", e entre com \`gambi participant join --room <código> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <pasta>\`.
+   - Um modelo: procure um servidor compatível com OpenAI já rodando (Ollama em localhost:11434, LM Studio em localhost:1234, vLLM em localhost:8000), liste os modelos dele e entre com \`gambi participant join --room <código> --participant-id <id> --model <modelo> --endpoint <url> --no-specs\`.
+   - Um harness: combine comigo uma nova pasta vazia. Confira se Claude Code, Codex ou OpenCode está instalado e logado, como descreve a página "Traga seu harness", e entre com \`gambi participant join --room <código> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <pasta> --no-specs\`.
    O \`participant join\` fica em primeiro plano, então rode-o em um terminal próprio.
 5. Prove que funciona:
    - \`curl <url-do-hub>/rooms/<código>/v1/models\` lista os participantes de modelo da sala que estão conectados.
