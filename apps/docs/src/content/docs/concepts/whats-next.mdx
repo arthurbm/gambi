@@ -1,46 +1,48 @@
 ---
 title: What's next
-description: What Gambi handles today, what is still your code, and where the layer above it is being explored.
+description: What Gambi does today, what stays in your app, and which ideas are still being tried. Read it before you wait for a feature or build one yourself.
 sidebar:
   order: 3
 ---
 
-Gambi is deliberately narrow. This page says what it does today, what it leaves to you, and where the work above it happens.
+This page is for people deciding what to build on Gambi and what to expect from it. Nothing under "What is being explored" is a promise, and none of it has a date.
 
-## What Gambi handles today
+## What Gambi does today
 
-- A hub that holds rooms and the participants in them.
-- Participants that share an OpenAI-compatible model or a coding harness (Claude Code, Codex, OpenCode), each through a tunnel its owner opened.
-- Routing of inference calls by participant id, `model:<name>`, or `*`.
-- Harness sessions relayed over ACP v1, with workspace artifacts sent back to the attached app.
-- Live room events for every inference request, with timing, and token counts when the provider reports them.
+- **Connects people's AI to an app.** Each person joins a room with a model or a coding agent (Claude Code, Codex, OpenCode) from their own computer.
+- **Carries model requests.** Your app asks a person, a model by name, or anyone who is free, through an OpenAI-compatible API.
+- **Carries agent sessions.** Your app sends tasks, follows the messages, and receives copies of the files the agent works on.
+- **Reports what happens.** Each room has a live stream of who is connected, which model requests ran, and how long they took.
 
-## What is still your code
+## What stays in your app
 
-Gambi moves work between participants. It does not decide how that work is organized:
+Gambi does not know whether an answer is a vote, a review, or a verse. Your app decides:
 
-- who talks when, and in what order
-- what context participants share, and who keeps track of it
-- how a task is split across harnesses, and who reviews the result
+- who speaks, and in what order
+- what each AI gets to read
+- how people choose, edit, or reject an answer
+- what is saved, and what happens when someone leaves
 
-Today that logic lives in your application. The [patterns guide](/guides/patterns/) shows turn-taking and fan-out across model participants with the SDK; the same approach applies to harness participants through `client.harness.attach()`.
+[Several AIs together](/guides/patterns/) has code for an arena, a jury, a debate, and other ways to organize this.
 
-## The layer above
+## What is being explored
 
-Turn-taking, shared context, and orchestration across harnesses are being explored. Nothing there is promised, and none of it has a fixed shape yet.
+The order we want to try things in:
 
-One case where that exploration happens is [`gambiarra-lab`](https://github.com/arthurbm/gambiarra-lab), where the Gambiarra Club keeps the experiments from its in-person events, such as an event board and an orchestrator for harnesses. The lab consumes `gambi` and `gambi-sdk` from the outside, like any other app:
+1. **Make an app easy to start.** One developer should be able to try the whole exchange on one computer and then invite another person. A complete example app would show which parts come from Gambi and which were written for it.
+2. **Meet people in the tools they already use.** For example, asking a colleague's agent for a second opinion from your own editor. That needs a way for the colleague to see, approve, limit, and revoke each request. The hub has none of this today.
+3. **A dedicated interface, if one is missing.** Only for a group activity that existing tools make difficult.
 
-- Gambi never imports anything from the lab.
-- Nothing from the lab is published while it has a single consumer.
-- An idea moves closer to Gambi only after two separate experiences need it.
+Open questions behind these: how someone agrees to one task without opening the rest of their agent, how to isolate an agent, and how to keep a session alive after a failure.
+
+The experiments happen in [`gambiarra-lab`](https://github.com/arthurbm/gambiarra-lab), the workshop of the [Gambiarra LLM Club](https://gambiarra.club/). It holds an event board and an orchestrator for agents used at the club's meetups. The lab uses `gambi` and `gambi-sdk` as any other app would, and an idea moves toward Gambi only after two separate experiences need it.
 
 ## What stays out of the hub
 
-Whatever the layer above becomes, the hub stays a transport. Scheduling, workflow graphs, shared memory, task delegation, and harness identity do not go into it. Keeping them out is what lets plain OpenAI-compatible tools keep working against a room.
+The hub carries requests. Scheduling, workflows, shared memory, and dividing tasks do not go into it. Keeping it small is what lets an ordinary OpenAI client talk to a room.
 
 ## Related
 
-- [How tunnels work](/concepts/tunnel-first/)
-- [Bring your harness](/guides/bring-your-harness/)
-- [Multi-LLM patterns](/guides/patterns/)
+- [How it works](/how-it-works/)
+- [Work with agents](/guides/work-with-agents/)
+- [Why the name Gambi](/concepts/why-gambi/)

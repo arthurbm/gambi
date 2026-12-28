@@ -1,0 +1,194 @@
+---
+title: Work with agents
+description: Give a task to someone's Claude Code, Codex, or OpenCode from your app and read the text and files it produces. Has a complete Node program.
+---
+
+This page is for someone writing an app that gives tasks to agents people share in a room. At the end, you have a program that sends a task to Arthur's Codex, answers when it asks for permission, and prints the text and the file it wrote.
+
+An agent can take minutes and reports as it goes. Your app opens a **session**, which is one conversation with the agent, and listens to events.
+
+To ask a model a question, [Call models](/guides/call-models/) is simpler.
+
+## Before you start
+
+- A hub running and a room code. The [Quick start](/start/quickstart/) sets both up on one computer.
+- An [agent shared](/guides/bring-your-harness/) in the room. In the examples, Arthur shares Codex with the ID `arthur`.
+- Node.js 22 or later.
+
+To test without spending anyone's credits, share the test agent. It calls no model, repeats your task as its answer, and writes `fake-output.txt`:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id arthur \
+  --harness fake \
+  --no-specs
+```
+
+## A complete program
+
+```bash
+npm install gambi-sdk
+```
+
+Save this as `agent.mjs`, change the address and the room, and run `node agent.mjs`:
+
+```js
+import { createClient } from "gambi-sdk";
+
+const client = createClient({ hubUrl: "http://192.168.1.10:3000" });
+const { harness } = client;
+const room = "ABC123";
+const agent = "arthur";
+const sessionId = crypto.randomUUID(); // a new session, only for this program
+const task = "Write a short invitation to an AI meetup in invite.md.";
+
+// Allow file edits, refuse every other tool. Change this to fit your app.
+function decide({ toolCall, options }) {
+  const kind = toolCall.kind === "edit" ? "allow_once" : "reject_once";
+  const option = options.find((o) => o.kind === kind);
+  return option
+    ? { outcome: "selected", optionId: option.optionId }
+    : { outcome: "cancelled" };
+}
+
+const stop = new AbortController(); // ends the loop below
+let timer = setTimeout(() => stop.abort(), 180_000); // give up after 3 minutes
+
+let sent = false;
+let answer; // how the turn ended
+let text = ""; // what the agent said
+let files = []; // the latest copy of the folder
+
+await harness.openSession(room, agent, sessionId);
+try {
+  const events = harness.attach(room, agent, { signal: stop.signal });
+  for await (const event of events) {
+    // Nothing is replayed, so send the task only after the stream is open.
+    if (event.type === "harness.connected" && !sent) {
+      sent = true;
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "session/prompt",
+        params: { sessionId, prompt: [{ type: "text", text: task }] },
+      });
+    }
+
+    // Each snapshot has the whole folder, so the newest one is enough.
+    if (event.type === "harness.artifact") {
+      files = event.files;
+    }
+
+    // Ignore the sessions of other apps.
+    if (event.type !== "harness.message" || event.sessionId !== sessionId) {
+      continue;
+    }
+    const { message } = event;
+
+    if (message.method === "session/update") {
+      const { update } = message.params;
+      if (update.sessionUpdate === "agent_message_chunk") {
+        text += update.content.text ?? "";
+      }
+    }
+
+    // The agent asks before using a tool, and waits for the reply.
+    if (message.method === "session/request_permission") {
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: message.id,
+        result: { outcome: decide(message.params) },
+      });
+    }
+
+    // The reply to our request 1: the turn is over.
+    if (message.id === 1 && message.method === undefined) {
+      answer = message;
+      clearTimeout(timer);
+      // The last snapshot can arrive a little after the turn ends.
+      timer = setTimeout(() => stop.abort(), 5000);
+    }
+  }
+} finally {
+  clearTimeout(timer);
+  await harness
+    .closeSession(room, agent, sessionId)
+    .finally(() => client.close());
+}
+
+if (!answer) throw new Error("The agent did not finish.");
+if (answer.error) throw new Error(answer.error.message);
+
+console.log(answer.result.stopReason); // "end_turn" when it finished normally
+console.log(text);
+const invite = files.find((file) => file.path === "invite.md");
+console.log(invite?.content ?? "No invite.md arrived.");
+```
+
+With a real agent, the output looks like this:
+
+```text
+end_turn
+I wrote a short invitation in invite.md.
+# AI meetup
+...
+```
+
+With the test agent, the last line is `No invite.md arrived.`, because it always writes `fake-output.txt`.
+
+## What the program does
+
+1. **Opens a session** with an ID it makes up. Each program needs its own.
+2. **Attaches** to the agent, which means listening to its events.
+3. **Sends the task** when `harness.connected` arrives.
+4. **Collects** the text, piece by piece, and the newest copy of the folder.
+5. **Answers permission requests.**
+6. **Notices the end of the turn**, when the reply to request `1` arrives. To continue the conversation, send another `session/prompt` in the same session with a new `id`.
+7. **Closes the session.** This also stops work in progress.
+
+The messages inside `harness.send` and `harness.message` follow the [Agent Client Protocol](https://agentclientprotocol.com) (ACP), version 1. Gambi carries them without changing what they say.
+
+## When the agent asks for permission
+
+Before some actions, such as running a command, an agent may ask for permission. The question arrives in your app as a `session/request_permission` message, with the action in `toolCall` and the possible replies in `options`.
+
+**Your app has to answer.** Gambi does not decide, does not show the question to the agent's owner, and has no time limit for it. Without an answer, the agent waits and the turn does not end.
+
+The `decide` function in the program allows file edits and refuses the rest. You can also show `toolCall.title` on the screen and let a person choose. Keep in mind that:
+
+- You are deciding what happens on someone else's computer. Prefer `allow_once` to `allow_always`.
+- An edit can be outside the shared folder. `toolCall.locations`, when present, has the paths.
+- Every app attached to the agent receives the question, and any of them can answer. Answer only for your own session.
+- How often an agent asks depends on its owner's settings. Some never ask.
+
+## Rules to know
+
+- **Nothing is replayed.** Your app receives only what happens while it is attached. That is why the program attaches first and sends the task later.
+- **Filter by session.** Every app attached to an agent receives the messages of all its sessions, including other people's. Compare `event.sessionId` with yours.
+- **Match the reply by `id`, and check that it has no `method`.** The agent numbers its own requests, and they can have the same `id` as yours.
+- **A snapshot is the whole folder.** Each `harness.artifact` event has every file, not only what changed, up to 8 MiB. Text files come with `encoding: "utf8"`, others in `base64`.
+- **A snapshot does not say who wrote a file.** All sessions share the folder, and the `sessionId` of the event is not yours. For separate results, ask for different file names.
+- **Snapshots come late.** One is sent a second after files stop changing, so the last can arrive after the turn ends. The program waits five more seconds for it.
+- **Your app cannot send files.** Put what the agent needs in the text of the task.
+
+## When something fails
+
+`openSession`, `send`, and `closeSession` throw a `ClientError` with a `code`:
+
+| `code` | Meaning |
+| --- | --- |
+| `PARTICIPANT_NOT_FOUND` | Nobody has that ID in the room |
+| `NOT_A_HARNESS_PARTICIPANT` | That person shares a model. Use [Call models](/guides/call-models/) |
+| `PARTICIPANT_UNREACHABLE` | The agent's computer is disconnected now |
+| `HARNESS_SESSION_NOT_OPEN` | The session was closed, or the owner started the agent again |
+| `HARNESS_FAILED` | The agent's program refused, closed, or did not answer |
+
+While you listen, `harness.disconnected` means the connection to that computer dropped. If it returns within a minute, `harness.connected` arrives again and the session continues. `harness.detached` means the agent left the room, and the loop ends.
+
+## Next
+
+- [SDK reference](/reference/sdk/#clientharness) has every method, and [Harness attach](/reference/api/#harness-attach) has the events and the HTTP routes for other languages.
+- [Several AIs together](/guides/patterns/) has ideas that also work with agents.
+- [gambiarra-lab](https://github.com/arthurbm/gambiarra-lab) has a full app where people guide several agents.

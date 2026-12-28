@@ -1,6 +1,5 @@
 {
-  "agentPrompt.label": "Ask your agent",
-  "agentPrompt.lede": "Paste this into Claude Code, Codex, OpenCode, or Cursor. It reads these docs as Markdown and walks you through the setup, one step at a time.",
+  "agentPrompt.lede": "Paste it into Claude Code, Codex, OpenCode, or Cursor.",
   "agentPrompt.copy": "Copy prompt",
   "agentPrompt.copied": "Copied",
   "agentPrompt.failed": "Copy failed. Select the prompt and copy it.",
@@ -88,9 +87,6 @@
   "landing.club.link": "Meet the club",
   "landing.footer.guides": "Guides",
   "landing.footer.quickstart": "Quick start",
-  "landing.footer.bringAgent": "Bring your agent",
-  "landing.footer.patterns": "Patterns",
-  "landing.footer.remote": "Remote providers",
   "landing.footer.reference": "Reference",
   "landing.footer.cli": "CLI",
   "landing.footer.sdk": "SDK",
@@ -159,5 +155,18 @@
   "landing.review.accept": "Accept",
   "landing.review.refuse": "Reject",
   "landing.review.final": "Final version, approved by you.",
-  "landing.review.again": "Start over"
+  "landing.review.again": "Start over",
+  "agentPrompt.setup": "Set up Gambi",
+  "agentPrompt.join": "Join someone’s room",
+  "agentPrompt.integrate": "Add Gambi to a project",
+  "pageActions.copy": "Copy page for an agent",
+  "pageActions.copied": "Copied",
+  "pageActions.failed": "Copy failed. Open the page as Markdown and copy it.",
+  "pageActions.view": "View as Markdown",
+  "landing.start.more": "Joining someone’s room or adding Gambi to a project?",
+  "landing.start.moreLink": "There are instructions for that too",
+  "landing.footer.withAgent": "With your agent",
+  "landing.footer.models": "Share a model",
+  "landing.footer.agents": "Share a coding agent",
+  "landing.footer.build": "Build an app"
 }

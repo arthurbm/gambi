@@ -1,0 +1,77 @@
+---
+/**
+ * The page title and two ways to hand the page to an agent: copy its Markdown,
+ * or open it.
+ */
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+
+const { t } = Astro.locals;
+const { id } = Astro.locals.starlightRoute;
+const markdown = `/${id}.md`;
+---
+
+<Default><slot /></Default>
+<p class="page-actions" data-page-actions>
+  <button type="button" data-href={markdown} data-copied={t("pageActions.copied")} data-failed={t("pageActions.failed")} hidden>{t("pageActions.copy")}</button>
+  <a href={markdown}>{t("pageActions.view")}</a>
+  <span class="sr-only" role="status"></span>
+</p>
+
+<style>
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.94rem;
+  }
+  :is(button, a) {
+    padding: 0.15rem 0;
+    border: 0;
+    background: none;
+    color: var(--e-ink-2);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--e-line-2);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+  :is(button, a):hover {
+    color: var(--e-ink);
+    text-decoration-color: currentColor;
+  }
+  button[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const actions = document.querySelector<HTMLElement>("[data-page-actions]");
+  const button = actions?.querySelector("button");
+  const status = actions?.querySelector("[role=status]");
+  if (button && status) {
+    const idle = button.textContent ?? "";
+    let timer: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      let message = button.dataset.copied ?? "";
+      try {
+        const page = await fetch(button.dataset.href ?? "");
+        if (!page.ok) {
+          throw new Error(`HTTP ${page.status}`);
+        }
+        await navigator.clipboard.writeText(await page.text());
+      } catch {
+        message = button.dataset.failed ?? "";
+      }
+      button.textContent = message;
+      status.textContent = message;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.textContent = idle;
+        status.textContent = "";
+      }, 3000);
+    });
+  }
+</script>

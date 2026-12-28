@@ -1,80 +1,69 @@
 ---
 title: What is Gambi?
-description: What Gambi is, the pieces it is made of, and which page to read first for what you want to do.
+description: What Gambi does, who does what, the words the docs use, and which page to read for your task. Read this first.
 sidebar:
   label: Introduction
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import AgentPrompt from '../../../components/AgentPrompt.astro';
 
-Gambi lets a group share the AI models and coding agents that already run on each person's machine. One machine runs a **hub**. Everyone else joins a **room** on that hub and shares what they have: a model served by Ollama, vLLM, or a cloud API, or a coding agent such as Claude Code, Codex, or OpenCode. Your app then reaches all of them through the hub.
+Gambi lets an app use AI that people run on their own computers. Someone has Qwen in Ollama, someone else has Codex with their own login. They connect to Gambi, and your app can ask either one for something and get the answer back.
 
-Keys and logins never leave the machine they belong to, and the hub never connects to anyone's machine. Each participant opens a connection to the hub, and the hub sends work back through it.
+It works like a power strip. People plug in the AI they already use, and your app reaches all of it through one address.
 
-## The pieces
+## Who does what
 
-```mermaid title="Your app talks to the hub. Each participant opened its own tunnel to the hub."
-flowchart LR
-  app["Your app"] -->|"HTTP"| hub(("Hub")):::hub
-  subgraph room["room ABC123"]
-    m1["participant: llama3 on Ollama"]:::model
-    h1["participant: Claude Code"]:::harness
-  end
-  m1 -->|"tunnel"| hub
-  h1 -->|"tunnel"| hub
-  classDef hub stroke-width:1px
-  classDef model stroke-width:1.5px
-  classDef harness stroke-width:1.5px
-```
+- **Each person** connects an AI and keeps it. The model, the keys, and the login stay on their computer.
+- **Gambi** takes your app's request to the right AI and brings the answer back. It runs on one computer in the network and needs no GPU.
+- **Your app** decides what to ask, whom to ask, and what to do with the answer. Voting, turns, reviews, and screens are your code.
 
-| Piece | What it is |
-| --- | --- |
-| **Hub** | The process started by `gambi hub serve`. It keeps the list of rooms and participants and routes requests. It needs no GPU. |
-| **Room** | A group inside the hub, identified by a short code such as `ABC123`. Every request targets one room. |
-| **Participant** | One thing someone shares in a room. It is either a **model** or a **harness**. |
-| **Model participant** | A model behind an OpenAI-compatible server on that person's machine: Ollama, LM Studio, vLLM, or a cloud API such as OpenRouter. Apps call it with the OpenAI API. |
-| **Harness participant** | A coding agent (Claude Code, Codex, or OpenCode) running on that person's machine, with their own login. Apps attach to it and exchange ACP messages. |
-| **Tunnel** | The WebSocket a participant opens to the hub. All of its traffic goes through it, so the provider can stay on `localhost`. |
-| **Your app** | Your code. It calls the room through the [SDK](/reference/sdk/) or any OpenAI-compatible client, and decides what the group does. |
+One person can play every part. Try it alone first, with one model and one computer.
 
-:::caution[Trusted networks only]
-The hub has no built-in authentication. Run it on a network where you trust everyone: your home, your lab, the room your group meets in.
-:::
-
-## Where to start
-
-Everyone starts with [Installation](/start/installation/) and the [Quick start](/start/quickstart/). The quick start runs a hub, creates a room, and shares one model in four commands. Then follow the page for what you want to do:
+## What do you want to do?
 
 <CardGrid>
   <LinkCard
-    title="Share a model"
-    description="Ollama, LM Studio, vLLM, or any OpenAI-compatible server on your machine."
-    href="/start/quickstart/#3-join-with-your-model"
+    title="Try it on my computer"
+    description="Start Gambi, connect a model you already run, and get an answer through it."
+    href="/start/quickstart/"
   />
   <LinkCard
-    title="Share a coding agent"
-    description="Your own Claude Code, Codex, or OpenCode, with your own login."
+    title="Connect my AI to someone's room"
+    description="You have an address and a room code. Share a model from Ollama, LM Studio, vLLM, or a cloud account."
+    href="/guides/share-a-model/"
+  />
+  <LinkCard
+    title="Share my coding agent"
+    description="Let an app give tasks to your Claude Code, Codex, or OpenCode."
     href="/guides/bring-your-harness/"
   />
   <LinkCard
-    title="Share a cloud model"
-    description="OpenRouter, Groq, Together AI, or OpenAI, with the key kept on your machine."
-    href="/guides/remote-providers/"
-  />
-  <LinkCard
-    title="Build an app on a room"
-    description="Call the room from the AI SDK, the OpenAI SDK, Python, or curl."
-    href="/guides/ai-tools/"
+    title="Build an app on it"
+    description="Ask models with the OpenAI API you already know, or give work to agents."
+    href="/guides/call-models/"
   />
 </CardGrid>
 
-To see how the parts fit together, read [How tunnels work](/concepts/tunnel-first/) and the [Architecture overview](/concepts/architecture/).
+Would you rather have your coding agent do it? [With your agent](/start/with-your-agent/) has instructions to paste for each of these.
 
-## Set it up with your agent
+## The words you will meet
 
-If you already use a coding agent, it can run the setup with you. It asks what you want to share and checks at the end that everything answers.
+| Word | What it means |
+| --- | --- |
+| **Hub** | The program in the middle, started with `gambi hub serve`. It is the power strip. |
+| **Room** | A group inside the hub, with a short code such as `ABC123`. Every request goes to one room. |
+| **Participant** | One AI connected to a room, with an ID its owner picks. It is a model or a coding agent. |
+| **Harness** | The program that runs a coding agent: Claude Code, Codex, or OpenCode. The docs say *harness* when they mean that program. |
+| **Tunnel** | The connection a participant opens to the hub and keeps open. Requests arrive through it, so nobody has to open a port. |
 
-<AgentPrompt />
+[How it works](/how-it-works/) shows these pieces connecting one at a time.
 
-Every page of these docs is also available as Markdown: add `.md` to its address, for example [`/start/quickstart.md`](/start/quickstart.md).
+## Before you connect
+
+:::caution[Only on a network you trust]
+The hub does not check who is sending requests. Anyone who can reach it can use what people share there. Run it at home, in a lab, or at a meetup, and never open it to the internet.
+:::
+
+- A local model uses its owner's computer. A cloud model or a paid agent uses its owner's credits. Agree on it first.
+- Sharing a coding agent sends copies of the files in its folder to the hub. Use a new, empty folder.
+- Gambi does not store conversations, run models, or decide who speaks. It stops at carrying requests and answers.

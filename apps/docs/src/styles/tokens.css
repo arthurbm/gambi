@@ -6,23 +6,23 @@
  */
 
 :root {
-  --e-ground: #f1f3f5;
-  --e-panel: #e8ecf0;
-  --e-sheet: #fbfcfd;
-  --e-ink: #0c131d;
-  --e-ink-2: #3c4859;
-  --e-ink-3: #5d6a7c;
-  --e-line: rgb(12 19 29 / 0.14);
-  --e-line-2: rgb(12 19 29 / 0.24);
-  --e-steel: #8a9bb1;
-  --e-model: #8a6500;
+  --e-ground: #ffffff;
+  --e-panel: #eeeff1;
+  --e-sheet: #ffffff;
+  --e-ink: #131417;
+  --e-ink-2: #3b3e45;
+  --e-ink-3: #5f636b;
+  --e-line: #dcdee2;
+  --e-line-2: #b9bcc3;
+  --e-steel: #8f949c;
+  --e-model: #d3161c;
   --e-model-strong: #c99a12;
-  --e-harness: #086f88;
-  --e-stop: #c2382a;
-  --e-hub: #0c131d;
-  --e-hub-ink: #f1f3f5;
-  --e-primary: #0c131d;
-  --e-primary-ink: #f6f7f9;
+  --e-harness: #0f78c8;
+  --e-stop: #d3161c;
+  --e-hub: #131417;
+  --e-hub-ink: #ffffff;
+  --e-primary: #131417;
+  --e-primary-ink: #ffffff;
 
   /* The code slab is dark in both themes. */
   --e-code-bg: #16181b;
@@ -72,6 +72,9 @@
   --g-lu: #1b1c1f;
   --g-caio: #e85d04;
   --g-app: #14803a;
+  /* The page you are on, in the docs sidebar. */
+  --g-here: #ffc90a;
+  --g-on-here: #131417;
   --g-button: #131417;
   --g-quiet: #131417;
   --g-quiet-ink: #ffffff;
@@ -87,23 +90,23 @@
 }
 
 :root[data-theme="dark"] {
-  --e-ground: #17191c;
-  --e-panel: #1d2024;
-  --e-sheet: #22262b;
-  --e-ink: #eceef1;
-  --e-ink-2: #b4bac3;
-  --e-ink-3: #939aa5;
-  --e-line: rgb(236 238 241 / 0.1);
-  --e-line-2: rgb(236 238 241 / 0.2);
-  --e-steel: #56626f;
-  --e-model: #f2cf3a;
+  --e-ground: #131417;
+  --e-panel: #25282d;
+  --e-sheet: #1d1f23;
+  --e-ink: #f5f5f3;
+  --e-ink-2: #c3c6cc;
+  --e-ink-3: #9a9ea6;
+  --e-line: #2e3137;
+  --e-line-2: #4d525b;
+  --e-steel: #646a75;
+  --e-model: #ff4b45;
   --e-model-strong: #f2cf3a;
-  --e-harness: #4fd1e8;
-  --e-stop: #ef5a44;
-  --e-hub: #e7ecf3;
-  --e-hub-ink: #17191c;
-  --e-primary: #f2cf3a;
-  --e-primary-ink: #17191c;
+  --e-harness: #3ba7f5;
+  --e-stop: #ff4b45;
+  --e-hub: #f5f5f3;
+  --e-hub-ink: #131417;
+  --e-primary: #ffc90a;
+  --e-primary-ink: #131417;
   --e-code-bg: #121417;
 
   --g-table: #131417;
@@ -122,6 +125,8 @@
   --g-lu: #f0efe9;
   --g-caio: #ff8a2b;
   --g-app: #35c76a;
+  --g-here: #2b2e34;
+  --g-on-here: #ffc90a;
   --g-button: #ffc90a;
   --g-quiet: #2b2e34;
   --g-quiet-ink: #f5f5f3;

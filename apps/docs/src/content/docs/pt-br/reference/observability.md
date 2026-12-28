@@ -1,9 +1,9 @@
 ---
 title: Observabilidade
-description: Eventos SSE, métricas e status dos participantes emitidos pelo hub do Gambi.
+description: Acompanhe uma sala ao vivo, com eventos, métricas e status. Leia para criar um monitor, medir a velocidade ou saber quem respondeu a um pedido.
 ---
 
-O hub informa a atividade de inferência e o estado dos participantes como eventos da sala. Esta página documenta esse contrato público.
+Esta página é para quem quer saber o que está acontecendo em uma sala: quem está conectado, quem respondeu e com que velocidade. O hub informa isso em um stream ao vivo de **eventos da sala**. Para acompanhar as mensagens e os arquivos de um agente de código, veja [Trabalhar com agentes](/pt-br/guides/work-with-agents/).
 
 Leia os eventos pelo stream SSE de gerenciamento:
 

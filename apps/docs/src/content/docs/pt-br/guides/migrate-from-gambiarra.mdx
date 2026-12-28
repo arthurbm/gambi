@@ -1,11 +1,11 @@
 ---
 title: Migrar do Gambiarra
-description: Passe de gambiarra para gambi pelo caminho mais curto possível em instalações, imports, configuração e nomes de serviço.
+description: Troque os pacotes antigos gambiarra por gambi. Leia só se um computador ou projeto ainda usa os nomes gambiarra ou gambiarra-sdk.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-O projeto agora se chama **Gambi**. Este guia lista o que você precisa atualizar.
+Esta página é para quem ainda tem o comando `gambiarra` ou o pacote `gambiarra-sdk`. O projeto agora se chama **Gambi**, e os pacotes antigos não recebem atualizações. Se você nunca usou esses nomes, vá direto para a [Instalação](/pt-br/start/installation/).
 
 ## O que mudou
 
@@ -17,16 +17,16 @@ O projeto agora se chama **Gambi**. Este guia lista o que você precisa atualiza
 | `~/.gambiarra` | `~/.gambi` |
 | `gambiarra-hub` / `_gambiarra` | `gambi-hub` / `_gambi` |
 
-`Gambi` é a abreviação oficial de `gambiarra`. Para a história do nome, leia [Por que Gambi?](/pt-br/concepts/why-gambi/).
+Para a história do nome, leia [Por que o nome Gambi](/pt-br/concepts/why-gambi/).
 
 ## Migração mais rápida
 
-Rode o script automático da sua plataforma:
+Rode o script do seu sistema. Ele remove o comando antigo, copia suas configurações e instala o `gambi` mais recente:
 
 <Tabs>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/migrate-from-gambiarra.sh | bash
+    curl -fsSL https://gambi.sh/migrate | bash
     ```
   </TabItem>
   <TabItem label="Windows" icon="laptop">
@@ -44,7 +44,6 @@ Rode o script automático da sua plataforma:
     npm uninstall -g gambiarra
     npm install -g gambi
     ```
-    O novo pacote `gambi` instala um wrapper e o binário da plataforma correspondente à máquina atual.
   </TabItem>
   <TabItem label="bun" icon="bun">
     ```bash
@@ -54,14 +53,14 @@ Rode o script automático da sua plataforma:
   </TabItem>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/uninstall.sh | bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.sh | bash
+    rm -f ~/.local/bin/gambiarra
+    curl -fsSL https://gambi.sh/install | bash
     ```
   </TabItem>
   <TabItem label="Windows" icon="laptop">
     ```powershell
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/uninstall.ps1 | iex
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.ps1 | iex
+    Remove-Item "$env:LOCALAPPDATA\gambiarra\gambiarra.exe"
+    irm https://gambi.sh/install.ps1 | iex
     ```
   </TabItem>
 </Tabs>
@@ -93,7 +92,7 @@ A TUI lê as configurações de:
 ~/.gambi/config.json
 ```
 
-Se você já tem um `~/.gambiarra/config.json`, o script de migração copia esse arquivo para o novo local quando possível.
+O script de migração copia o `~/.gambiarra/config.json` para lá, a menos que o novo arquivo já exista.
 
 Desde a 0.8, a CLI não lê nenhum arquivo de configuração. Aponte-a para um hub com `--hub` ou com a variável de ambiente `GAMBI_HUB`.
 
@@ -104,7 +103,7 @@ Se você depende da descoberta via mDNS, atualize estes nomes:
 | Antes | Depois |
 |--------|-------|
 | `_gambiarra._tcp.local` | `_gambi._tcp.local` |
-| `gambiarra-hub-{port}` | `gambi-hub-{port}` |
+| `gambiarra-hub-{port}` | `gambi-hub-{port}-{random id}` |
 
 O Gambi não vem com uma unit de serviço. Se você escreveu a sua, por exemplo `gambiarra-hub.service`, renomeie e troque o comando para `gambi hub serve`.
 

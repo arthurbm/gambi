@@ -1,0 +1,46 @@
+---
+title: Com seu agente
+description: Instruções para o seu agente configurar o Gambi, entrar em uma sala ou integrar um projeto, e o que ele precisa saber antes de agir.
+---
+
+import AgentPrompt from '../../../../components/AgentPrompt.astro';
+
+Seu agente de código pode fazer a maior parte do trabalho. Copie as instruções do seu caso e cole no Claude Code, Codex, OpenCode ou Cursor. Elas dizem ao agente o que ler, quando perguntar a você e como mostrar que funcionou.
+
+## Configure o Gambi
+
+Para testar sozinho ou manter uma sala para outras pessoas. Termina com uma resposta de verdade de um modelo ou agente que você conectou.
+
+<AgentPrompt task="setup" />
+
+## Entre na sala de alguém
+
+Para quando alguém passou um endereço e um código de sala. Preencha as primeiras linhas antes de enviar.
+
+<AgentPrompt task="join" />
+
+## Coloque o Gambi em um projeto
+
+Para um app que já existe. Abra o projeto no agente primeiro. Ele propõe a menor mudança possível e espera seu OK.
+
+<AgentPrompt task="integrate" />
+
+## Entregue esta documentação ao seu agente
+
+- Toda página existe em Markdown: acrescente `.md` ao endereço, como em [`/pt-br/start/quickstart.md`](https://gambi.sh/pt-br/start/quickstart.md). O botão **Copiar página para um agente**, abaixo de cada título, copia o mesmo texto.
+- [`/llms.txt`](https://gambi.sh/llms.txt) lista todas as páginas e para que serve cada uma, então o agente busca só a que precisa. As descrições estão em inglês.
+- [`/llms-full.txt`](https://gambi.sh/llms-full.txt) tem tudo em um arquivo só, em inglês. É longo. Prefira o índice.
+
+## Se você é o agente
+
+Leia isto antes de agir por alguém.
+
+- **Use saída estruturada.** `--format json` entrega um documento JSON, e `--format ndjson` entrega uma linha por evento em `participant join` e `events watch`. Fora de um terminal, JSON já é o padrão. Erros vão para o stderr como `{"error": {"name", "message", "hint", "exitCode"}}`.
+- **Nunca fique esperando uma pergunta.** Acrescente `--no-interactive`. Um valor que falta vira um erro que diz qual é.
+- **Confira antes de agir.** `hub serve` e `participant join` aceitam `--dry-run`. Em `participant join`, ele confere o modelo ou o login do agente e mostra o que seria registrado.
+- **Conte com comandos que ficam rodando.** `hub serve`, `participant join` e `events watch` rodam até o Ctrl+C. Inicie em segundo plano e leia a saída.
+- **Saiba quem paga.** Um pedido pode usar a conta paga de alguém. Faça testes pequenos e inofensivos.
+- **Proteja arquivos e chaves.** A pasta de um agente compartilhado é copiada para o hub, inclusive os arquivos que já estavam lá. Use uma nova e vazia. Chaves vão em uma variável de ambiente indicada com `--header-env`, nunca na linha de comando.
+- **Não exponha o hub.** Ele não tem autenticação. Não o coloque na internet nem sugira um túnel público.
+
+A [referência da CLI](/pt-br/reference/cli/) tem todas as flags e códigos de saída, e [Problemas comuns](/pt-br/troubleshooting/common-issues/) leva de uma mensagem de erro até a correção.

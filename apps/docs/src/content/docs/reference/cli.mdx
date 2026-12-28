@@ -1,56 +1,41 @@
 ---
 title: CLI reference
-description: Reference for the Gambi operational CLI.
+description: Every gambi command, flag, exit code, and environment variable, with JSON output for scripts and agents. Read it for the exact form of a command.
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
-
-The Gambi CLI runs hubs and manages rooms, participants, and room events.
-
-The CLI is resource-oriented:
+This page is for anyone, person or agent, who needs the exact form of a `gambi` command. To do something for the first time, start with the [Quick start](/start/quickstart/), [Share a model](/guides/share-a-model/), or [Share a coding agent](/guides/bring-your-harness/). If the command is missing, see [Installation](/start/installation/).
 
 ```bash
-gambi hub serve
-gambi room create
-gambi room list
-gambi room get
-gambi participant join
-gambi participant leave
-gambi events watch
-gambi self update
+gambi hub serve          # run the hub
+gambi room create        # create a room and print its code
+gambi room list          # list the rooms of a hub
+gambi room get           # read one room
+gambi participant join   # share a model or a coding agent with a room
+gambi participant leave  # take a participant out of a room
+gambi events watch       # follow what happens in a room
+gambi self update        # update this installation
 ```
 
-`gambi-tui` remains the separate human-first monitoring interface.
+A **room** is a group your app can reach, and it has a short code. A **participant** is one model or coding agent in a room. The flags call the coding agent a **harness**.
 
-## Installation
+## For scripts and agents
 
-<Tabs>
-  <TabItem label="Linux / macOS" icon="linux">
-    ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.sh | bash
-    ```
-  </TabItem>
-  <TabItem label="Windows" icon="laptop">
-    ```powershell
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.ps1 | iex
-    ```
-  </TabItem>
-  <TabItem label="npm / bun" icon="seti:npm">
-    ```bash
-    npm install -g gambi
-    # or
-    bun add -g gambi
-    ```
-  </TabItem>
-</Tabs>
+| Need | Use |
+| --- | --- |
+| Output a program can read | `--format json`, or `--format ndjson` for one line per result or event. Outside a terminal, `json` is already the default. |
+| Never stop at a question | `--no-interactive`, or `GAMBI_NO_INTERACTIVE=1`. A missing flag then exits with `2`. |
+| Check before acting | `--dry-run`, on `hub serve`, `room create`, `participant join`, and `self update`. |
+| Know what went wrong | The [exit code](#exit-codes) and `error.name` on stderr. Look the name up in [Common issues](/troubleshooting/common-issues/). |
+| Point at a hub once | [`GAMBI_HUB`](#environment-variables) instead of `--hub` on each command. |
 
-Verify the install:
+`hub serve`, `participant join`, and `events watch` run until Ctrl+C. Start each in its own terminal or in the background.
 
-```bash
-gambi --version
+```bash wrap
+export GAMBI_HUB=http://192.168.1.10:3000
+gambi room create --name "Workshop" --format json --no-interactive | jq -r .data.room.code
 ```
 
-The hub and every participant must run the same minor version of Gambi (for example, any `0.8.x` with any other `0.8.x`). A hub refuses a participant from another minor with `VersionMismatch`, and the message names the version it expects.
+The hub and every participant must run the same minor version of Gambi, such as any `0.8.x` with any other `0.8.x`. Otherwise `participant join` exits with `4` and `VersionMismatch`, and the message names the version to install.
 
 ## Global behavior
 
@@ -247,7 +232,7 @@ Options:
 | `--room`, `-r` | room code |
 | `--participant-id` | stable participant identifier |
 | `--model`, `-m` | model to share; with `--harness`, an optional label for the model the harness runs on |
-| `--endpoint`, `-e` | where the provider listens on this machine (default `http://localhost:11434`) |
+| `--endpoint`, `-e` | base URL of the provider as this machine reaches it, without `/v1` (default `http://localhost:11434`) |
 | `--header Name=Value` | header for the requests to the provider, such as `Authorization`; repeatable. A blank name or value is invalid usage |
 | `--header-env Name=VARIABLE` | header whose value is read from an environment variable; repeatable. A missing, empty, or blank variable is invalid usage |
 | `--harness <opencode\|claude-code\|codex\|fake>` | share a local ACP harness instead of a model endpoint |
@@ -264,7 +249,7 @@ Notes:
 - `--participant-id` is required. Reusing it is what lets a participant come back as the same one.
 - On a terminal, the command prompts for a missing room, participant ID, and model. In model mode it lists the models found on the endpoint.
 - The CLI probes the endpoint before registration: an endpoint that does not answer fails with `EndpointUnreachable`, and a model the endpoint does not list fails with `ModelNotOnEndpoint`, both with exit code `3`. `--model` must match a listed name exactly: Ollama lists names with their tag, such as `llama3:latest` (see `ollama list`).
-- Every participant joins through a tunnel, so the provider endpoint can stay on `localhost` even when the hub runs on another machine. `--header` and `--header-env` values are used only for the probe and the requests to the provider, on this machine. See [How tunnels work](/concepts/tunnel-first/).
+- Every participant joins through a tunnel, so the provider endpoint can stay on `localhost` even when the hub runs on another machine. `--header` and `--header-env` values are used only for the probe and the requests to the provider, on this machine. See [Why tunnels](/concepts/tunnel-first/).
 - When the tunnel drops, the participant reconnects by itself, waiting 1 second and doubling up to 30, with the same participant ID. If it stays away for more than 60 seconds the hub removes it, and the next attempt brings it back as a new participant with the same ID.
 - The runtime ends when the hub refuses its return (for example, after a restart that lost the room), another runtime takes its tunnel, or the hub closes it because someone removed the participant. If the hub replaces (`4001`) or removes (`4002`) the tunnel before the first `Welcome`, the join fails with `TunnelOpenFailed` (exit code `3`) without emitting `left`.
 - Ctrl+C exits `0`. The command names its own `runtimeId` when it asks the hub to remove the participant, even if the signal arrives during the join. If the runtime is waiting to reconnect, the CLI stops it before sending the request. If the hub does not answer within 3 seconds, the CLI exits and the offline deadline still applies.
@@ -283,7 +268,7 @@ Harness mode:
 - The `fake` adapter is deterministic and calls no model. It is for rehearsals and automated tests.
 - On Ctrl+C, a harness participant first takes a final snapshot while the harness and the tunnel are still running (best effort, up to 2 seconds), then closes the tunnel, stops the harness, and leaves the room. The harness gets 2 seconds to stop before it is killed. If the CLI itself is killed with `kill -9`, a harness that does not watch its standard input can keep running.
 
-For a task-oriented setup for OpenCode, Claude Code, and Codex, see [Bring your harness](/guides/bring-your-harness/).
+For the setup of OpenCode, Claude Code, and Codex step by step, see [Share a coding agent](/guides/bring-your-harness/).
 
 Examples:
 
@@ -456,4 +441,4 @@ It always installs the latest release; it cannot pick a version. Outside a termi
 
 - [API reference](/reference/api/) for the HTTP routes behind the CLI.
 - [SDK reference](/reference/sdk/) for programmatic equivalents.
-- [How tunnels work](/concepts/tunnel-first/) for the conceptual model behind `participant join`.
+- [Why tunnels](/concepts/tunnel-first/) for the reasons behind `participant join` and what the network must allow.

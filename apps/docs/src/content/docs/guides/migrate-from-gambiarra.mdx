@@ -1,11 +1,11 @@
 ---
 title: Migrate from Gambiarra
-description: Move from gambiarra to gambi with the shortest possible path for installs, imports, config, and service names.
+description: Replace the old gambiarra packages with gambi. Read it only if a computer or a project still uses the names gambiarra or gambiarra-sdk.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-The project is now called **Gambi**. This guide lists what to update.
+This page is for anyone who still has the `gambiarra` command or the `gambiarra-sdk` package. The project is now called **Gambi**, and the old packages get no updates. If you never used those names, skip to [Installation](/start/installation/).
 
 ## What changed
 
@@ -17,16 +17,16 @@ The project is now called **Gambi**. This guide lists what to update.
 | `~/.gambiarra` | `~/.gambi` |
 | `gambiarra-hub` / `_gambiarra` | `gambi-hub` / `_gambi` |
 
-`Gambi` is the official abbreviation of `gambiarra`. For the naming background, read [Why Gambi?](/concepts/why-gambi/).
+For the story of the name, read [Why the name Gambi](/concepts/why-gambi/).
 
 ## Fastest migration
 
-Run the automated script for your platform:
+Run the script for your system. It removes the old command, copies your settings, and installs the latest `gambi`:
 
 <Tabs>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/migrate-from-gambiarra.sh | bash
+    curl -fsSL https://gambi.sh/migrate | bash
     ```
   </TabItem>
   <TabItem label="Windows" icon="laptop">
@@ -44,7 +44,6 @@ Run the automated script for your platform:
     npm uninstall -g gambiarra
     npm install -g gambi
     ```
-    The new `gambi` package installs a wrapper plus the matching platform binary for the current machine.
   </TabItem>
   <TabItem label="bun" icon="bun">
     ```bash
@@ -54,14 +53,14 @@ Run the automated script for your platform:
   </TabItem>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/uninstall.sh | bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.sh | bash
+    rm -f ~/.local/bin/gambiarra
+    curl -fsSL https://gambi.sh/install | bash
     ```
   </TabItem>
   <TabItem label="Windows" icon="laptop">
     ```powershell
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/uninstall.ps1 | iex
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.ps1 | iex
+    Remove-Item "$env:LOCALAPPDATA\gambiarra\gambiarra.exe"
+    irm https://gambi.sh/install.ps1 | iex
     ```
   </TabItem>
 </Tabs>
@@ -93,7 +92,7 @@ The TUI reads its settings from:
 ~/.gambi/config.json
 ```
 
-If you already have `~/.gambiarra/config.json`, the migration script copies it to that location when possible.
+The migration script copies `~/.gambiarra/config.json` there, unless the new file already exists.
 
 Since 0.8 the CLI reads no config file. Point it at a hub with `--hub` or the `GAMBI_HUB` environment variable.
 
@@ -104,7 +103,7 @@ If you rely on mDNS discovery, update these names:
 | Before | After |
 |--------|-------|
 | `_gambiarra._tcp.local` | `_gambi._tcp.local` |
-| `gambiarra-hub-{port}` | `gambi-hub-{port}` |
+| `gambiarra-hub-{port}` | `gambi-hub-{port}-{random id}` |
 
 Gambi does not ship a service unit. If you wrote your own, for example `gambiarra-hub.service`, rename it and change its command to `gambi hub serve`.
 

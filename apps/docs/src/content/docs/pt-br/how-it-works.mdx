@@ -1,6 +1,6 @@
 ---
 title: Como o Gambi funciona
-description: Entenda o Gambi uma ligação por vez. Inicie o hub, conecte o modelo da Bibi e o agente do Arthur, chame os dois do seu app e veja o que fica em cada computador.
+description: Siga um pedido pelo Gambi, uma conexão de cada vez, com os comandos e o código. Leia para entender o que o hub faz e o que fica em cada computador.
 template: splash
 ---
 
@@ -50,7 +50,7 @@ A Bibi já roda o Qwen no Ollama. Ela instala o Gambi, copia o nome exato do mod
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id bibi-qwen \
+  --participant-id bibi \
   --nickname Bibi \
   --model qwen3:8b \
   --no-specs
@@ -64,14 +64,14 @@ O computador dela abre uma conexão com o hub e a mantém aberta enquanto o coma
   A pergunta desce pelo fio. A resposta volta por ele.
 </Wiring>
 
-Seu app manda ao hub uma requisição comum, no formato da OpenAI. O campo `model` diz quem deve responder. Aqui é `bibi-qwen`, o ID que a Bibi escolheu ao entrar.
+Seu app manda ao hub uma requisição comum, no formato da OpenAI. O campo `model` diz quem deve responder. Aqui é `bibi`, o ID que a Bibi escolheu ao entrar.
 
 ```bash wrap frame="none"
 curl -sS \
   http://127.0.0.1:3000/rooms/ABC123/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "bibi-qwen",
+    "model": "bibi",
     "messages": [{
       "role": "user",
       "content": "Suggest a short name for an AI meetup."
@@ -98,7 +98,7 @@ mkdir gambi-workshop &&
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id arthur-codex \
+  --participant-id arthur \
   --nickname Arthur \
   --harness codex \
   --workspace ./gambi-workshop \
@@ -125,7 +125,7 @@ const client = createClient({
 });
 const { harness } = client;
 const room = "ABC123";
-const agent = "arthur-codex";
+const agent = "arthur";
 const sessionId = crypto.randomUUID();
 const signal = AbortSignal.timeout(120_000);
 const text = "Write an AI meetup invitation in invite.md.";
@@ -163,7 +163,9 @@ try {
 
 O app espera o evento `harness.connected` e manda a tarefa uma única vez. Quando o Codex grava `invite.md`, uma cópia chega no evento `harness.artifact` e o app mostra o conteúdo. O exemplo desiste depois de dois minutos.
 
-Todas as sessões desse agente usam a mesma pasta. Só pelo nome do arquivo não dá para saber qual sessão o escreveu, então reserve a pasta para o teste. [Entenda as sessões e os arquivos](/pt-br/guides/bring-your-harness/).
+Um agente pode pedir permissão antes de usar uma ferramenta, e fica esperando a resposta. Este programa curto não responde, então o turno pode parar ali. [Trabalhe com agentes](/pt-br/guides/work-with-agents/) tem o programa completo, que responde.
+
+Todas as sessões desse agente usam a mesma pasta. Só pelo nome do arquivo não dá para saber qual sessão o escreveu, então reserve a pasta para o teste. [Entenda as sessões e os arquivos](/pt-br/guides/work-with-agents/).
 
 ## 6. O que fica em cada computador
 

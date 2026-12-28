@@ -1,0 +1,46 @@
+---
+title: With your agent
+description: Instructions to paste into a coding agent to set up Gambi, join someone's room, or add Gambi to a project, and what an agent should know before acting.
+---
+
+import AgentPrompt from '../../../components/AgentPrompt.astro';
+
+Your coding agent can do most of the work. Copy the instructions for your situation and paste them into Claude Code, Codex, OpenCode, or Cursor. They tell the agent what to read, when to ask you, and how to show that it worked.
+
+## Set up Gambi
+
+For trying it alone or hosting a room for other people. It ends with a real answer from a model or agent you connected.
+
+<AgentPrompt task="setup" />
+
+## Join someone's room
+
+For when someone gave you an address and a room code. Fill in the first lines before you send it.
+
+<AgentPrompt task="join" />
+
+## Add Gambi to a project
+
+For an app that already exists. Open the project in your agent first. It proposes the smallest change and waits for your OK.
+
+<AgentPrompt task="integrate" />
+
+## Give your agent these docs
+
+- Every page exists as Markdown: add `.md` to its address, as in [`/start/quickstart.md`](https://gambi.sh/start/quickstart.md). The **Copy page for an agent** button under each title copies the same text.
+- [`/llms.txt`](https://gambi.sh/llms.txt) lists every page with what it is for, so an agent can fetch only the one it needs.
+- [`/llms-full.txt`](https://gambi.sh/llms-full.txt) has everything in one file. It is long. Prefer the index.
+
+## If you are the agent
+
+Read this before you act for someone.
+
+- **Use structured output.** `--format json` gives one JSON document, and `--format ndjson` gives one line per event for `participant join` and `events watch`. Outside a terminal, JSON is already the default. Errors go to stderr as `{"error": {"name", "message", "hint", "exitCode"}}`.
+- **Never wait on a prompt.** Add `--no-interactive`. A missing value then fails and names what is missing.
+- **Check before you act.** `hub serve` and `participant join` accept `--dry-run`. For `participant join`, it checks the model or the agent's login and prints what would be registered.
+- **Expect long-running commands.** `hub serve`, `participant join`, and `events watch` run until Ctrl+C. Start them in the background and read their output.
+- **Know who pays.** A request may use someone's paid account. Use small, harmless test requests.
+- **Protect files and keys.** A shared agent's folder is copied to the hub, including files that were already there. Use a new, empty one. Keys go in an environment variable named with `--header-env`, never on the command line.
+- **Do not expose the hub.** It has no authentication. Do not put it on the internet or suggest a public tunnel.
+
+The [CLI reference](/reference/cli/) has every flag and exit code, and [Common issues](/troubleshooting/common-issues/) goes from an error message to its fix.

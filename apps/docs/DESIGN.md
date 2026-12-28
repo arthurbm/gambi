@@ -2,23 +2,23 @@
 name: Gambi
 description: A Brazilian power strip on a yellow table. People plug in the AI they already use, and your app fills up with what comes back.
 colors:
-  ground: "#f1f3f5"
-  panel: "#e8ecf0"
-  sheet: "#fbfcfd"
-  ink: "#0c131d"
-  ink-2: "#3c4859"
-  ink-3: "#5d6a7c"
-  line: "rgb(12 19 29 / 0.14)"
-  line-2: "rgb(12 19 29 / 0.24)"
-  steel: "#8a9bb1"
-  model: "#8a6500"
+  ground: "#ffffff"
+  panel: "#eeeff1"
+  sheet: "#ffffff"
+  ink: "#131417"
+  ink-2: "#3b3e45"
+  ink-3: "#5f636b"
+  line: "#dcdee2"
+  line-2: "#b9bcc3"
+  steel: "#8f949c"
+  model: "#d3161c"
   model-strong: "#c99a12"
-  harness: "#086f88"
-  stop: "#c2382a"
-  hub: "#0c131d"
-  hub-ink: "#f1f3f5"
-  primary: "#0c131d"
-  primary-ink: "#f6f7f9"
+  harness: "#0f78c8"
+  stop: "#d3161c"
+  hub: "#131417"
+  hub-ink: "#ffffff"
+  primary: "#131417"
+  primary-ink: "#ffffff"
   code-bg: "#16181b"
   code-ink: "#dfe6ef"
   code-dim: "#8a929d"
@@ -26,23 +26,23 @@ colors:
   code-accent: "#f2cf3a"
   code-scrollbar: "#56626f"
   selection-ink: "#17191c"
-  ground-dark: "#17191c"
-  panel-dark: "#1d2024"
-  sheet-dark: "#22262b"
-  ink-dark: "#eceef1"
-  ink-2-dark: "#b4bac3"
-  ink-3-dark: "#939aa5"
-  line-dark: "rgb(236 238 241 / 0.1)"
-  line-2-dark: "rgb(236 238 241 / 0.2)"
-  steel-dark: "#56626f"
-  model-dark: "#f2cf3a"
+  ground-dark: "#131417"
+  panel-dark: "#25282d"
+  sheet-dark: "#1d1f23"
+  ink-dark: "#f5f5f3"
+  ink-2-dark: "#c3c6cc"
+  ink-3-dark: "#9a9ea6"
+  line-dark: "#2e3137"
+  line-2-dark: "#4d525b"
+  steel-dark: "#646a75"
+  model-dark: "#ff4b45"
   model-strong-dark: "#f2cf3a"
-  harness-dark: "#4fd1e8"
-  stop-dark: "#ef5a44"
-  hub-dark: "#e7ecf3"
-  hub-ink-dark: "#17191c"
-  primary-dark: "#f2cf3a"
-  primary-ink-dark: "#17191c"
+  harness-dark: "#3ba7f5"
+  stop-dark: "#ff4b45"
+  hub-dark: "#f5f5f3"
+  hub-ink-dark: "#131417"
+  primary-dark: "#ffc90a"
+  primary-ink-dark: "#131417"
   code-bg-dark: "#121417"
   syntax-keyword: "#ff8f7a"
   syntax-string: "#f2cf3a"
@@ -66,6 +66,8 @@ colors:
   g-lu: "#1b1c1f"
   g-caio: "#e85d04"
   g-app: "#14803a"
+  g-here: "#ffc90a"
+  g-on-here: "#131417"
   g-button: "#131417"
   g-button-ink: "#ffffff"
   g-quiet: "#131417"
@@ -87,6 +89,8 @@ colors:
   g-lu-dark: "#f0efe9"
   g-caio-dark: "#ff8a2b"
   g-app-dark: "#35c76a"
+  g-here-dark: "#2b2e34"
+  g-on-here-dark: "#ffc90a"
   g-button-dark: "#ffc90a"
   g-button-ink-dark: "#131417"
   g-quiet-dark: "#2b2e34"
@@ -252,17 +256,17 @@ Tokens live in `src/styles/tokens.css`. In the frontmatter, `g-<name>` is `--g-<
 
 ### Docs pages
 
-The `--e-*` roles: `ground`, `panel`, and `sheet` are tonal steps. `ink`, `ink-2`, and `ink-3` are text. `line` and `line-2` are hairlines. `steel` is for borders and scrollbars. `primary` fills the selected state and the copy button.
+The `--e-*` roles: `ground`, `panel`, and `sheet` are tonal steps. `ink`, `ink-2`, and `ink-3` are text. `line` and `line-2` are hairlines. `steel` is for borders and scrollbars. `primary` fills buttons. The page you are on is marked in the sidebar with `--g-here`, the landing's yellow.
 
-Three signal colours have fixed meanings in diagrams: `model` (yellow) is a model, `harness` (cyan) is an agent, and `stop` (red) is where something stops. Cyan is also the docs focus outline and the copied state. Red is also the caution and danger aside. `hub` fills the hub node. The `code-*` and `syntax-*` tokens make a slab that is dark in both themes.
+Diagrams use the landing's cords: `model` (red, like Bibi's) is a model and `harness` (blue, like Arthur's) is an agent. Blue is also the focus outline and the copied state. A caution or danger aside is text beside an 8px red bar (`stop`), with no tinted panel. `hub` fills the hub node. The `code-*` and `syntax-*` tokens make a slab that is dark in both themes.
 
 ## Typography
 
-- **Archivo Variable** for everything people read. Its width axis (`font-variation-settings: "wdth"`) sets the role: 125 for the wordmark, 118 for the H1, 116 for section titles, 112 for subtitles, 100 for running text. On docs pages, 80 is for uppercase labels.
+- **Archivo Variable** for everything people read. Its width axis (`font-variation-settings: "wdth"`) sets the role: 125 for the wordmark, 118 for the H1, 116 for section titles, 112 for subtitles, 100 for running text.
 - **JetBrains Mono**, ligatures off, only for text a reader could type or receive: commands, code, paths.
 - **Covered By Your Grace**, the marker hand, only for names on masking tape inside the 3D scene. The landing is the only page that loads it.
 
-The H1 is three fixed lines (`landing.hero.one` to `three`). Section titles stop at 17ch (24ch in Connect) and leads at 54ch. The landing has no uppercase labels.
+The H1 is three fixed lines (`landing.hero.one` to `three`). Section titles stop at 17ch (24ch in Connect) and leads at 54ch. No page has uppercase labels.
 
 **Wordmark.** "gambi", lowercase, Archivo 780 at width 125. Type only, with no symbol. `src/components/Wordmark.astro` is the one source: the landing nav, its footer, and the docs header all render it, and the strip has the same word printed on it. The favicon is a socket on yellow.
 
@@ -327,12 +331,13 @@ From 60rem up, one sticky drawing on the table follows the step being read. Belo
 Starlight, styled by `src/styles/docs.css`.
 
 - **Header:** ground with a `line` rule under it. The site title is the wordmark.
-- **Sidebar and contents:** group labels are uppercase, condensed, and `ink-3`. The current page sits on a panel fill at weight 600, with no coloured bar.
+- **Sidebar and contents:** group labels are bold and in sentence case. The current page sits on `--g-here`: solid yellow in light, a dark fill with yellow text in dark.
 - **Content:** each h2 after the first starts under a `line` rule. Links are ink with an underline. Inline code sits on a panel chip.
 - **Tables:** no fills or zebra stripes. Headers use the label style, and numerals are tabular.
-- **Asides:** note and tip are sheet panels with a `line-2` border. Caution and danger use the `stop` border and a light `stop` fill.
+- **Asides:** note and tip are sheet panels with a `line-2` border. Caution and danger are text beside an 8px `stop` bar, with no fill.
 - **Code blocks:** Expressive Code on the slab, which is dark in both themes and also holds the landing's join commands, with one theme (`gambi-slab` in `astro.config.mjs`), `rounded.md`, and no shadow.
-- **Ask your agent** (`AgentPrompt.astro`): the setup prompt shown in full, with a copy button.
+- **Agent instructions** (`AgentPrompt.astro`): one of the three prompts in `src/prompts.ts` (`setup`, `join`, `integrate`), shown in full with a copy button. All three are on "With your agent".
+- **Page actions** (`PageTitle.astro`): under every title, copy the page's Markdown or open it. `Head.astro` also announces it with `rel="alternate"`.
 
 ### Docs diagrams
 Mermaid in Markdown, drawn to SVG at build time by Pele (`src/plugins/mermaid.mjs`). Colours are CSS variables, so one SVG serves both themes.
@@ -370,7 +375,7 @@ Motion shows cause and effect: something is plugged in, a request travels, and a
 - The canvas and stills are `aria-hidden`. The app panel tells the same story in HTML, and its buttons plug and unplug each person from the keyboard, with `aria-pressed`. The red switch has a button too, visible only while it has the focus.
 - Colour never carries a name alone. The name is written next to every cord colour. The blind test's result line names what its sockets show.
 - The diagram is `aria-hidden` and its caption is real text. The prose of each step stands without it.
-- Focus is a 3px outline in Arthur's blue on the landing, the text colour in "Get started" (yellow on its tabs), and a 2px cyan outline in the docs.
+- Focus is a 3px outline in Arthur's blue on the landing, the text colour in "Get started" (yellow on its tabs), and a 2px blue outline in the docs.
 - Copy buttons and both examples announce their result through `role="status"`.
 - Text inside the app and the diagram has little room. Check English and Portuguese at 1440, 1024, and 390px, in both themes.
 

@@ -1,56 +1,41 @@
 ---
 title: Referência da CLI
-description: Referência da CLI operacional do Gambi.
+description: Todos os comandos, flags, códigos de saída e variáveis de ambiente do gambi, com saída JSON para scripts e agentes. Leia para a forma exata.
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
-
-A CLI do Gambi roda hubs e gerencia salas, participantes e eventos de sala.
-
-A CLI é orientada a recursos:
+Esta página é para quem, pessoa ou agente, precisa da forma exata de um comando `gambi`. Para fazer algo pela primeira vez, comece pelo [Início rápido](/pt-br/start/quickstart/), por [Compartilhar um modelo](/pt-br/guides/share-a-model/) ou por [Compartilhar um agente](/pt-br/guides/bring-your-harness/). Se o comando não existe, veja a [Instalação](/pt-br/start/installation/).
 
 ```bash
-gambi hub serve
-gambi room create
-gambi room list
-gambi room get
-gambi participant join
-gambi participant leave
-gambi events watch
-gambi self update
+gambi hub serve          # roda o hub
+gambi room create        # cria uma sala e mostra o código
+gambi room list          # lista as salas de um hub
+gambi room get           # lê uma sala
+gambi participant join   # compartilha um modelo ou agente de código com uma sala
+gambi participant leave  # tira um participante de uma sala
+gambi events watch       # acompanha o que acontece em uma sala
+gambi self update        # atualiza esta instalação
 ```
 
-O `gambi-tui` continua sendo a interface de monitoramento separada, pensada para pessoas.
+Uma **sala** (room) é um grupo que seu app consegue alcançar, e tem um código curto. Um **participante** (participant) é um modelo ou agente de código em uma sala. As flags chamam o agente de código de **harness**.
 
-## Instalação
+## Para scripts e agentes
 
-<Tabs>
-  <TabItem label="Linux / macOS" icon="linux">
-    ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.sh | bash
-    ```
-  </TabItem>
-  <TabItem label="Windows" icon="laptop">
-    ```powershell
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.ps1 | iex
-    ```
-  </TabItem>
-  <TabItem label="npm / bun" icon="seti:npm">
-    ```bash
-    npm install -g gambi
-    # ou
-    bun add -g gambi
-    ```
-  </TabItem>
-</Tabs>
+| Necessidade | Use |
+| --- | --- |
+| Uma saída que um programa consiga ler | `--format json`, ou `--format ndjson` para uma linha por resultado ou evento. Fora de um terminal, `json` já é o padrão. |
+| Nunca parar em uma pergunta | `--no-interactive`, ou `GAMBI_NO_INTERACTIVE=1`. Uma flag que falta termina então com `2`. |
+| Conferir antes de agir | `--dry-run`, em `hub serve`, `room create`, `participant join` e `self update`. |
+| Saber o que deu errado | O [código de saída](#códigos-de-saída) e o `error.name` no stderr. Procure o nome em [Problemas comuns](/pt-br/troubleshooting/common-issues/). |
+| Apontar para um hub uma vez só | [`GAMBI_HUB`](#variáveis-de-ambiente) em vez de `--hub` em cada comando. |
 
-Confira a instalação:
+`hub serve`, `participant join` e `events watch` rodam até o Ctrl+C. Inicie cada um em um terminal próprio ou em segundo plano.
 
-```bash
-gambi --version
+```bash wrap
+export GAMBI_HUB=http://192.168.1.10:3000
+gambi room create --name "Workshop" --format json --no-interactive | jq -r .data.room.code
 ```
 
-O hub e todos os participantes precisam rodar a mesma minor do Gambi (por exemplo, qualquer `0.8.x` com qualquer outra `0.8.x`). Um hub recusa um participante de outra minor com `VersionMismatch`, e a mensagem informa a versão que ele espera.
+O hub e todos os participantes precisam rodar a mesma minor do Gambi, como qualquer `0.8.x` com qualquer outra `0.8.x`. Caso contrário, `participant join` termina com `4` e `VersionMismatch`, e a mensagem diz qual versão instalar.
 
 ## Comportamento global
 
@@ -247,7 +232,7 @@ Opções:
 | `--room`, `-r` | código da sala |
 | `--participant-id` | identificador estável do participante |
 | `--model`, `-m` | modelo a compartilhar; com `--harness`, um rótulo opcional para o modelo em que o harness roda |
-| `--endpoint`, `-e` | onde o provedor escuta nesta máquina (padrão `http://localhost:11434`) |
+| `--endpoint`, `-e` | URL base do provedor como esta máquina o alcança, sem `/v1` (padrão `http://localhost:11434`) |
 | `--header Name=Value` | header das requisições ao provedor, como `Authorization`; pode repetir. Um nome ou valor em branco é uso inválido |
 | `--header-env Name=VARIABLE` | header cujo valor é lido de uma variável de ambiente; pode repetir. Uma variável ausente, vazia ou em branco é uso inválido |
 | `--harness <opencode\|claude-code\|codex\|fake>` | compartilha um harness ACP local em vez de um endpoint de modelo |
@@ -264,7 +249,7 @@ Observações:
 - `--participant-id` é obrigatório. Reusar o ID é o que permite a um participante voltar como o mesmo participante.
 - Num terminal, o comando pede a sala, o ID do participante e o modelo que faltarem. No modo modelo, ele lista os modelos encontrados no endpoint.
 - A CLI sonda o endpoint antes do registro: um endpoint que não responde falha com `EndpointUnreachable`, e um modelo que o endpoint não lista falha com `ModelNotOnEndpoint`, os dois com código de saída `3`. `--model` precisa ser exatamente um nome listado: o Ollama lista os nomes com a tag, como `llama3:latest` (veja `ollama list`).
-- Todo participante entra por um túnel, então o endpoint do provedor pode ficar em `localhost` mesmo quando o hub roda em outra máquina. Os valores de `--header` e `--header-env` só são usados na sondagem e nas requisições ao provedor, nesta máquina. Veja [Como os túneis funcionam](/pt-br/concepts/tunnel-first/).
+- Todo participante entra por um túnel, então o endpoint do provedor pode ficar em `localhost` mesmo quando o hub roda em outra máquina. Os valores de `--header` e `--header-env` só são usados na sondagem e nas requisições ao provedor, nesta máquina. Veja [Por que túneis](/pt-br/concepts/tunnel-first/).
 - Quando o túnel cai, o participante reconecta sozinho, esperando 1 segundo e dobrando até 30, com o mesmo ID de participante. Se ele ficar fora por mais de 60 segundos, o hub o remove, e a tentativa seguinte o traz de volta como um novo participante com o mesmo ID.
 - O runtime termina quando o hub recusa a volta (por exemplo, se reiniciou e perdeu a sala), outro runtime assume o túnel ou o hub fecha o túnel porque alguém removeu o participante. Se o hub substituir (`4001`) ou remover (`4002`) o túnel antes do primeiro `Welcome`, a entrada falha com `TunnelOpenFailed` (código de saída `3`), sem emitir `left`.
 - Ctrl+C encerra o comando com código `0`. A CLI envia seu próprio `runtimeId` ao pedir a remoção, mesmo quando o sinal chega durante a entrada na sala. Se o runtime está esperando para reconectar, a CLI o encerra antes de enviar o pedido. Se o hub não responder em 3 segundos, a CLI termina e o prazo de remoção por inatividade continua valendo.
@@ -283,7 +268,7 @@ Modo harness:
 - O adaptador `fake` é determinístico e não chama nenhum modelo. Ele serve para ensaios e testes automatizados.
 - No Ctrl+C, um participante de harness primeiro tira um snapshot final enquanto o harness e o túnel ainda estão rodando (melhor esforço, até 2 segundos), depois fecha o túnel, para o harness e sai da sala. O harness tem 2 segundos para parar antes de ser morto. Se a própria CLI for morta com `kill -9`, um harness que não observa a entrada padrão dele pode continuar rodando.
 
-Para um passo a passo de configuração do OpenCode, do Claude Code e do Codex, veja [Traga seu harness](/pt-br/guides/bring-your-harness/).
+Para um passo a passo de configuração do OpenCode, do Claude Code e do Codex, veja [Compartilhar um agente](/pt-br/guides/bring-your-harness/).
 
 Exemplos:
 
@@ -456,4 +441,4 @@ Ele sempre instala a versão mais recente; não dá para escolher uma versão. F
 
 - [Referência da API](/pt-br/reference/api/) para as rotas HTTP por trás da CLI.
 - [Referência do SDK](/pt-br/reference/sdk/) para os equivalentes programáticos.
-- [Como os túneis funcionam](/pt-br/concepts/tunnel-first/) para o modelo conceitual por trás do `participant join`.
+- [Por que túneis](/pt-br/concepts/tunnel-first/) para os motivos por trás do `participant join` e o que a rede precisa permitir.

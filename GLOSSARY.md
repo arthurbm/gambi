@@ -75,7 +75,7 @@ _Avoid_: When you mean an HTTP path on the hub, say **route** or **HTTP endpoint
 The value of the `model` field in an inference request, which selects a participant. Four forms:
 - `*` or `any` — any `online` participant, at random
 - `model:<name>` — the first `online` participant exposing that model
-- `<participantId>` — that one participant
+- `<participantId>` — that participant, when it is `online`. When it is not, the value is tried as a model name, so give participants IDs that are not model names
 - `<name>` — when no `online` participant has that id, the same as `model:<name>`; this is what a plain OpenAI client sends
 
 Only `online` participants are picked. Harness participants are never picked by `*`, `any`, or a model name.

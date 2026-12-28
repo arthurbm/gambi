@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import { satteri } from "@astrojs/markdown-satteri";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import starlightDotMd from "starlight-dot-md";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightLlmsTxt from "starlight-llms-txt";
+import { llmsIndex } from "./src/lib/llms-index.mjs";
 import { mermaidDiagrams } from "./src/plugins/mermaid.mjs";
+
+const SITE = "https://gambi.sh";
 
 /** Inlined into every page's <head> so it runs before first paint. */
 const localeRedirect = readFileSync(
@@ -80,17 +82,122 @@ const slab = {
   ],
 };
 
+/** @param {string} label @param {string} pt @param {string} slug */
+const page = (label, pt, slug) => ({
+  label,
+  slug,
+  translations: { "pt-BR": pt },
+});
+
+/** Grouped by what the reader came to do. llms.txt lists the same pages. */
+const sidebar = [
+  {
+    items: [
+      page("Introduction", "Introdução", "start/introduction"),
+      page("How it works", "Como funciona", "how-it-works"),
+      page("Installation", "Instalação", "start/installation"),
+      page("Quick start", "Início rápido", "start/quickstart"),
+      page("With your agent", "Com seu agente", "start/with-your-agent"),
+    ],
+    label: "Start here",
+    translations: { "pt-BR": "Comece aqui" },
+  },
+  {
+    items: [
+      page("Share a model", "Compartilhar um modelo", "guides/share-a-model"),
+      page(
+        "Share a coding agent",
+        "Compartilhar um agente",
+        "guides/bring-your-harness"
+      ),
+    ],
+    label: "Bring your AI",
+    translations: { "pt-BR": "Traga sua IA" },
+  },
+  {
+    items: [
+      page("Call models", "Chamar modelos", "guides/call-models"),
+      page(
+        "Work with agents",
+        "Trabalhar com agentes",
+        "guides/work-with-agents"
+      ),
+      page("Several AIs together", "Várias IAs juntas", "guides/patterns"),
+      page(
+        "Custom participant",
+        "Participante próprio",
+        "guides/custom-participant"
+      ),
+    ],
+    label: "Build an app",
+    translations: { "pt-BR": "Crie um app" },
+  },
+  {
+    items: [
+      page("CLI", "CLI", "reference/cli"),
+      page("SDK", "SDK", "reference/sdk"),
+      page("HTTP API", "API HTTP", "reference/api"),
+      page("Observability", "Observabilidade", "reference/observability"),
+    ],
+    label: "Reference",
+    translations: { "pt-BR": "Referência" },
+  },
+  {
+    items: [
+      page("Why tunnels", "Por que túneis", "concepts/tunnel-first"),
+      page("Architecture", "Arquitetura", "concepts/architecture"),
+      page("What's next", "O que vem a seguir", "concepts/whats-next"),
+      page("Why the name Gambi", "Por que o nome Gambi", "concepts/why-gambi"),
+    ],
+    label: "Concepts",
+    translations: { "pt-BR": "Conceitos" },
+  },
+  {
+    items: [
+      page(
+        "Common issues",
+        "Problemas comuns",
+        "troubleshooting/common-issues"
+      ),
+      page(
+        "Migrate from Gambiarra",
+        "Migrar do Gambiarra",
+        "guides/migrate-from-gambiarra"
+      ),
+    ],
+    label: "Help",
+    translations: { "pt-BR": "Ajuda" },
+  },
+];
+
+const llmsDetails = `Gambi connects an app to AI that people run on their own computers. One computer runs the hub (\`gambi hub serve\`). Each person joins a room on it and shares a model (Ollama, LM Studio, vLLM, OpenRouter, any OpenAI-compatible server) or a coding agent (Claude Code, Codex, OpenCode). The app sends requests to the room.
+
+Before acting for someone:
+
+- The hub has no authentication. Use it only on a trusted network and never expose it to the internet.
+- API keys and logins stay on the computer that owns them. Never pass one on the command line; use \`--header-env\`.
+- Sharing an agent sends copies of every file in its workspace folder to the hub. Use a new, empty folder.
+- Hub and participants must run the same minor version.
+- Every command accepts \`--format json\` and \`--no-interactive\`; \`hub serve\` and \`participant join\` keep running and accept \`--dry-run\`.
+
+Each page below is plain Markdown. Fetch only what the task needs: "Bring your AI" to share something, "Build an app" to use what others share. Portuguese versions live under \`/pt-br/\`, for example ${SITE}/pt-br/start/quickstart.md.
+
+${llmsIndex(sidebar, SITE)}`;
+
 // https://astro.build/config
 export default defineConfig({
-  site: "https://gambi.sh",
-  // Pages that moved when the sidebar was reorganized into "Start here",
-  // "Share", "Build", and "Concepts".
+  site: SITE,
+  // Pages that moved or were folded into another one.
   redirects: {
-    "/guides/quickstart": "/start/quickstart/",
     "/architecture/overview": "/concepts/architecture/",
     "/explanation/tunnel-first": "/concepts/tunnel-first/",
     "/explanation/whats-next": "/concepts/whats-next/",
     "/explanation/why-gambi": "/concepts/why-gambi/",
+    "/guides/ai-tools": "/guides/call-models/",
+    "/guides/quickstart": "/start/quickstart/",
+    "/guides/remote-providers": "/guides/share-a-model/",
+    "/pt-br/guides/ai-tools": "/pt-br/guides/call-models/",
+    "/pt-br/guides/remote-providers": "/pt-br/guides/share-a-model/",
   },
   markdown: {
     processor: satteri({ mdastPlugins: [mermaidDiagrams] }),
@@ -103,27 +210,14 @@ export default defineConfig({
   integrations: [
     starlight({
       plugins: [
-        // Every page is also served as its Markdown source at <page>.md,
-        // for agents and the "Ask your agent" prompt.
-        starlightDotMd(),
         // Fails the build on a broken internal link or #anchor, in every locale.
         starlightLinksValidator(),
         starlightLlmsTxt({
           projectName: "Gambi",
           description:
-            "Local-first hub for sharing OpenAI-compatible model endpoints and local coding harnesses. Model requests and ACP messages travel through participant-opened tunnels.",
-          promote: [
-            "start/introduction*",
-            "start/installation*",
-            "start/quickstart*",
-            "how-it-works*",
-            "guides/bring-your-harness*",
-            "guides/patterns*",
-            "reference/api*",
-            "reference/sdk*",
-            "guides/ai-tools*",
-            "guides/remote-providers*",
-          ],
+            "Connect an app to the AI models and coding agents people run on their own computers, through a hub on a trusted local network.",
+          details: llmsDetails,
+          promote: ["start/*", "how-it-works*", "guides/*", "reference/*"],
           demote: ["concepts/*"],
         }),
       ],
@@ -168,7 +262,9 @@ export default defineConfig({
         "./src/styles/docs.css",
       ],
       components: {
+        Head: "./src/components/Head.astro",
         Hero: "./src/components/Hero.astro",
+        PageTitle: "./src/components/PageTitle.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
       },
       expressiveCode: {
@@ -214,139 +310,7 @@ export default defineConfig({
           href: "https://github.com/arthurbm/gambi",
         },
       ],
-      sidebar: [
-        {
-          label: "Start here",
-          translations: { "pt-BR": "Comece aqui" },
-          items: [
-            {
-              label: "How it works",
-              translations: { "pt-BR": "Como funciona" },
-              slug: "how-it-works",
-            },
-            {
-              label: "Introduction",
-              translations: { "pt-BR": "Introdução" },
-              slug: "start/introduction",
-            },
-            {
-              label: "Installation",
-              translations: { "pt-BR": "Instalação" },
-              slug: "start/installation",
-            },
-            {
-              label: "Quick start",
-              translations: { "pt-BR": "Início rápido" },
-              slug: "start/quickstart",
-            },
-          ],
-        },
-        {
-          label: "Share",
-          translations: { "pt-BR": "Compartilhar" },
-          items: [
-            {
-              label: "Bring your harness",
-              translations: { "pt-BR": "Traga seu harness" },
-              slug: "guides/bring-your-harness",
-            },
-            {
-              label: "Remote providers",
-              translations: { "pt-BR": "Provedores remotos" },
-              slug: "guides/remote-providers",
-            },
-          ],
-        },
-        {
-          label: "Build",
-          translations: { "pt-BR": "Construir" },
-          items: [
-            {
-              label: "Using with AI tools",
-              translations: { "pt-BR": "Uso com ferramentas de IA" },
-              slug: "guides/ai-tools",
-            },
-            {
-              label: "Multi-LLM patterns",
-              translations: { "pt-BR": "Padrões multi-LLM" },
-              slug: "guides/patterns",
-            },
-            {
-              label: "Custom participant runtime",
-              translations: { "pt-BR": "Runtime de participante próprio" },
-              slug: "guides/custom-participant",
-            },
-          ],
-        },
-        {
-          label: "Reference",
-          translations: { "pt-BR": "Referência" },
-          items: [
-            {
-              label: "CLI",
-              translations: { "pt-BR": "CLI" },
-              slug: "reference/cli",
-            },
-            {
-              label: "SDK",
-              translations: { "pt-BR": "SDK" },
-              slug: "reference/sdk",
-            },
-            {
-              label: "HTTP API",
-              translations: { "pt-BR": "API HTTP" },
-              slug: "reference/api",
-            },
-            {
-              label: "Observability",
-              translations: { "pt-BR": "Observabilidade" },
-              slug: "reference/observability",
-            },
-          ],
-        },
-        {
-          label: "Concepts",
-          translations: { "pt-BR": "Conceitos" },
-          items: [
-            {
-              label: "How tunnels work",
-              translations: { "pt-BR": "Como os túneis funcionam" },
-              slug: "concepts/tunnel-first",
-            },
-            {
-              label: "Architecture overview",
-              translations: { "pt-BR": "Visão geral da arquitetura" },
-              slug: "concepts/architecture",
-            },
-            {
-              label: "What's next",
-              translations: { "pt-BR": "O que vem a seguir" },
-              slug: "concepts/whats-next",
-            },
-            {
-              label: "Why the name Gambi",
-              translations: { "pt-BR": "Por que o nome Gambi" },
-              slug: "concepts/why-gambi",
-            },
-          ],
-        },
-        {
-          label: "Help",
-          translations: { "pt-BR": "Ajuda" },
-          items: [
-            {
-              label: "Common issues",
-              translations: { "pt-BR": "Problemas comuns" },
-              slug: "troubleshooting/common-issues",
-            },
-            {
-              label: "Migrate from Gambiarra",
-              translations: { "pt-BR": "Migrar do Gambiarra" },
-              slug: "guides/migrate-from-gambiarra",
-            },
-          ],
-        },
-      ],
+      sidebar,
     }),
   ],
 });

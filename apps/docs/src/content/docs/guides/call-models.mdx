@@ -1,0 +1,193 @@
+---
+title: Call the models in a room
+description: Send requests from your app to models people share in a Gambi room, with the AI SDK, the OpenAI SDK, Python, or curl. Covers choosing who answers.
+---
+
+This page is for someone writing an app that asks models for answers. At the end, your code sends a question to a model on another person's computer and prints what comes back.
+
+A room speaks the OpenAI API. If your code already uses it, change the address and the model name, and keep the rest.
+
+To give work to Claude Code, Codex, or OpenCode, read [Work with agents](/guides/work-with-agents/). Agents do not answer the requests on this page.
+
+## Before you start
+
+- A hub running and a room code. The [Quick start](/start/quickstart/) sets both up on one computer.
+- At least one [model shared](/guides/share-a-model/) in the room. In the examples, Bibi shares `qwen3:8b` with the ID `bibi`.
+- Your code must reach the hub over the network. An app hosted elsewhere cannot, and the hub must not be opened to the internet for it.
+
+## What to configure
+
+| Setting | Value |
+| --- | --- |
+| Base URL | `http://192.168.1.10:3000/rooms/ABC123/v1` |
+| API key | Any text. The hub ignores it, but most libraries require one |
+| Model | Who should answer: `*`, a model name, or a participant ID such as `bibi` |
+
+If your code runs on the same computer as the hub, `http://localhost:3000` also works.
+
+## Send a request
+
+Pick one. They all do the same thing.
+
+### curl
+
+```bash
+curl -sS http://192.168.1.10:3000/rooms/ABC123/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "bibi",
+    "messages": [
+      {"role": "user", "content": "Suggest a name for an AI meetup."}
+    ]
+  }'
+```
+
+The text is in `choices[0].message.content`.
+
+### AI SDK
+
+```bash
+npm install gambi-sdk ai@6
+```
+
+`gambi-sdk` works with version 6 of the [AI SDK](https://ai-sdk.dev). Save this as `app.mjs` and run `node app.mjs`:
+
+```js
+import { generateText } from "ai";
+import { createGambi } from "gambi-sdk";
+
+const gambi = createGambi({
+  hubUrl: "http://192.168.1.10:3000",
+  roomCode: "ABC123",
+});
+
+const { text } = await generateText({
+  model: gambi.participant("bibi"),
+  prompt: "Suggest a name for an AI meetup.",
+});
+
+console.log(text);
+```
+
+`streamText` works too.
+
+### OpenAI SDK
+
+```bash
+npm install openai
+```
+
+```js
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://192.168.1.10:3000/rooms/ABC123/v1",
+  apiKey: "not-needed",
+});
+
+const response = await client.responses.create({
+  model: "bibi",
+  input: "Suggest a name for an AI meetup.",
+});
+
+console.log(response.output_text);
+```
+
+### Python
+
+```bash
+pip install openai
+```
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://192.168.1.10:3000/rooms/ABC123/v1",
+    api_key="not-needed",
+)
+
+response = client.responses.create(
+    model="bibi",
+    input="Suggest a name for an AI meetup.",
+)
+
+print(response.output_text)
+```
+
+The hub accepts both OpenAI formats, Responses (`/responses`) and Chat Completions (`/chat/completions`). If someone's server only has Chat Completions, the hub converts simple Responses requests.
+
+## See who is in the room
+
+```bash
+curl -sS http://192.168.1.10:3000/v1/rooms/ABC123/participants
+```
+
+With the SDK, using the `gambi` object from above:
+
+```js
+const everyone = await gambi.listParticipants();
+const free = everyone.filter((p) => p.status === "online" && !p.harness);
+
+for (const p of free) {
+  console.log(p.id, p.nickname, p.model);
+}
+```
+
+`status` is `online` (free), `busy` (answering someone), or `offline`. Agents have a `harness` field.
+
+## Choose who answers
+
+| You want | `model` field | SDK |
+| --- | --- | --- |
+| Anyone who is free | `*` | `gambi.any()` |
+| A certain model | `model:qwen3:8b` or `qwen3:8b` | `gambi.model("qwen3:8b")` |
+| A certain person | `bibi` | `gambi.participant("bibi")` |
+
+`any()` picks at random. It does not take turns, so use the list of participants when everyone should answer once.
+
+An ID is not a guarantee. If `bibi` is busy or offline and a free participant shares a model whose *name* is `bibi`, that one answers. IDs that do not look like model names avoid this. The [SDK reference](/reference/sdk/#model-routing) has the exact rule.
+
+## When nobody can answer
+
+Each participant handles one request at a time. The error says what happened:
+
+| Status | `code` | Meaning |
+| --- | --- | --- |
+| `404` | `model_not_found` | Nobody free matches. Everyone may be busy, or the name is wrong |
+| `409` | `participant_busy` | The person you asked for is answering someone else |
+| `503` | `participant_offline` | The person you asked for lost the connection |
+| `404` | `room_not_found` | The room code is wrong, or the hub restarted |
+
+The AI SDK and the OpenAI SDKs retry `409` and `503` twice by themselves. They do not retry `404`, so waiting for a free model is up to your code:
+
+```js
+async function askAnyone(prompt) {
+  const deadline = Date.now() + 60_000;
+  while (true) {
+    try {
+      return await generateText({ model: gambi.any(), prompt });
+    } catch (error) {
+      const nobodyFree = error.responseBody?.includes("model_not_found");
+      if (!nobodyFree || Date.now() > deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+}
+```
+
+People also leave in the middle of an answer. Treat a failed request as normal and show the answers you have. All codes are in [Inference errors](/reference/api/#inference-errors).
+
+## Open WebUI and other tools
+
+A tool that accepts a custom OpenAI address works without code. In Open WebUI, add an OpenAI connection in the admin settings, with the base URL from [What to configure](#what-to-configure) and any text as the key. Participant IDs show up as the list of models.
+
+If the tool runs in Docker, `localhost` is the container. Use the network address of the hub.
+
+Tools that call models from their own servers, instead of from your computer, cannot reach the hub.
+
+## Next
+
+- [Several AIs together](/guides/patterns/) has examples where models compare, judge, and debate.
+- [SDK reference](/reference/sdk/) covers streaming, cancelling, and every option.
+- [API reference](/reference/api/#inference-api) has every route.

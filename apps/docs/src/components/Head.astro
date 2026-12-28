@@ -1,0 +1,10 @@
+---
+/** Starlight's head, plus the Markdown version of the page for agents. */
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const { id } = Astro.locals.starlightRoute;
+const markdown = `/${id || "index"}.md`;
+---
+
+<Default><slot /></Default>
+<link rel="alternate" type="text/markdown" href={markdown} />

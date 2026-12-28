@@ -1,9 +1,9 @@
 ---
 title: Observability
-description: SSE events, metrics, and participant status emitted by the Gambi hub.
+description: Follow a room live, with its events, metrics, and participant status. Read it to build a monitor, measure speed, or find who answered a request.
 ---
 
-The hub reports inference activity and participant state as room events. This page documents that public contract.
+This page is for anyone who wants to know what is happening in a room: who is connected, who answered, and how fast. The hub reports it as a live stream of **room events**. To follow the messages and files of a coding agent instead, see [Work with agents](/guides/work-with-agents/).
 
 Read the events from the management SSE stream:
 

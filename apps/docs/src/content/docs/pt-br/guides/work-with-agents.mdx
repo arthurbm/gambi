@@ -1,0 +1,194 @@
+---
+title: Trabalhe com agentes
+description: Passe uma tarefa ao Claude Code, Codex ou OpenCode de alguém a partir do seu app e leia o texto e os arquivos. Traz um programa completo em Node.
+---
+
+Esta página é para quem está escrevendo um app que passa tarefas aos agentes compartilhados em uma sala. No fim, você tem um programa que envia uma tarefa ao Codex do Arthur, responde quando ele pede permissão e mostra o texto e o arquivo que ele escreveu.
+
+Um agente pode levar minutos e avisa o que está fazendo pelo caminho. Seu app abre uma **sessão**, que é uma conversa com o agente, e escuta os eventos.
+
+Para fazer uma pergunta a um modelo, [Chamar modelos](/pt-br/guides/call-models/) é mais simples.
+
+## Antes de começar
+
+- Um hub rodando e o código de uma sala. O [Início rápido](/pt-br/start/quickstart/) prepara os dois em um computador só.
+- Um [agente compartilhado](/pt-br/guides/bring-your-harness/) na sala. Nos exemplos, o Arthur compartilha o Codex com o ID `arthur`.
+- Node.js 22 ou mais recente.
+
+Para testar sem gastar os créditos de ninguém, compartilhe o agente de teste. Ele não chama nenhum modelo, repete a sua tarefa como resposta e escreve `fake-output.txt`:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id arthur \
+  --harness fake \
+  --no-specs
+```
+
+## Um programa completo
+
+```bash
+npm install gambi-sdk
+```
+
+Salve como `agent.mjs`, troque o endereço e a sala e rode `node agent.mjs`:
+
+```js
+import { createClient } from "gambi-sdk";
+
+const client = createClient({ hubUrl: "http://192.168.1.10:3000" });
+const { harness } = client;
+const room = "ABC123";
+const agent = "arthur";
+const sessionId = crypto.randomUUID(); // uma sessão nova, só para este programa
+const task = "Write a short invitation to an AI meetup in invite.md.";
+
+// Permite edições de arquivos e recusa as outras ferramentas. Adapte ao seu app.
+function decide({ toolCall, options }) {
+  const kind = toolCall.kind === "edit" ? "allow_once" : "reject_once";
+  const option = options.find((o) => o.kind === kind);
+  return option
+    ? { outcome: "selected", optionId: option.optionId }
+    : { outcome: "cancelled" };
+}
+
+const stop = new AbortController(); // encerra o laço abaixo
+let timer = setTimeout(() => stop.abort(), 180_000); // desiste depois de 3 minutos
+
+let sent = false;
+let answer; // como o turno terminou
+let text = ""; // o que o agente disse
+let files = []; // a cópia mais recente da pasta
+
+await harness.openSession(room, agent, sessionId);
+try {
+  const events = harness.attach(room, agent, { signal: stop.signal });
+  for await (const event of events) {
+    // Nada é repetido, então envie a tarefa só depois que o stream abrir.
+    if (event.type === "harness.connected" && !sent) {
+      sent = true;
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "session/prompt",
+        params: { sessionId, prompt: [{ type: "text", text: task }] },
+      });
+    }
+
+    // Cada snapshot traz a pasta inteira, então basta o mais novo.
+    if (event.type === "harness.artifact") {
+      files = event.files;
+    }
+
+    // Ignora as sessões de outros apps.
+    if (event.type !== "harness.message" || event.sessionId !== sessionId) {
+      continue;
+    }
+    const { message } = event;
+
+    if (message.method === "session/update") {
+      const { update } = message.params;
+      if (update.sessionUpdate === "agent_message_chunk") {
+        text += update.content.text ?? "";
+      }
+    }
+
+    // O agente pergunta antes de usar uma ferramenta e espera a resposta.
+    if (message.method === "session/request_permission") {
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: message.id,
+        result: { outcome: decide(message.params) },
+      });
+    }
+
+    // A resposta ao nosso pedido 1: o turno acabou.
+    if (message.id === 1 && message.method === undefined) {
+      answer = message;
+      clearTimeout(timer);
+      // O último snapshot pode chegar um pouco depois do fim do turno.
+      timer = setTimeout(() => stop.abort(), 5000);
+    }
+  }
+} finally {
+  clearTimeout(timer);
+  await harness
+    .closeSession(room, agent, sessionId)
+    .finally(() => client.close());
+}
+
+if (!answer) throw new Error("The agent did not finish.");
+if (answer.error) throw new Error(answer.error.message);
+
+console.log(answer.result.stopReason); // "end_turn" quando terminou normalmente
+console.log(text);
+const invite = files.find((file) => file.path === "invite.md");
+console.log(invite?.content ?? "No invite.md arrived.");
+```
+
+Com um agente de verdade, a saída fica assim:
+
+```text
+end_turn
+I wrote a short invitation in invite.md.
+# AI meetup
+...
+```
+
+Com o agente de teste, a última linha é `No invite.md arrived.`, porque ele sempre escreve `fake-output.txt`.
+
+## O que o programa faz
+
+1. **Abre uma sessão** com um ID que ele inventa. Cada programa precisa do seu.
+2. **Se conecta** ao agente, ou seja, passa a escutar os eventos dele.
+3. **Envia a tarefa** quando chega `harness.connected`.
+4. **Junta** o texto, pedaço por pedaço, e a cópia mais nova da pasta.
+5. **Responde aos pedidos de permissão.**
+6. **Percebe o fim do turno**, quando chega a resposta ao pedido `1`. Para continuar a conversa, envie outro `session/prompt` na mesma sessão, com um `id` novo.
+7. **Fecha a sessão.** Isso também interrompe o que ainda estiver em andamento.
+
+As mensagens dentro de `harness.send` e `harness.message` seguem o [Agent Client Protocol](https://agentclientprotocol.com) (ACP), versão 1. O Gambi as transporta sem mudar o que dizem.
+
+## Quando o agente pede permissão
+
+Antes de algumas ações, como rodar um comando, um agente pode pedir permissão. A pergunta chega ao seu app como uma mensagem `session/request_permission`, com a ação em `toolCall` e as respostas possíveis em `options`.
+
+**Seu app precisa responder.** O Gambi não decide, não mostra a pergunta ao dono do agente e não tem limite de tempo para ela. Sem resposta, o agente fica esperando e o turno não termina.
+
+A função `decide` do programa permite edições de arquivos e recusa o resto. Você também pode mostrar `toolCall.title` na tela e deixar uma pessoa escolher. Tenha em mente que:
+
+- Você está decidindo o que acontece no computador de outra pessoa. Prefira `allow_once` a `allow_always`.
+- Uma edição pode ser fora da pasta compartilhada. `toolCall.locations`, quando existe, traz os caminhos.
+- Todo app conectado ao agente recebe a pergunta, e qualquer um pode responder. Responda só pela sua sessão.
+- A frequência dos pedidos depende da configuração de quem compartilha. Alguns agentes nunca pedem.
+
+## Regras para conhecer
+
+- **Nada é repetido.** Seu app recebe só o que acontece enquanto está conectado. É por isso que o programa se conecta primeiro e envia a tarefa depois.
+- **Filtre pela sessão.** Todo app conectado a um agente recebe as mensagens de todas as sessões dele, inclusive as de outras pessoas. Compare `event.sessionId` com o seu.
+- **Reconheça a resposta pelo `id` e confira que ela não tem `method`.** O agente numera os próprios pedidos, e eles podem ter o mesmo `id` que os seus.
+- **Um snapshot é a pasta inteira.** Cada evento `harness.artifact` traz todos os arquivos, mesmo os que não mudaram, até 8 MiB. Arquivos de texto vêm com `encoding: "utf8"`; os outros, em `base64`.
+- **Um snapshot não diz quem escreveu um arquivo.** Todas as sessões usam a mesma pasta, e o `sessionId` do evento não é o seu. Para separar resultados, peça nomes de arquivo diferentes.
+- **Os snapshots chegam atrasados.** Cada um sai um segundo depois que os arquivos param de mudar, então o último pode chegar depois do fim do turno. O programa espera mais cinco segundos por ele.
+- **Seu app não consegue enviar arquivos.** Coloque o que o agente precisa no texto da tarefa.
+
+## Quando algo falha
+
+`openSession`, `send` e `closeSession` lançam um `ClientError` com um `code`:
+
+| `code` | Significado |
+| --- | --- |
+| `PARTICIPANT_NOT_FOUND` | Ninguém na sala tem esse ID |
+| `NOT_A_HARNESS_PARTICIPANT` | Essa pessoa compartilha um modelo. Use [Chamar modelos](/pt-br/guides/call-models/) |
+| `PARTICIPANT_UNREACHABLE` | O computador do agente está desconectado agora |
+| `HARNESS_SESSION_NOT_OPEN` | A sessão foi fechada, ou o agente foi iniciado de novo |
+| `HARNESS_FAILED` | O programa do agente recusou, fechou ou não respondeu |
+
+Enquanto você escuta, `harness.disconnected` quer dizer que a conexão com aquele computador caiu. Se ela voltar em até um minuto, `harness.connected` chega de novo e a sessão continua. `harness.detached` quer dizer que o agente saiu da sala, e o laço termina.
+
+## A seguir
+
+- A [referência do SDK](/pt-br/reference/sdk/#clientharness) tem todos os métodos, e [Attach de harness](/pt-br/reference/api/#attach-de-harness) tem os eventos e as rotas HTTP para outras linguagens.
+- [Várias IAs juntas](/pt-br/guides/patterns/) tem ideias que também servem para agentes.
+- O [gambiarra-lab](https://github.com/arthurbm/gambiarra-lab) tem um app completo em que pessoas guiam vários agentes.

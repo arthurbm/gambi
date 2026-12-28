@@ -1,0 +1,193 @@
+---
+title: Chame os modelos de uma sala
+description: Envie pedidos do seu app aos modelos de uma sala do Gambi com AI SDK, SDK da OpenAI, Python ou curl. Mostra também como escolher quem responde.
+---
+
+Esta página é para quem está escrevendo um app que pede respostas a modelos. No fim, seu código manda uma pergunta a um modelo no computador de outra pessoa e mostra o que voltou.
+
+Uma sala fala a API da OpenAI. Se seu código já usa essa API, mude o endereço e o nome do modelo e mantenha o resto.
+
+Para passar trabalho ao Claude Code, Codex ou OpenCode, leia [Trabalhar com agentes](/pt-br/guides/work-with-agents/). Agentes não respondem aos pedidos desta página.
+
+## Antes de começar
+
+- Um hub rodando e o código de uma sala. O [Início rápido](/pt-br/start/quickstart/) prepara os dois em um computador só.
+- Pelo menos um [modelo compartilhado](/pt-br/guides/share-a-model/) na sala. Nos exemplos, a Bibi compartilha o `qwen3:8b` com o ID `bibi`.
+- Seu código precisa alcançar o hub pela rede. Um app hospedado em outro lugar não consegue, e o hub não deve ser aberto à internet por causa disso.
+
+## O que configurar
+
+| Configuração | Valor |
+| --- | --- |
+| URL base | `http://192.168.1.10:3000/rooms/ABC123/v1` |
+| Chave de API | Qualquer texto. O hub ignora, mas a maioria das bibliotecas exige |
+| Modelo | Quem deve responder: `*`, o nome de um modelo ou o ID de um participante, como `bibi` |
+
+Se seu código roda no mesmo computador que o hub, `http://localhost:3000` também funciona.
+
+## Faça um pedido
+
+Escolha um. Todos fazem a mesma coisa.
+
+### curl
+
+```bash
+curl -sS http://192.168.1.10:3000/rooms/ABC123/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "bibi",
+    "messages": [
+      {"role": "user", "content": "Suggest a name for an AI meetup."}
+    ]
+  }'
+```
+
+O texto está em `choices[0].message.content`.
+
+### AI SDK
+
+```bash
+npm install gambi-sdk ai@6
+```
+
+O `gambi-sdk` funciona com a versão 6 do [AI SDK](https://ai-sdk.dev). Salve como `app.mjs` e rode `node app.mjs`:
+
+```js
+import { generateText } from "ai";
+import { createGambi } from "gambi-sdk";
+
+const gambi = createGambi({
+  hubUrl: "http://192.168.1.10:3000",
+  roomCode: "ABC123",
+});
+
+const { text } = await generateText({
+  model: gambi.participant("bibi"),
+  prompt: "Suggest a name for an AI meetup.",
+});
+
+console.log(text);
+```
+
+`streamText` também funciona.
+
+### SDK da OpenAI
+
+```bash
+npm install openai
+```
+
+```js
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "http://192.168.1.10:3000/rooms/ABC123/v1",
+  apiKey: "not-needed",
+});
+
+const response = await client.responses.create({
+  model: "bibi",
+  input: "Suggest a name for an AI meetup.",
+});
+
+console.log(response.output_text);
+```
+
+### Python
+
+```bash
+pip install openai
+```
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://192.168.1.10:3000/rooms/ABC123/v1",
+    api_key="not-needed",
+)
+
+response = client.responses.create(
+    model="bibi",
+    input="Suggest a name for an AI meetup.",
+)
+
+print(response.output_text)
+```
+
+O hub aceita os dois formatos da OpenAI, Responses (`/responses`) e Chat Completions (`/chat/completions`). Se o servidor de alguém só tiver Chat Completions, o hub converte os pedidos simples de Responses.
+
+## Veja quem está na sala
+
+```bash
+curl -sS http://192.168.1.10:3000/v1/rooms/ABC123/participants
+```
+
+Com o SDK, usando o objeto `gambi` de antes:
+
+```js
+const everyone = await gambi.listParticipants();
+const free = everyone.filter((p) => p.status === "online" && !p.harness);
+
+for (const p of free) {
+  console.log(p.id, p.nickname, p.model);
+}
+```
+
+`status` é `online` (livre), `busy` (respondendo a alguém) ou `offline`. Agentes têm um campo `harness`.
+
+## Escolha quem responde
+
+| Você quer | Campo `model` | SDK |
+| --- | --- | --- |
+| Qualquer um que esteja livre | `*` | `gambi.any()` |
+| Um certo modelo | `model:qwen3:8b` ou `qwen3:8b` | `gambi.model("qwen3:8b")` |
+| Uma certa pessoa | `bibi` | `gambi.participant("bibi")` |
+
+`any()` sorteia. Ele não faz rodízio, então use a lista de participantes quando todos devem responder uma vez.
+
+O ID não é uma garantia. Se `bibi` estiver ocupada ou offline e um participante livre compartilhar um modelo cujo *nome* é `bibi`, é ele quem responde. IDs que não se parecem com nomes de modelo evitam isso. A [referência do SDK](/pt-br/reference/sdk/#roteamento-de-modelo) tem a regra exata.
+
+## Quando ninguém pode responder
+
+Cada participante cuida de um pedido por vez. O erro diz o que aconteceu:
+
+| Status | `code` | Significado |
+| --- | --- | --- |
+| `404` | `model_not_found` | Ninguém livre corresponde ao pedido. Podem estar todos ocupados, ou o nome está errado |
+| `409` | `participant_busy` | A pessoa que você pediu está respondendo a outro pedido |
+| `503` | `participant_offline` | A pessoa que você pediu perdeu a conexão |
+| `404` | `room_not_found` | O código da sala está errado, ou o hub reiniciou |
+
+O AI SDK e os SDKs da OpenAI tentam de novo sozinhos duas vezes em caso de `409` e `503`. Com `404` eles não insistem, então esperar por um modelo livre é tarefa do seu código:
+
+```js
+async function askAnyone(prompt) {
+  const deadline = Date.now() + 60_000;
+  while (true) {
+    try {
+      return await generateText({ model: gambi.any(), prompt });
+    } catch (error) {
+      const nobodyFree = error.responseBody?.includes("model_not_found");
+      if (!nobodyFree || Date.now() > deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+}
+```
+
+As pessoas também saem no meio de uma resposta. Trate um pedido que falhou como algo normal e mostre as respostas que você tem. Todos os códigos estão em [Erros de inferência](/pt-br/reference/api/#erros-de-inferência).
+
+## Open WebUI e outras ferramentas
+
+Uma ferramenta que aceita um endereço próprio compatível com a OpenAI funciona sem código. No Open WebUI, adicione uma conexão OpenAI nas configurações de administrador, com a URL base de [O que configurar](#o-que-configurar) e qualquer texto como chave. Os IDs dos participantes aparecem como a lista de modelos.
+
+Se a ferramenta roda no Docker, `localhost` é o próprio contêiner. Use o endereço do hub na rede.
+
+Ferramentas que chamam os modelos a partir dos servidores delas, e não do seu computador, não alcançam o hub.
+
+## A seguir
+
+- [Várias IAs juntas](/pt-br/guides/patterns/) tem exemplos em que modelos comparam, julgam e debatem.
+- A [referência do SDK](/pt-br/reference/sdk/) cobre streaming, cancelamento e todas as opções.
+- A [referência da API](/pt-br/reference/api/#api-de-inferência) tem todas as rotas.

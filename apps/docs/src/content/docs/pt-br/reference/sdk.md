@@ -1,9 +1,13 @@
 ---
 title: Referência do SDK
-description: Referência do provedor, do cliente de gerenciamento, das entradas de hospedagem e dos helpers de descoberta do SDK do Gambi.
+description: Todas as funções, opções, eventos e erros do gambi-sdk para TypeScript e JavaScript. Leia quando já sabe o que fazer e precisa da assinatura exata.
 ---
 
-O SDK do Gambi (`gambi-sdk`) tem quatro entradas. Cada uma é um arquivo separado, então importar uma nunca carrega outra:
+Esta página é para pessoas e agentes que escrevem TypeScript ou JavaScript com o `gambi-sdk`. Para partir de um programa que funciona, use [Chamar modelos](/pt-br/guides/call-models/) ou [Trabalhar com agentes](/pt-br/guides/work-with-agents/). Para outra linguagem, use a [API HTTP](/pt-br/reference/api/).
+
+A maioria dos apps precisa de duas funções: `createGambi()` faz pedidos a modelos pelo AI SDK, e `createClient()` gerencia salas e trabalha com agentes de código, que a API chama de **harnesses**. O resto serve para hospedar um hub ou um participante dentro do seu programa e para achar hubs na rede.
+
+O pacote tem quatro entradas. Cada uma é um arquivo separado, então importar uma nunca carrega outra:
 
 | Entrada | Exports | Roda em |
 | --- | --- | --- |
@@ -295,7 +299,7 @@ Todo cliente conectado a um participante lê todos os eventos desse participante
 
 Eventos de attach: `harness.connected`, `harness.disconnected`, `harness.message`, `harness.session`, `harness.artifact`, `harness.dropped`, `harness.detached`. Veja [Attach de harness](/pt-br/reference/api/#attach-de-harness) para os campos deles. Nada é reenviado para um cliente que faz attach tarde, e um cliente que lê devagar demais recebe `harness.dropped` com o número de eventos que perdeu. O hub trata o objeto ACP `message` como opaco.
 
-Participantes de harness não aparecem no roteamento de modelo e não podem receber chamadas de inferência do `createGambi()`. Veja [Traga seu harness](/pt-br/guides/bring-your-harness/) para configurar o participante.
+Participantes de harness não aparecem no roteamento de modelo e não podem receber chamadas de inferência do `createGambi()`. Veja [Trabalhar com agentes](/pt-br/guides/work-with-agents/) para um programa completo e [Compartilhar um agente](/pt-br/guides/bring-your-harness/) para o outro lado.
 
 ## `createHub(options)` (`gambi-sdk/hub`, só Bun)
 
@@ -407,7 +411,7 @@ A sessão cria o próprio ID de runtime e o envia ao pedir a remoção do partic
 
 O SDK não instala handlers de sinal. Para sair com Ctrl+C, chame `leave()` no seu próprio handler.
 
-Para um passo a passo, veja [Runtime de participante customizado](/pt-br/guides/custom-participant/).
+Para um passo a passo, veja [Participante próprio](/pt-br/guides/custom-participant/).
 
 ## `createHarnessParticipantSession(options)` (`gambi-sdk/participant`, só Bun)
 
@@ -543,7 +547,7 @@ Opções comuns (`DiscoveryOptions`):
 | Opção | Tipo | Descrição |
 | --- | --- | --- |
 | `hubUrl` | `string` | um hub para consultar além dos que o mDNS encontra (padrão `http://localhost:3000`) |
-| `timeoutMs` | `number` | quanto tempo esperar pelas respostas mDNS |
+| `timeoutMs` | `number` | quanto tempo esperar pelas respostas mDNS (padrão `1500`) |
 | `fetchFn` | `typeof fetch` | fetch customizado (testes, proxies) |
 | `browseServices` | `BrowseServicesLike` | browser mDNS customizado |
 

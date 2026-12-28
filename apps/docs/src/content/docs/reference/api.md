@@ -1,14 +1,14 @@
 ---
 title: API reference
-description: Reference for the Gambi management and inference HTTP APIs.
+description: Every HTTP route, field, event, and error code of a Gambi hub. Read it to call a hub without the SDK, from any language or with curl.
 ---
 
-The Gambi hub exposes two HTTP contracts:
+This page is for anyone calling a hub over plain HTTP, from any language. In TypeScript or JavaScript, the [SDK](/reference/sdk/) does the same with types. To ask a model for the first time, [Call models](/guides/call-models/) is shorter.
 
-- Management API: native Gambi routes under `/v1`
-- Inference API: OpenAI-compatible, room-scoped routes under `/rooms/:code/v1/*`
+The hub is the program that connects your app to the models and agents people share. It has two APIs:
 
-The default protocol on the inference plane is the OpenAI Responses API. Chat Completions remains available for compatibility.
+- **Management API**, under `/v1`: create rooms, see who is connected, follow events, and work with coding agents. The routes call an agent a **harness**.
+- **Inference API**, under `/rooms/:code/v1`: ask a model in the OpenAI format. It takes the Responses API, the default for new code, and Chat Completions.
 
 ## Base URLs
 

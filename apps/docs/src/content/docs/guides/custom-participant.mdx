@@ -1,217 +1,49 @@
 ---
-title: Build a custom participant runtime
-description: Use createParticipantSession() to run your own participant process when the CLI is not enough.
+title: Run a participant in your own program
+description: Join a Gambi room from your own Bun program with createParticipantSession(). Only for when the gambi participant join command is not enough.
 ---
 
-The `gambi participant join` CLI covers the common case: pick a model, point at a hub, stay online. When you need more control, build your own runtime on top of `createParticipantSession()`. Examples: embedding the participant in a long-running service, adding custom shutdown logic, or running several participants in one process.
+This page is for the few who need to connect a model from inside their own program, such as a service that is always on or one that manages several models. At the end, you have a program that joins a room, answers requests, reconnects by itself, and leaves cleanly.
 
-This guide shows the minimum runtime that behaves like the CLI, then the common extensions.
+To share a model from your computer, use the command in [Share a model](/guides/share-a-model/). It does the same with no code.
 
 ## Before you start
 
-You need:
+- A hub running and a room code. The [Quick start](/start/quickstart/) sets both up on one computer.
+- A server with an OpenAI-compatible API and the exact name of a model in it. The example uses Ollama with `qwen3:8b`.
+- [Bun](https://bun.sh). This part of the SDK does not run in Node.
+- `gambi-sdk` in the same minor version as the hub: `bun add gambi-sdk`.
 
-- a Gambi hub you can reach (`gambi hub serve`), on the same minor version as the `gambi-sdk` you install
-- an existing room code (`gambi room create --name "Demo"`)
-- a local OpenAI-compatible provider endpoint (Ollama, LM Studio, vLLM, or anything else that serves `/v1/models` and `/v1/chat/completions`)
-- [Bun](https://bun.sh): the `gambi-sdk/participant` entry runs only in Bun
-- `gambi-sdk` installed
+## A complete participant
 
-```bash
-bun add gambi-sdk
-```
-
-## Step 1: Join the room
-
-`createParticipantSession()` does it all in one call: it probes your endpoint for the APIs it speaks, registers the participant, opens the tunnel, and resolves once the participant is `online`.
+Save this as `participant.ts`, change the address and the room, and run `bun participant.ts`:
 
 ```ts
-import { createParticipantSession } from "gambi-sdk/participant";
+import {
+  createParticipantSession,
+  probeProvider,
+} from "gambi-sdk/participant";
 
-const session = await createParticipantSession({
-  hubUrl: "http://localhost:3000",
-  roomCode: "ABC123",
-  participantId: "worker-1",
-  nickname: "worker-1",
-  endpoint: "http://localhost:11434",
-  model: "llama3",
-});
+const endpoint = "http://localhost:11434"; // without /v1
+const model = "qwen3:8b";
 
-console.log("joined as", session.participant.id);
-```
-
-If the join fails, the call rejects with a `ParticipantError` and nothing is left running. Its `code` says why: `ROOM_NOT_FOUND`, `INVALID_PASSWORD`, `VERSION_MISMATCH` (the hub runs another minor version), `HUB_UNREACHABLE`, `TUNNEL_OPEN_FAILED`, and a few more. Treat it as a configuration error and exit.
-
-The session does not check that your provider serves `model`. To check before you join, probe it:
-
-```ts
-import { probeProvider } from "gambi-sdk/participant";
-
-const probe = await probeProvider("http://localhost:11434");
-if (!probe.models.includes("llama3")) {
-  throw new Error("Pull the model first.");
+// The session does not check the model name, so check it first.
+const { models } = await probeProvider(endpoint);
+if (!models.includes(model)) {
+  throw new Error(`${model} is not at ${endpoint}. Found: ${models.join(", ")}`);
 }
-```
 
-## Step 2: Follow the session
-
-After the join, the runtime takes care of itself. When the tunnel drops (Wi-Fi blinks, the hub is unreachable for a moment, the hub froze), it waits 1 second, then 2, 4, and so on up to 30, and registers again with the same participant ID. Apps that route to it by ID keep their target.
-
-`onLifecycle` receives each step, in order:
-
-```ts
 const session = await createParticipantSession({
-  // ...
-  onLifecycle: (event) => {
-    if (event.type === "reconnecting") {
-      console.log(`tunnel lost (${event.reason}); retrying in ${event.delayMillis} ms`);
-    }
-  },
-});
-```
-
-| Event | When |
-| --- | --- |
-| `connected` | the tunnel is open; `attempt` is `0` for the join, then the attempt that brought it back |
-| `reconnecting` | the tunnel dropped and the runtime tries again in `delayMillis` |
-| `left` | the runtime ended and will not try again; always the last event |
-
-`session.ended` resolves with the reason of the `left` event. It never rejects:
-
-```ts
-const { reason, error } = await session.ended;
-```
-
-| Reason | Meaning | Suggested action |
-| --- | --- | --- |
-| `"stopped"` | your code called `leave()` or `stop()` | exit cleanly |
-| `"refused"` | the hub refused the way back; `error` has its `name` and `message` | usually the room is gone, because the hub restarted. Create the room again and start a new session |
-| `"replaced"` | another runtime joined the room with the same participant ID, and the hub kept that one | do not restart with the same ID; two runtimes cannot share it |
-| `"removed"` | someone removed the participant through the hub | the session has ended. Start a new one if you want to rejoin |
-| `"tunnelDropped"` | the tunnel dropped and you passed `reconnect: false` | start a new session if you want to come back |
-
-A participant that stays away for more than 60 seconds is removed from the room. The runtime does not give up after that: its next registration brings it back as a new participant with the same ID.
-
-## Step 3: Shut down cleanly
-
-The SDK does not install signal handlers. Wire `session.leave()` to `SIGINT` and `SIGTERM` yourself. `leave()` takes the participant out of the room and stops the runtime. It never rejects, and gives up on a hub that does not answer within 3 seconds (`leaveTimeoutMs`).
-
-```ts
-for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.on(signal, () => {
-    void session.leave();
-  });
-}
-```
-
-`session.stop()` stops the runtime without telling the hub. The room shows the participant `offline` and removes it after 60 seconds, unless a runtime with the same ID joins before that. Use it when you are about to restart and want to come back as the same participant.
-
-The session also works with `await using`, which calls `leave()`.
-
-## Step 4: Forward provider auth
-
-`authHeaders` apply only when the runtime calls your provider endpoint. They never leave the participant runtime. Use them for API keys or bearer tokens your provider needs.
-
-```ts
-const session = await createParticipantSession({
-  hubUrl: "http://localhost:3000",
+  hubUrl: "http://192.168.1.10:3000",
   roomCode: "ABC123",
-  participantId: "worker-1",
-  nickname: "worker-1",
-  endpoint: "http://localhost:11434",
-  model: "llama3",
-  authHeaders: {
-    Authorization: `Bearer ${process.env.PROVIDER_TOKEN}`,
-  },
-});
-```
-
-The hub never sees `PROVIDER_TOKEN`.
-
-## Step 5: Common customizations
-
-### Declare machine specs
-
-The TUI shows specs, and room events include them. Pass them when you know them. The fields are `cpu`, `gpu`, `ram` (GB), and `vram` (GB), all optional:
-
-```ts
-await createParticipantSession({
-  // ...
-  specs: {
-    cpu: "Apple M2 Pro",
-    ram: 32,
-    gpu: "Apple M2 Pro integrated",
-  },
-});
-```
-
-### Skip the probe
-
-Without `capabilities`, the session probes your endpoint to find which OpenAI-compatible APIs it supports. Pass them to skip the probe:
-
-```ts
-await createParticipantSession({
-  // ...
-  capabilities: {
-    openResponses: "supported",
-    chatCompletions: "supported",
-  },
-});
-```
-
-### Joining a password-protected room
-
-```ts
-await createParticipantSession({
-  // ...
-  password: process.env.ROOM_PASSWORD,
-});
-```
-
-### Seeing the runtime's logs
-
-The runtime never writes to your stdout. Pass `onLog` to receive its log lines:
-
-```ts
-await createParticipantSession({
-  // ...
-  onLog: (entry) => console.error(entry.level, entry.message),
-});
-```
-
-### Running more than one participant in one process
-
-Call `createParticipantSession()` once per participant. Each call returns an independent session with its own tunnel and participant identity. Wait for their `ended` promises in parallel.
-
-```ts
-const sessions = await Promise.all([
-  createParticipantSession({ /* worker-1 */ }),
-  createParticipantSession({ /* worker-2 */ }),
-]);
-
-await Promise.all(sessions.map((session) => session.ended));
-```
-
-## A complete runtime
-
-Putting it all together:
-
-```ts
-import { createParticipantSession } from "gambi-sdk/participant";
-
-const session = await createParticipantSession({
-  hubUrl: process.env.GAMBI_HUB ?? "http://localhost:3000",
-  roomCode: "ABC123",
-  participantId: "worker-1",
-  nickname: "worker-1",
-  endpoint: "http://localhost:11434",
-  model: "llama3",
-  ...(process.env.PROVIDER_TOKEN
-    ? { authHeaders: { Authorization: `Bearer ${process.env.PROVIDER_TOKEN}` } }
-    : {}),
-  onLifecycle: (event) => console.log("[gambi]", event.type),
+  participantId: "bibi",
+  nickname: "Bibi",
+  endpoint,
+  model,
+  onLifecycle: (event) => console.log(event.type),
 });
 
+// The SDK does not listen for Ctrl+C. Leave the room when it comes.
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     void session.leave();
@@ -219,15 +51,45 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 }
 
 const { reason, error } = await session.ended;
-console.log("[gambi] session ended:", reason);
-if (error) {
-  console.error(error.name, error.message);
-}
+console.log("ended:", reason, error?.message ?? "");
 process.exit(reason === "stopped" ? 0 : 1);
 ```
 
-## Further reading
+It worked when `connected` appears. To see an answer, [send a request](/guides/call-models/#send-a-request) to `bibi`.
 
-- [SDK reference: `createParticipantSession()`](/reference/sdk/#createparticipantsessionoptions-gambi-sdkparticipant-bun-only): full option and return shape.
-- [How tunnels work](/concepts/tunnel-first/): why the runtime opens a WebSocket instead of exposing an HTTP endpoint.
-- [CLI reference: `gambi participant join`](/reference/cli/#gambi-participant-join): the CLI version of this runtime.
+If the join fails, `createParticipantSession` throws a `ParticipantError`, and nothing is left running. Its `code` says why, such as `ROOM_NOT_FOUND`, `INVALID_PASSWORD`, `VERSION_MISMATCH`, or `HUB_UNREACHABLE`.
+
+## What happens after joining
+
+When the connection drops, the session tries again after 1 second, then 2, 4, and so on up to 30, with the same ID. `onLifecycle` receives `connected`, `reconnecting`, and, always last, `left`.
+
+`session.ended` resolves when the session will not try again. It never throws. `reason` says what to do:
+
+| `reason` | What happened | What to do |
+| --- | --- | --- |
+| `stopped` | Your code called `leave()` or `stop()` | Exit |
+| `refused` | The hub did not accept the return; see `error` | The room is usually gone because the hub restarted. Create it again and start a new session |
+| `replaced` | Another program joined with the same ID | Use a different ID for each program |
+| `removed` | Someone removed you from the room | Start a new session if you want to return |
+| `tunnelDropped` | The connection dropped and you passed `reconnect: false` | Start a new session |
+
+There are two ways to end it. `leave()` takes you out of the room. `stop()` tells the hub nothing: you appear `offline` for up to 60 seconds, which helps when you are about to restart with the same ID.
+
+## Options
+
+Add these to `createParticipantSession` when you need them:
+
+| Option | Use |
+| --- | --- |
+| `authHeaders` | Headers for your model server, such as `{ Authorization: "Bearer ..." }`. They stay in your program and never go to the hub. Pass the same to `probeProvider(endpoint, authHeaders)` |
+| `password` | The password of the room |
+| `specs` | What the room sees about your computer: `cpu`, `gpu`, `ram`, `vram` (the last two in GB). Without it, nothing is shown |
+| `capabilities` | Which OpenAI formats your server has. Pass it to skip the automatic check |
+| `onLog` | Receives log lines. Without it, there are none |
+
+To share several models, call `createParticipantSession` once for each, with different IDs, and wait for every `ended`.
+
+## Next
+
+- [SDK reference](/reference/sdk/#createparticipantsessionoptions-gambi-sdkparticipant-bun-only) has every option, and also how to host an agent from your program.
+- [Why tunnels](/concepts/tunnel-first/) explains why your server does not need an open port.
