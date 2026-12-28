@@ -7,6 +7,8 @@ import CheckIcon from "../../assets/lander/check.svg";
 import CopyIcon from "../../assets/lander/copy.svg";
 
 interface Props {
+  /** Opens this <details> when the clipboard is blocked. */
+  source?: string;
   class?: string;
   done: string;
   failed: string;
@@ -15,10 +17,18 @@ interface Props {
   quiet?: boolean;
   text: string;
 }
-const { text, label, done, failed, quiet, class: className } = Astro.props;
+const {
+  text,
+  label,
+  done,
+  failed,
+  quiet,
+  source,
+  class: className,
+} = Astro.props;
 ---
 
-<button class:list={["copy", { quiet }, className]} type="button" data-copy={text} data-failed={failed}>
+<button class:list={["copy", { quiet }, className]} type="button" data-copy={text} data-failed={failed} data-source={source}>
   <slot />
   <span class="copy-labels">
     <span class="copy-idle">{label}</span>
@@ -92,8 +102,8 @@ const { text, label, done, failed, quiet, class: className } = Astro.props;
       } catch {
         // No clipboard permission: open the text so it can be copied by hand.
         message = button.dataset.failed ?? "";
-        const source = document.querySelector<HTMLDetailsElement>("#agent-text");
-        if (source && "agent" in button.dataset) {
+        const source = document.querySelector<HTMLDetailsElement>(button.dataset.source || "#none");
+        if (source) {
           source.open = true;
           source.scrollIntoView({ block: "nearest" });
         }

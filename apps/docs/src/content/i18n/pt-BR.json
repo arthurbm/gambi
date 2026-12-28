@@ -19,7 +19,7 @@
   "landing.hero.hintMouse": "Puxe um plugue para ver o que muda no app.",
   "landing.hero.hintTouch": "Toque em um plugue para ver o que muda no app.",
   "landing.agent.label": "Configurar com meu agente",
-  "landing.agent.done": "Copiado. Cole no seu agente",
+  "landing.agent.done": "Copiado. Cole no agente",
   "landing.agent.failed": "Não foi possível copiar. Abra as instruções na seção Começar e copie o texto.",
   "landing.app.title": "Seu app",
   "landing.app.note": "por exemplo, uma página de evento",

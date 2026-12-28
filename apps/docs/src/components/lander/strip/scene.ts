@@ -83,6 +83,8 @@ const LYING = new Quaternion().setFromAxisAngle(
   new Vector3(0, 0, 1),
   Math.PI / 2
 );
+/** 52rem, where Hero.astro stacks the app under the strip. */
+const NARROW_PX = 832;
 const LIFT = 1.9;
 const REST_Z = 3.1;
 const PULSE_MS = 480;
@@ -361,7 +363,7 @@ export class StripScene {
     }
     this.width = clientWidth;
     this.height = clientHeight;
-    this.narrow = clientWidth < 760;
+    this.narrow = clientWidth <= NARROW_PX;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(clientWidth, clientHeight, false);
 
@@ -406,7 +408,7 @@ export class StripScene {
 
   private span() {
     if (this.narrow) {
-      return 9.4;
+      return this.width / 41.5;
     }
     const scale = this.width >= 1100 ? 63 : 52;
     return Math.min(Math.max(15.5, this.width / scale), 25);
@@ -419,7 +421,7 @@ export class StripScene {
       return [frame.x, frame.y];
     }
     if (this.narrow) {
-      return [0.7, 0.47];
+      return [this.width < 520 ? 0.7 : 0.55, 0.47];
     }
     return this.width >= 1100 ? [0.4, 0.76] : [0.42, 0.78];
   }

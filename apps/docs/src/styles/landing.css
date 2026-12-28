@@ -116,6 +116,15 @@
   text-wrap: balance;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .gl *,
+  .gl *::before,
+  .gl *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* People keep their cord colour everywhere. */
 .gl [data-who="bibi"] {
   --who: var(--g-bibi);
@@ -129,5 +138,8 @@
 }
 .gl [data-who="caio"] {
   --who: var(--g-caio);
+  --on-who: #131417;
+}
+:root[data-theme="dark"] .gl [data-who] {
   --on-who: #131417;
 }

@@ -26,7 +26,7 @@ Success (confirmed): **substrate adoption first** — outside builders adopt Gam
 
 ## Positioning
 
-"Agent tools are built for one person. With Gambi, you build for many." Most orchestrators connect one person to many agents (1→N); Gambi is the base for many people, each with their own models and harnesses, working in one session (N↔N), and each keeping their own keys. Gambi is a **social-ready inference substrate**: room-scoped multi-participant sharing where providers and harnesses never need to be reachable — the participant opens a tunnel to the hub (tunnel-first, ADR-0003). Neighboring gateways (OpenRouter-style) aggregate providers for one consumer; they do not offer people-contributed participants, rooms, presence, and events as a base for shared multi-LLM experiences.
+"People and AI, together in your app." Gambi connects an app to the agents and models other people already use. Most orchestrators connect one person to many agents (1→N); Gambi is the base for many people, each with their own models and harnesses, working in one session (N↔N), and each keeping their own keys. Gambi is a **social-ready inference substrate**: room-scoped multi-participant sharing where providers and harnesses never need to be reachable — the participant opens a tunnel to the hub (tunnel-first, ADR-0003). Neighboring gateways (OpenRouter-style) aggregate providers for one consumer; they do not offer people-contributed participants, rooms, presence, and events as a base for shared multi-LLM experiences.
 
 The trust argument is part of the positioning: each person's provider keys (`ParticipantAuthHeaders`) and harness login stay on their own machine and are never sent to the hub, and the hub has no channel to write files into a participant's workspace. What crosses the tunnel is registration metadata, inference traffic, ACP messages for an attached session, and the workspace artifacts the harness produces.
 
@@ -36,7 +36,7 @@ The trust argument is part of the positioning: each person's provider keys (`Par
 - Two API planes: management plane (`/v1/*`, native envelope, CLI/SDK/TUI) and inference plane (`/rooms/:code/v1/*`, OpenAI-compatible, default protocol OpenAI Responses).
 - Product surfaces: `gambi` CLI (agent-first, `--format text|json|ndjson`), `gambi-sdk` (inference provider + management client), `gambi-tui` (human-first monitoring), docs site (`apps/docs`, Astro Starlight), install via `gambi.sh` script or npm.
 - Builders integrate via the Vercel AI SDK (`createGambi()`) or any OpenAI-compatible client.
-- The Gambiarra LLM Club (gambiarra.club) is the field-validation venue: real events, real people plugging local LLMs and harnesses into shared rooms. In public copy it appears **as a case** of Gambi in use, not as product identity (ADR-0001 § 7, E10).
+- The Gambiarra LLM Club (gambiarra.club) is the field-validation venue: real events, real people plugging local LLMs and harnesses into shared rooms. On the landing it gets one short section with a link, as the origin of the name and a place where Gambi is tried out, not as product identity (ADR-0001 § 7, E10 and E15).
 - Experiments built above the hub (event board, harness orchestrator) live in [`gambiarra-lab`](https://github.com/arthurbm/gambiarra-lab). The lab consumes `gambi` and `gambi-sdk` from outside; this repo never imports from it (ADR-0006, revision 2026-10-24).
 
 ## Capabilities and Constraints
@@ -50,7 +50,7 @@ The trust argument is part of the positioning: each person's provider keys (`Par
 
 ## Brand Commitments
 
-**Binding (revised 2026-11-06): the name and its origin stay; the visual and the voice are serious and direct.** "Gambi" is the short form of "gambiarra", meaning the good kind: improvisation turned into a practical tool. That story lives in the name and in the "Why gambi?" page, not in a playful visual or a joking tone. The 2026-08-10 commitment, which made the gambiarra identity govern voice and look across docs, site, and TUI, is superseded: the hand-painted "feira" landing it produced read as childish.
+**Binding (revised 2026-11-06): the name and its origin stay; the visual and the voice are serious and direct.** "Gambi" is the short form of "gambiarra", meaning the good kind: improvisation turned into a practical tool. That story lives in the name, in the "Why gambi?" page, and in the power strip the landing is built around (ADR-0001 § 7, E15), not in a playful visual or a joking tone. The 2026-08-10 commitment, which made the gambiarra identity govern voice and look across docs, site, and TUI, is superseded: the hand-painted "feira" landing it produced read as childish.
 
 Public copy may say **agents** for the coding harnesses people share (Claude Code, Codex, OpenCode). It is the word visitors recognise. See the "Agent" entry in `GLOSSARY.md`.
 

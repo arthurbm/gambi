@@ -1,4 +1,7 @@
-/** The four people on the page. Cord colours mirror `--g-*` in tokens.css. */
+/**
+ * The four people on the page. These colours are lit by the scene, so some are
+ * a touch brighter than their flat twins, `--g-*` in tokens.css.
+ */
 export const people = [
   { color: "#d3161c", key: "bibi", name: "Bibi", tool: "Qwen" },
   { color: "#0f86d6", key: "arthur", name: "Arthur", tool: "Codex" },

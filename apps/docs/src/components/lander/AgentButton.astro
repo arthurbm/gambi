@@ -11,7 +11,7 @@ const { t } = Astro.locals;
 const { locale } = Astro.locals.starlightRoute;
 ---
 
-<Copy class="agent-button" text={setupPrompt(locale)} label={t("landing.agent.label")} done={t("landing.agent.done")} failed={t("landing.agent.failed")}>
+<Copy class="agent-button" source="#agent-text" text={setupPrompt(locale)} label={t("landing.agent.label")} done={t("landing.agent.done")} failed={t("landing.agent.failed")}>
   <span class="agents" aria-hidden="true">
     <span><Claude /></span><span><OpenAI /></span><span><OpenCode /></span><span><Cursor /></span>
   </span>
@@ -57,7 +57,11 @@ const { locale } = Astro.locals.starlightRoute;
     :global(.agent-button) {
       gap: 0.5rem;
       padding-inline: 0.7rem;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+    .agents span:last-child {
+      display: none;
     }
     .agents span {
       width: 1.75rem;

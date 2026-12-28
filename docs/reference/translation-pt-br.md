@@ -46,4 +46,4 @@ On the landing, "agents" is "agentes" (marketing copy may say agents; docs say h
 - **Anchors** come from the translated heading (github-slugger: lowercase, spaces to `-`, punctuation dropped, accents kept). When you translate a heading that something links to, update those links. Headings that are code (`` ## `gambi hub serve` ``) and headings with an explicit `<a id="...">` keep their anchor.
 - **MDX imports** are one directory deeper, so relative imports gain a `../`. Package imports (`@astrojs/starlight/components`) stay.
 - **Frontmatter:** translate `title`, `description`, and `sidebar.label`. Keep everything else.
-- **Landing strings** must be about as long as the English. The hero, the inventory, the comparison grid, and the SVG labels have no room to re-wrap; check them at 1440, 1024, and 390px.
+- **Landing strings** must be about as long as the English. The three lines of the H1, the app panel, the agent button, and the words inside the wiring diagram (`apps/docs/src/components/how/copy.ts`) have no room to re-wrap; check them at 1440, 1024, and 390px.

@@ -71,16 +71,3 @@ Regras:
 /** The setup prompt in the page's language. `locale` is Starlight's route locale. */
 export const setupPrompt = (locale: string | undefined): string =>
   locale === "pt-br" ? setupPromptPt : setupPromptEn;
-
-export const integrationPrompt = (locale: string | undefined): string =>
-  locale === "pt-br"
-    ? `Ajude-me a integrar o Gambi a este projeto existente. Responda em português.
-Leia ${SITE}/pt-br/reference/sdk.md, ${SITE}/pt-br/guides/bring-your-harness.md e ${SITE}/pt-br/start/quickstart.md.
-Examine o projeto e encontre o ponto mais simples para conectar um modelo ou agente. Explique o que o app vai enviar e o que vai receber. Pergunte qual ferramenta quero usar e proponha a menor alteração possível antes de editar. Preserve a estrutura do projeto.
-Use apenas uma rede confiável. Não exponha o Gambi à internet. Não leia nem copie segredos. Confirme comigo antes de instalar dependências, iniciar processos, compartilhar arquivos ou consumir créditos. Se eu conectar um agente, use uma pasta separada sem dados privados.
-Use a API da versão instalada. Faça um pedido pequeno com dados fictícios a partir do app, mostre a resposta ou o arquivo recebido e rode os testes pertinentes. Se faltar uma ferramenta ou conexão, diga o que faltou e como testar depois. Mostre o que mudou.`
-    : `Help me integrate Gambi into this existing project.
-Read ${SITE}/reference/sdk.md, ${SITE}/guides/bring-your-harness.md and ${SITE}/start/quickstart.md.
-Inspect the project for the simplest place to connect a model or agent. Explain what the app will send and receive. Ask which tool I want to use and propose a minimal change before editing. Preserve the project structure.
-Use a trusted network only. Never expose Gambi to the internet. Do not read or copy secrets. Ask before installing dependencies, starting processes, sharing files or spending credits. Use a separate folder without private data if I connect an agent.
-Follow the installed version's API. Make one small request with sample data from the app, show the reply or file received and run the relevant tests. If a tool or connection is missing, explain what is missing and how to test later. Show what changed.`;

@@ -1,5 +1,6 @@
 /*
- * Event-display tokens, shared by the landing and the docs.
+ * Design tokens. `--e-*` is for the docs pages and code blocks, `--g-*` for
+ * the landing and "How it works".
  * Source of truth: apps/docs/DESIGN.md. Paper is the default; graphite
  * applies under [data-theme="dark"], which Starlight sets before paint.
  */

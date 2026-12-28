@@ -84,6 +84,10 @@ export const startHero = async (hero: HTMLElement) => {
   };
 
   const ask = async (guest: number) => {
+    if (still) {
+      show(guest, "done");
+      return;
+    }
     turns[guest] += 1;
     const turn = turns[guest];
     const over = () => turns[guest] !== turn || !scene.isPlugged(guest);
