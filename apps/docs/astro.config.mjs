@@ -117,6 +117,7 @@ export default defineConfig({
             "start/introduction*",
             "start/installation*",
             "start/quickstart*",
+            "how-it-works*",
             "guides/bring-your-harness*",
             "guides/patterns*",
             "reference/api*",
@@ -153,7 +154,7 @@ export default defineConfig({
           attrs: {
             property: "og:image:alt",
             content:
-              "Agent tools are built for one person. With Gambi, you build for many. Six people's agents and models connected to one hub.",
+              "People and AI, together in your app. A Gambi power strip with four people's AI plugged into it.",
           },
         },
         {
@@ -219,6 +220,11 @@ export default defineConfig({
           label: "Start here",
           translations: { "pt-BR": "Comece aqui" },
           items: [
+            {
+              label: "How it works",
+              translations: { "pt-BR": "Como funciona" },
+              slug: "how-it-works",
+            },
             {
               label: "Introduction",
               translations: { "pt-BR": "Introdução" },

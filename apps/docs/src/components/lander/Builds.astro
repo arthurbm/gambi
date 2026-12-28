@@ -1,0 +1,279 @@
+---
+/**
+ * Three apps someone could write on top of Gambi, each shown as the thing it
+ * would put on screen. The blind test really works.
+ */
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const href = (path: string) => (locale ? `/${locale}${path}` : path);
+
+const answers = [
+  { key: "a", who: "caio" },
+  { key: "b", who: "bibi" },
+] as const;
+const turns = [
+  { key: "one", who: "bibi" },
+  { key: "two", who: "caio" },
+  { key: "three", who: "bibi" },
+] as const;
+---
+
+<section class="band section builds" aria-labelledby="builds-title">
+  <h2 id="builds-title" class="title">{t("landing.builds.title")}</h2>
+  <p class="lead">{t("landing.builds.lead")}</p>
+
+  <div class="blind">
+    <div class="about">
+      <h3 class="sub">{t("landing.blind.title")}</h3>
+      <p>{t("landing.blind.text")}</p>
+      <a href={href("/guides/patterns/#model-arena")}>{t("landing.blind.link")}</a>
+    </div>
+    <div class="vote" data-vote>
+      <p class="ask">{t("landing.blind.question")}</p>
+      <div class="answers">
+        {answers.map(({ key, who }) => (
+          <div class="answer" data-who={who}>
+            <p>{t(`landing.blind.${key}`)}</p>
+            <button type="button" aria-pressed="false">{t("landing.blind.pick")}</button>
+            <p class="author" hidden><span>{t(`landing.blind.${key}.author`)}</span><small>{t("landing.blind.picked")}</small></p>
+          </div>
+        ))}
+      </div>
+      <p class="sr-only" role="status" data-vote-status></p>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h3 class="sub">{t("landing.debate.title")}</h3>
+      <p>{t("landing.debate.text")}</p>
+      <a href={href("/guides/patterns/#debate-club")}>{t("landing.debate.link")}</a>
+      <ol class="talk">
+        {turns.map(({ key, who }) => (
+          <li data-who={who}><strong>{t(`landing.debate.${key}.who`)}</strong> {t(`landing.debate.${key}`)}</li>
+        ))}
+        <li class="verdict"><strong>{t("landing.debate.verdict.who")}</strong> {t("landing.debate.verdict")}</li>
+      </ol>
+    </div>
+    <div>
+      <h3 class="sub">{t("landing.review.title")}</h3>
+      <p>{t("landing.review.text")}</p>
+      <a href={href("/guides/bring-your-harness/")}>{t("landing.review.link")}</a>
+      <div class="draft">
+        <p class="draft-text" set:html={t("landing.review.draft")} />
+        <p class="signed"><span data-who="arthur">{t("landing.review.by")}</span><span data-who="lu">{t("landing.review.reviewer")}</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about,
+  .pair > div {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.8rem;
+  }
+  .about p,
+  .pair > div > p {
+    max-width: 44ch;
+    color: var(--g-ink-2);
+  }
+  .builds a {
+    font-weight: 650;
+  }
+  .blind {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(3rem, 5vw, 4.75rem);
+    padding-top: 2rem;
+    border-top: 3px solid var(--g-line-strong);
+  }
+  .ask {
+    font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+    font-weight: 650;
+    font-variation-settings: "wdth" 106;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.4rem;
+  }
+  .answer {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 1.6rem;
+    padding: 1.35rem;
+    overflow: hidden;
+    border: 3px solid var(--g-line-strong);
+    border-radius: 16px;
+    font-size: 1.15rem;
+    transition: color 220ms ease 120ms;
+  }
+  /* The vote floods each answer with its author's cord colour. */
+  .answer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--who);
+    clip-path: circle(0 at 50% 100%);
+    transition: clip-path 620ms var(--ease-out);
+  }
+  :global([data-voted]) .answer {
+    color: var(--on-who);
+  }
+  :global([data-voted]) .answer::before {
+    clip-path: circle(150% at 50% 100%);
+  }
+  .answer button {
+    min-height: 3rem;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--g-button);
+    color: var(--g-button-ink);
+    font-weight: 650;
+  }
+  .answer button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.2em;
+  }
+  .author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    min-height: 3rem;
+    font-size: 1.35rem;
+    font-weight: 720;
+    font-variation-settings: "wdth" 112;
+    letter-spacing: -0.02em;
+  }
+  .author small {
+    display: none;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variation-settings: normal;
+    letter-spacing: 0;
+  }
+  .picked .author small {
+    display: inline;
+  }
+  .answer :is(button, .author)[hidden] {
+    display: none;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5rem clamp(2rem, 6vw, 6.5rem);
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+  .pair > div {
+    padding-top: 2rem;
+    border-top: 3px solid var(--g-line-strong);
+  }
+  .talk {
+    display: grid;
+    gap: 1.1rem;
+    width: 100%;
+    margin-top: 1.2rem;
+  }
+  .talk li {
+    max-width: 30rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 8px solid var(--who, var(--g-app));
+  }
+  .talk li:nth-child(even) {
+    justify-self: end;
+  }
+  .talk strong {
+    display: block;
+    font-weight: 700;
+  }
+  .talk .verdict {
+    justify-self: start;
+    max-width: none;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 0;
+    background: #ffc90a;
+    color: #131417;
+  }
+  .draft {
+    width: 100%;
+    margin-top: 1.2rem;
+  }
+  .draft-text {
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    line-height: 1.55;
+  }
+  .draft :global(del) {
+    color: var(--g-ink-2);
+    text-decoration-color: var(--g-ink);
+    text-decoration-thickness: 3px;
+  }
+  .draft :global(ins) {
+    background: linear-gradient(var(--g-ink), var(--g-ink)) 0 100% / 100% 3px no-repeat;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .signed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    margin-top: 1.3rem;
+    font-weight: 650;
+  }
+  .signed span {
+    padding-inline-start: 0.8rem;
+    border-inline-start: 8px solid var(--who);
+  }
+  @media (max-width: 60rem) {
+    .blind,
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .answers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  for (const vote of document.querySelectorAll<HTMLElement>("[data-vote]")) {
+    const answers = vote.querySelectorAll<HTMLElement>(".answer");
+    const status = vote.querySelector("[data-vote-status]");
+    for (const answer of answers) {
+      answer.querySelector("button")?.addEventListener("click", () => {
+        vote.dataset.voted = "";
+        const names: string[] = [];
+        for (const each of answers) {
+          const author = each.querySelector<HTMLElement>(".author");
+          const button = each.querySelector("button");
+          if (author && button) {
+            author.hidden = false;
+            button.hidden = true;
+            names.push(author.querySelector("span")?.textContent ?? "");
+          }
+        }
+        answer.classList.add("picked");
+        if (status) {
+          status.textContent = names.join(". ");
+        }
+      });
+    }
+  }
+</script>

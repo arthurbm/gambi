@@ -1,0 +1,210 @@
+---
+/**
+ * What the picture above means in practice: one command on someone's machine,
+ * a few lines in the app, and what comes back. Same people, same cords.
+ */
+import { Code } from "astro:components";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const href = (path: string) => (locale ? `/${locale}${path}` : path);
+
+const joinModel = `gambi participant join \\
+  --room ABC123 \\
+  --participant-id bibi \\
+  --model qwen3:8b`;
+
+const joinAgent = `gambi participant join \\
+  --room ABC123 \\
+  --participant-id arthur \\
+  --harness codex`;
+
+const callModel = `const gambi = createGambi({
+  roomCode: "ABC123",
+});
+
+const { text } = await generateText({
+  model: gambi.participant("bibi"),
+  prompt: "${t("landing.connect.modelPrompt")}",
+});`;
+
+// An excerpt: the whole program is on /how-it-works/.
+const callAgent = `await harness.send(
+  "ABC123", "arthur", session, task
+);
+
+for await (const event of events) {
+  if (event.type === "harness.artifact") {
+    show(event.files); // invite.md
+  }
+}`;
+
+const rows = [
+  { call: callModel, join: joinModel, key: "model", who: "bibi" },
+  { call: callAgent, join: joinAgent, key: "agent", who: "arthur" },
+];
+---
+
+<section class="band section connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" class="title">{t("landing.connect.title")}</h2>
+  <p class="lead">{t("landing.connect.lead")}</p>
+
+  {rows.map(({ key, who, join, call }) => (
+    <article data-who={who}>
+      <header>
+        <h3 class="sub">{t(`landing.connect.${key}.title`)}</h3>
+        <p>{t(`landing.connect.${key}.works`)}</p>
+      </header>
+      <div class="run">
+        <div class="end">
+          <h4>{t(`landing.connect.${key}.where`)}</h4>
+          <Code class="slab" code={join} lang="bash" theme="css-variables" />
+          <p class="stays">{t(`landing.connect.${key}.stays`)}</p>
+        </div>
+        <div class="cord" aria-hidden="true">
+          <svg viewBox="0 0 46 66">
+            <path class="socket" d="M14 3h18l11 14v32L32 63H14L3 49V17z"></path>
+            <circle cx="23" cy="17" r="4.6"></circle><circle cx="28" cy="33" r="4.6"></circle><circle cx="23" cy="49" r="4.6"></circle>
+          </svg>
+        </div>
+        <div class="end">
+          <h4>{t("landing.connect.app")}</h4>
+          <Code class="slab" code={call} lang="ts" theme="css-variables" />
+          <p class="back"><span>{t("landing.connect.back")}</span> <strong>{t(`landing.connect.${key}.back`)}</strong></p>
+        </div>
+      </div>
+    </article>
+  ))}
+
+  <p class="more"><a href={href("/how-it-works/")}>{t("landing.connect.more")}</a></p>
+</section>
+
+<style>
+  article {
+    margin-top: clamp(3rem, 5vw, 4.75rem);
+  }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem clamp(3.5rem, 7vw, 6.5rem);
+    align-items: baseline;
+    margin-bottom: 1.6rem;
+  }
+  header p,
+  .stays,
+  .back {
+    color: var(--g-ink-2);
+  }
+  .run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(3.5rem, 7vw, 6.5rem) minmax(0, 1fr);
+  }
+  .end {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-width: 0;
+  }
+  h4 {
+    margin: 0 0 0.6rem;
+    color: inherit;
+    font-size: 1.0625rem;
+    font-weight: 650;
+  }
+  .end :global(.slab) {
+    margin: 0;
+    padding: 1.35rem 1.4rem;
+    border: 0;
+    border-radius: var(--round);
+    background: var(--e-code-bg) !important;
+    font-family: var(--e-mono);
+    font-size: 0.9rem;
+    font-variant-ligatures: none;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  :global(:root[data-theme="dark"]) .end :global(.slab) {
+    background: #000 !important;
+  }
+  /* The end of the slab the cord goes into takes the cord's colour. */
+  .end:first-child :global(.slab) {
+    border-inline-end: 8px solid var(--who);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .end:last-child :global(.slab) {
+    border-inline-start: 8px solid var(--g-app);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .stays,
+  .back {
+    margin-top: 0.8rem;
+  }
+  .back strong {
+    color: var(--g-ink);
+    font-weight: 650;
+  }
+  .cord {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .cord::before,
+  .cord::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 4px);
+    height: 8px;
+  }
+  .cord::before {
+    inset-inline: 0 50%;
+    background: var(--who);
+  }
+  .cord::after {
+    inset-inline: 50% 0;
+    background: repeating-linear-gradient(115deg, var(--g-app) 0 9px, #ffc90a 9px 14px);
+  }
+  .cord svg {
+    position: relative;
+    z-index: 1;
+    width: 2.9rem;
+  }
+  .cord circle {
+    fill: #131417;
+  }
+  .socket {
+    fill: #fff;
+    stroke: #131417;
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+  .more {
+    margin-top: 2.75rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+  }
+  @media (max-width: 60rem) {
+    header,
+    .run {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cord {
+      height: 6.5rem;
+      margin-block: 0.6rem;
+    }
+    .cord::before,
+    .cord::after {
+      top: auto;
+      left: calc(50% - 4px);
+      width: 8px;
+      height: 50%;
+    }
+    .cord::before {
+      top: 0;
+    }
+    .cord::after {
+      bottom: 0;
+      background: repeating-linear-gradient(25deg, var(--g-app) 0 9px, #ffc90a 9px 14px);
+    }
+  }
+</style>

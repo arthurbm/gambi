@@ -1,0 +1,192 @@
+---
+title: How Gambi works
+description: See Gambi one connection at a time. Start a hub, connect Bibi's model and Arthur's agent, call both from your app, and see what stays on each computer.
+template: splash
+---
+
+import Wiring from '../../components/how/Wiring.astro';
+
+Gambi works like a power strip. People plug in the AI they already use, and your app reaches all of it through one address.
+
+In this example, Bibi shares a Qwen model and Arthur shares Codex. Your app asks one for a name and the other for a file.
+
+<Wiring lang="en" stage step={0}>
+  The finished circuit. Each step adds one piece.
+</Wiring>
+
+## 1. Start the hub
+
+<Wiring lang="en" step={1}>
+  The hub is on. Every socket is free.
+</Wiring>
+
+The **hub** is the power strip: a program that receives requests and passes them to the right person. [Install Gambi](/start/installation/) on the computer that will run your app, then start it.
+
+```bash wrap frame="none"
+gambi hub serve
+```
+
+Leave it running. In another terminal, create a **room**. A room is the group of people your app can reach, and it has a short code.
+
+```bash wrap frame="none"
+gambi room create --name "Workshop"
+```
+
+The examples use `ABC123` as the room code and `192.168.1.10` as this computer's address on the network. Replace both with yours.
+
+Use a network you trust. Anyone who can reach the hub can send requests to it.
+
+To try everything on one computer, start the hub with `gambi hub serve --host 127.0.0.1` and use `127.0.0.1` in the join commands too.
+
+## 2. Bibi connects a model
+
+<Wiring lang="en" step={2}>
+  Bibi plugs in. Her computer opens the connection.
+</Wiring>
+
+Bibi already runs Qwen in Ollama. She installs Gambi, copies the exact model name from `ollama list`, and joins the room.
+
+```bash wrap frame="none"
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi-qwen \
+  --nickname Bibi \
+  --model qwen3:8b \
+  --no-specs
+```
+
+Her computer opens a connection to the hub and keeps it open while the command runs. That connection is the **tunnel**. Requests reach Bibi through it, so Ollama can stay on `localhost`.
+
+## 3. Your app asks a question
+
+<Wiring lang="en" step={3}>
+  The question goes down the wire. The answer comes back up.
+</Wiring>
+
+Your app sends a normal OpenAI-style request to the hub. The `model` field says who should answer. Here it is `bibi-qwen`, the ID Bibi picked when joining.
+
+```bash wrap frame="none"
+curl -sS \
+  http://127.0.0.1:3000/rooms/ABC123/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "bibi-qwen",
+    "messages": [{
+      "role": "user",
+      "content": "Suggest a short name for an AI meetup."
+    }]
+  }'
+```
+
+The hub sends the question through Bibi's tunnel. Qwen answers on her computer, and the reply returns the same way. Read the text in `choices[0].message.content`.
+
+You can also ask for a model by name, or for any model that is free. See [model routing](/reference/api/#model-routing).
+
+## 4. Arthur connects an agent
+
+<Wiring lang="en" step={4}>
+  Arthur plugs in an agent that works in an empty folder.
+</Wiring>
+
+An agent can use tools and write files. The program that runs it, such as Codex or Claude Code, is called a **harness**.
+
+Arthur first [sets up Codex and its adapter](/guides/bring-your-harness/#codex), then joins with an empty folder.
+
+```bash wrap frame="none"
+mkdir gambi-workshop &&
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id arthur-codex \
+  --nickname Arthur \
+  --harness codex \
+  --workspace ./gambi-workshop \
+  --no-specs
+```
+
+Gambi starts a new Codex process with the login already on Arthur's computer. Conversations Arthur had open stay out of the room.
+
+**Keep the folder empty and free of secrets.** When a file changes, Gambi sends a copy of the whole folder, including files that were there before. The folder is only where Codex starts working. It does not lock Codex inside.
+
+## 5. Your app gets a file back
+
+<Wiring lang="en" step={5}>
+  The task goes out. A copy of the file comes back.
+</Wiring>
+
+An agent takes longer than a model and sends updates as it works, so your app opens a session and listens. Run `npm install gambi-sdk`, save this as `app.mjs`, and run `node app.mjs` with Node.js 22 or later.
+
+```js wrap frame="none"
+import { createClient } from "gambi-sdk";
+
+const client = createClient({
+  hubUrl: "http://127.0.0.1:3000",
+});
+const { harness } = client;
+const room = "ABC123";
+const agent = "arthur-codex";
+const sessionId = crypto.randomUUID();
+const signal = AbortSignal.timeout(120_000);
+const text = "Write an AI meetup invitation in invite.md.";
+let sent = false;
+let file;
+
+try {
+  await harness.openSession(room, agent, sessionId);
+  const events = harness.attach(room, agent, { signal });
+  for await (const event of events) {
+    if (!sent && event.type === "harness.connected") {
+      sent = true;
+      await harness.send(room, agent, sessionId, {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "session/prompt",
+        params: {
+          sessionId,
+          prompt: [{ type: "text", text }],
+        },
+      });
+    }
+    if (sent && event.type === "harness.artifact") {
+      file = event.files.find(f => f.path === "invite.md");
+      if (file) break;
+    }
+  }
+  if (!file) throw new Error("No invitation received");
+  console.log(file.content);
+} finally {
+  await harness.closeSession(room, agent, sessionId)
+    .finally(() => client.close());
+}
+```
+
+The app waits for `harness.connected` and sends the task once. When Codex writes `invite.md`, a copy arrives in a `harness.artifact` event and the app prints it. The example gives up after two minutes.
+
+All sessions of this agent share the same folder. A file name alone does not tell you which session wrote it, so use this folder only for the test. [Learn about sessions and files](/guides/bring-your-harness/).
+
+## 6. What stays on each computer
+
+<Wiring lang="en" step={6}>
+  Messages cross the hub. Tools and logins stay put.
+</Wiring>
+
+### Passes through the hub
+
+- **From Bibi:** the model name, the address where Ollama runs, questions, and answers.
+- **From Arthur:** session messages, events, and copies of the files in the folder.
+
+### Stays on the computer
+
+- **Bibi's:** Ollama, the Qwen model files, and any credentials set up for the provider.
+- **Arthur's:** the Codex process, its login, and the original files.
+
+Any app connected to Arthur's agent can follow all of its sessions from that moment on. Gambi does not replay what happened before.
+
+Some tools call a cloud service. Codex does. Those requests leave your network and count toward the quota of the person who shared the tool.
+
+:::caution[Only on a network you trust]
+The hub has no login. Anyone who can reach it can create rooms, use the models, and send tasks to the agents. A room password only controls who can join with a model or an agent. Do not open the hub to the internet without your own protection in front of it.
+:::
+
+To build something with this, start with the [usage patterns](/guides/patterns/) or the [SDK reference](/reference/sdk/).

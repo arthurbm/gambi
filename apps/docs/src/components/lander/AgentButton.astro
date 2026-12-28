@@ -1,0 +1,71 @@
+---
+/** One click copies the whole setup brief for the visitor's coding agent. */
+import Claude from "../../assets/lander/agent-claude.svg";
+import Cursor from "../../assets/lander/agent-cursor.svg";
+import OpenAI from "../../assets/lander/agent-openai.svg";
+import OpenCode from "../../assets/lander/agent-opencode.svg";
+import { setupPrompt } from "../../prompts";
+import Copy from "./Copy.astro";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+---
+
+<Copy class="agent-button" text={setupPrompt(locale)} label={t("landing.agent.label")} done={t("landing.agent.done")} failed={t("landing.agent.failed")}>
+  <span class="agents" aria-hidden="true">
+    <span><Claude /></span><span><OpenAI /></span><span><OpenCode /></span><span><Cursor /></span>
+  </span>
+</Copy>
+
+<style>
+  :global(.agent-button) {
+    min-height: 3.4rem;
+    padding: 0.5rem 1.15rem 0.5rem 0.8rem;
+    border: 2px dashed currentColor;
+    border-radius: var(--round);
+    background: transparent;
+    font-weight: 650;
+    transition: background-color 140ms ease;
+  }
+  :global(.agent-button:hover) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .agents {
+    display: flex;
+  }
+  .agents span {
+    display: grid;
+    place-items: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    border: 2px solid var(--agents-ring, var(--g-table));
+    border-radius: 50%;
+    background: #131417;
+    color: #fff;
+  }
+  .agents span + span {
+    margin-inline-start: -0.5rem;
+  }
+  .agents span:first-child {
+    background: #d97757;
+  }
+  .agents :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (max-width: 26rem) {
+    :global(.agent-button) {
+      gap: 0.5rem;
+      padding-inline: 0.7rem;
+      font-size: 0.98rem;
+    }
+    .agents span {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+  :global(:root[data-theme="dark"]) .agents span:not(:first-child) {
+    background: #f5f5f3;
+    color: #131417;
+  }
+</style>

@@ -1,0 +1,258 @@
+---
+/**
+ * Two ways in, side by side: the command, or the visitor's own agent. Each is
+ * one object with one action.
+ */
+import { setupPrompt } from "../../prompts";
+import soloEn from "../../assets/lander/solo-en.webp";
+import soloPt from "../../assets/lander/solo-pt.webp";
+import AgentButton from "./AgentButton.astro";
+import Copy from "./Copy.astro";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const href = (path: string) => (locale ? `/${locale}${path}` : path);
+
+const solo = locale === "pt-br" ? soloPt : soloEn;
+
+const installers = [
+  {
+    command: "curl -fsSL https://gambi.sh/install | bash",
+    id: "unix",
+    label: t("landing.start.unix"),
+  },
+  {
+    command: "irm https://gambi.sh/install.ps1 | iex",
+    id: "windows",
+    label: "Windows",
+  },
+  { command: "npm install -g gambi", id: "npm", label: "npm" },
+  { command: "bun add -g gambi", id: "bun", label: "Bun" },
+];
+const next = [
+  { href: href("/start/quickstart/"), key: "quick" },
+  { href: href("/guides/bring-your-harness/"), key: "agent" },
+  { href: href("/reference/sdk/"), key: "sdk" },
+] as const;
+---
+
+<section class="start" id="start" aria-labelledby="start-title">
+  <div class="band">
+    <div class="open">
+      <div>
+        <h2 id="start-title" class="title">{t("landing.start.title")}</h2>
+        <p class="lead">{t("landing.start.lead")}</p>
+      </div>
+      <img src={solo.src} width={solo.width} height={solo.height} alt={t("landing.start.alt")} loading="lazy" decoding="async" />
+    </div>
+
+    <div class="ways">
+      <div class="way">
+        <h3 class="sub">{t("landing.start.terminal")}</h3>
+        <fieldset class="install">
+          <legend class="sr-only">{t("landing.start.system")}</legend>
+          <div class="systems">
+            {installers.map(({ id, label }, index) => (
+              <label><input type="radio" name="system" value={id} checked={index === 0} /><span>{label}</span></label>
+            ))}
+          </div>
+          {installers.map(({ id, command }) => (
+            <div class="command" data-system={id}>
+              <code>{command}</code>
+              <Copy quiet text={command} label={t("landing.start.copy")} done={t("landing.start.copied")} failed={t("landing.start.failed")} />
+            </div>
+          ))}
+        </fieldset>
+        <ul class="next">
+          {next.map((item) => <li><a href={item.href}>{t(`landing.start.${item.key}`)}</a></li>)}
+        </ul>
+      </div>
+
+      <div class="way">
+        <h3 class="sub">{t("landing.start.agentTitle")}</h3>
+        <AgentButton />
+        <p>{t("landing.start.agentText")}</p>
+        <details id="agent-text">
+          <summary>{t("landing.start.read")}</summary>
+          <pre tabindex="0">{setupPrompt(locale)}</pre>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .start {
+    margin-top: clamp(5rem, 9vw, 8.5rem);
+    padding-block: clamp(4rem, 7.5vw, 7rem);
+    background: #ffc90a;
+    color: #131417;
+    scroll-margin-top: 0;
+    --g-table: #ffc90a;
+  }
+  .lead {
+    color: inherit !important;
+  }
+  .start .band {
+    --step: clamp(2.5rem, 4.5vw, 4rem);
+  }
+  .open {
+    display: grid;
+    grid-template-columns: 45% minmax(0, 1fr);
+    align-items: center;
+  }
+  /* The picture reaches down behind the terminal, so the cord goes into it. */
+  .open img {
+    display: block;
+    width: calc(100% + var(--gutter) + max(0px, (100vw - var(--measure)) / 2));
+    max-width: none;
+    height: auto;
+    margin-block: -2rem calc(-1 * var(--step) - 5.25rem);
+    pointer-events: none;
+  }
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 3rem clamp(2.5rem, 6vw, 6rem);
+    margin-top: var(--step);
+  }
+  .way {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+  .way > p {
+    max-width: 44ch;
+  }
+  .install {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #131417;
+    color: #fff;
+  }
+  .systems {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.6rem 0;
+  }
+  .systems label {
+    position: relative;
+    margin: 0;
+  }
+  .systems input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .systems span {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 4px solid transparent;
+    color: #b6b9c0;
+    font-weight: 600;
+  }
+  .systems label:hover span {
+    color: #fff;
+  }
+  .systems input:checked + span {
+    border-color: #ffc90a;
+    color: #fff;
+  }
+  .systems input:focus-visible + span {
+    outline: 3px solid #ffc90a;
+    outline-offset: -3px;
+  }
+  .command {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-top: 1px solid #3a3d44;
+  }
+  .install:has(input[value="unix"]:checked) [data-system="unix"],
+  .install:has(input[value="windows"]:checked) [data-system="windows"],
+  .install:has(input[value="npm"]:checked) [data-system="npm"],
+  .install:has(input[value="bun"]:checked) [data-system="bun"] {
+    display: grid;
+  }
+  .command code {
+    overflow-x: auto;
+    padding: 1.55rem 0 1.55rem 1.5rem;
+    font-family: var(--e-mono);
+    font-size: clamp(0.88rem, 1.25vw, 1.1rem);
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .command :global(.copy) {
+    height: 100%;
+    padding: 0 1.4rem;
+    border: 0;
+    border-end-end-radius: 16px;
+    background: none;
+  }
+  .command :global(.copy:hover) {
+    background: #2c2f35;
+  }
+  .command :global(.copy svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    font-weight: 650;
+  }
+  .start :focus-visible {
+    outline-color: #131417;
+  }
+  .start :global(.agents span:not(:first-child)) {
+    background: #131417 !important;
+    color: #fff !important;
+  }
+  details {
+    width: 100%;
+  }
+  summary {
+    width: fit-content;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  details pre {
+    max-height: 22rem;
+    margin-top: 1rem;
+    padding: 1.25rem;
+    overflow: auto;
+    border-radius: var(--round);
+    background: #131417;
+    color: #fff;
+    font-family: var(--e-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  @media (max-width: 60rem) {
+    .open {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .open img {
+      width: calc(100% + var(--gutter));
+      margin-block: 0 -1rem;
+      mask-image: linear-gradient(#000 78%, transparent);
+    }
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,423 @@
+---
+/**
+ * The opening: a power strip on a yellow table. Each person plugs in the AI
+ * they already use, and the app on the right fills up with what comes back.
+ *
+ * The app is real HTML, complete without JavaScript or WebGL. The canvas and
+ * the sequence come from hero.ts.
+ */
+import AgentButton from "./AgentButton.astro";
+import { people } from "./people";
+import dark from "../../assets/lander/strip-dark.webp";
+import darkNarrow from "../../assets/lander/strip-dark-narrow.webp";
+import light from "../../assets/lander/strip-light.webp";
+import lightNarrow from "../../assets/lander/strip-light-narrow.webp";
+
+const { t } = Astro.locals;
+/** Order in the app, which is not the order on the strip. */
+const pieces = ["lu", "bibi", "caio", "arthur"].map((key) => {
+  const at = people.findIndex((person) => person.key === key);
+  return { ...people[at], at };
+});
+---
+
+<noscript>
+  <style is:inline>
+    :root:not([data-theme="dark"]) .still.light,
+    :root[data-theme="dark"] .still.dark {
+      display: block !important;
+    }
+  </style>
+</noscript>
+
+<section class="hero" aria-labelledby="hero-title" data-hero data-guests={JSON.stringify(people)}>
+  <div class="stage" aria-hidden="true">
+    {[{ narrow: lightNarrow, theme: "light", wide: light }, { narrow: darkNarrow, theme: "dark", wide: dark }].map(({ theme, wide, narrow }) => (
+      <picture class:list={["still", theme]}>
+        <source media="(max-width: 52rem)" srcset={narrow.src} />
+        <img src={wide.src} alt="" loading="lazy" decoding="async" />
+      </picture>
+    ))}
+    <canvas data-strip></canvas>
+  </div>
+
+  <div class="band hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title">
+        <span>{t("landing.hero.one")}</span>
+        <span>{t("landing.hero.two")}</span>
+        <span>{t("landing.hero.three")}</span>
+      </h1>
+      <p>{t("landing.hero.lede")}</p>
+      <div class="hero-actions">
+        <a class="go" href="#start">{t("landing.hero.start")}</a>
+        <AgentButton />
+      </div>
+    </div>
+
+    <div class="app" data-app>
+      <p class="app-bar"><strong>{t("landing.app.title")}</strong><span>{t("landing.app.note")}</span></p>
+      <ul>
+        {pieces.map(({ key, at, name }) => (
+          <li data-who={key} data-piece={at} data-state="done">
+            <div class="made">
+              {key === "lu" && (
+                <svg class="art" viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t("landing.app.lu.alt")}>
+                  <path fill="#d3161c" d="M0 0h400v128H0z"></path>
+                  <circle cx="200" cy="86" r="76" fill="#ffc90a"></circle>
+                  <path fill="#131417" d="M0 104h400v24H0z"></path>
+                  <path fill="#fff" d="M154 56h92v22a46 40 0 0 1-92 0z"></path>
+                  <path fill="none" stroke="#fff" stroke-width="10" d="M244 64h12a13 13 0 0 1 0 26h-16"></path>
+                  <path fill="#fff" d="M136 112h128v8H136z"></path>
+                  <path fill="none" stroke="#131417" stroke-width="7" stroke-linejoin="round" d="m178 44 9-9-9-9 9-9m13 27 9-9-9-9 9-9m13 27 9-9-9-9 9-9"></path>
+                  <path fill="#fff" d="M32 26h44v8H32zm0 17h30v8H32zm292-17h44v8h-44zm14 17h30v8h-30z"></path>
+                </svg>
+              )}
+              {key === "bibi" && <p class="event-name">{t("landing.app.bibi")}</p>}
+              {key === "caio" && <p class="event-topic">{t("landing.app.caio")}</p>}
+              {key === "arthur" && <p class="event-text">{t("landing.app.arthur")}</p>}
+            </div>
+            <button type="button" data-toggle={at} aria-pressed="true" disabled>
+              <i aria-hidden="true"></i>
+              <span class="by">{t(`landing.app.${key}.by`)}</span>
+              <span class="asking">{t(`landing.app.${key}.asking`)}</span>
+              <span class="gone">{t("landing.app.gone", { name })}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <p class="band hint" data-hint hidden>
+    <span class="hint-mouse">{t("landing.hero.hintMouse")}</span>
+    <span class="hint-touch">{t("landing.hero.hintTouch")}</span>
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    background: var(--g-table);
+    color: var(--g-on-table);
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    touch-action: pan-y;
+  }
+  :global(.hero[data-live]) canvas {
+    opacity: 1;
+  }
+  /* The same scene as a picture, for browsers that cannot draw it. */
+  .still {
+    display: none;
+  }
+  .still img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, 90rem);
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  :global(.hero[data-still]) .still.light {
+    display: block;
+  }
+  :global(:root[data-theme="dark"] .hero[data-still]) .still.light {
+    display: none;
+  }
+  :global(:root[data-theme="dark"] .hero[data-still]) .still.dark {
+    display: block;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+    gap: clamp(2rem, 4vw, 5rem);
+    align-items: start;
+    min-height: clamp(50rem, calc(100svh - 4.5rem), 64rem);
+    padding-block: clamp(2rem, 4.5vw, 4rem) 0;
+    pointer-events: none;
+  }
+  .hero-copy > *,
+  .app {
+    pointer-events: auto;
+  }
+  .hero-copy,
+  .app {
+    position: relative;
+    z-index: 1;
+  }
+  h1 {
+    color: inherit;
+    font-size: clamp(2.7rem, 5.5vw, 5.75rem);
+    font-weight: 720;
+    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  h1 span {
+    display: block;
+  }
+  .hero-copy > p {
+    max-width: 42ch;
+    margin-top: 1.6rem;
+    font-size: clamp(1.12rem, 1.45vw, 1.35rem);
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.9rem;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.4rem;
+    padding: 0 1.6rem;
+    border-radius: var(--round);
+    background: var(--g-button);
+    color: var(--g-button-ink) !important;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform 140ms var(--ease-out);
+  }
+  .go:active {
+    transform: scale(0.97);
+  }
+
+  /* ---------- the app ---------- */
+  .app {
+    border: 3px solid #131417;
+    border-radius: 16px;
+    background: #fff;
+    color: #131417;
+    box-shadow: 0 7px 0 #131417;
+  }
+  :global(:root[data-theme="dark"]) .app {
+    box-shadow: 0 0 0 1px #4a4e56;
+  }
+  .app-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1.1rem 0.75rem;
+    border-bottom: 3px solid #131417;
+    font-size: 0.95rem;
+  }
+  .app-bar span {
+    text-align: end;
+  }
+  .app-bar strong {
+    white-space: nowrap;
+    font-size: 1.1rem;
+    font-weight: 720;
+    font-variation-settings: "wdth" 114;
+    letter-spacing: -0.01em;
+  }
+  li {
+    --g-bibi: #d3161c;
+    --g-arthur: #0f78c8;
+    --g-lu: #1b1c1f;
+    --g-caio: #e85d04;
+    display: grid;
+    padding: 0 1.1rem 0.7rem;
+  }
+  li:first-child {
+    padding: 0 0 0.7rem;
+  }
+  li:first-child button {
+    margin-inline: 1.1rem;
+  }
+  .made {
+    position: relative;
+    display: grid;
+    align-items: center;
+  }
+  .art {
+    display: block;
+    width: 100%;
+    height: 7rem;
+  }
+  .event-name {
+    font-size: 2.15rem;
+    font-weight: 720;
+    font-variation-settings: "wdth" 116;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+  .event-topic {
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .event-text {
+    line-height: 1.4;
+  }
+  li button {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    margin-top: 0.3rem;
+    padding: 0.12rem 0;
+    border: 0;
+    background: none;
+    font-size: 0.88rem;
+    text-align: start;
+  }
+  li button:disabled {
+    color: inherit;
+    cursor: default;
+  }
+  li button > span {
+    grid-area: 1 / 2;
+  }
+  li button:enabled:hover .by {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  /* The socket outline, in the cord's colour while someone is plugged in. */
+  li i {
+    width: 0.72rem;
+    height: 1.05rem;
+    background: var(--who);
+    clip-path: polygon(28% 0, 72% 0, 100% 22%, 100% 78%, 72% 100%, 28% 100%, 0 78%, 0 22%);
+  }
+  .asking,
+  .gone {
+    visibility: hidden;
+  }
+  /* While nothing has arrived, the piece's place is marked on the page. */
+  .made::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px dashed #9a9ea6;
+    border-radius: 6px;
+    opacity: 0;
+  }
+  li:first-child .made::after {
+    inset: 0.7rem 1.1rem 0.2rem;
+  }
+  li:not([data-state="done"]) .made::after {
+    opacity: 1;
+  }
+  .made > :global(*) {
+    transition: clip-path 480ms var(--ease-out);
+    clip-path: inset(-10% 0 -10% 0);
+  }
+  li:not([data-state="done"]) .made > :global(*) {
+    clip-path: inset(-10% 100% -10% 0);
+    transition-duration: 1ms;
+  }
+  li:not([data-state="done"]) .by {
+    visibility: hidden;
+  }
+  li[data-state="asking"] .asking,
+  li[data-state="empty"] .gone {
+    visibility: visible;
+  }
+  li[data-state="empty"] i {
+    background: #a4a8af;
+  }
+  li[data-state="asking"] i {
+    animation: wait 420ms steps(2, jump-none) infinite alternate;
+  }
+  @keyframes wait {
+    to {
+      opacity: 0.2;
+    }
+  }
+
+  .hint {
+    position: absolute;
+    right: 0;
+    bottom: 1.4rem;
+    left: 0;
+    z-index: 1;
+    font-weight: 600;
+    text-align: end;
+    pointer-events: none;
+  }
+  .hint-touch {
+    display: none;
+  }
+  @media (hover: none) {
+    .hint-mouse {
+      display: none;
+    }
+    .hint-touch {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 68rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 21rem);
+    }
+  }
+  @media (max-width: 52rem) {
+    .hero-grid {
+      display: block;
+      min-height: 0;
+      padding-bottom: 4.75rem;
+    }
+    /* Text, then the strip, then the app the cord runs down into. */
+    .stage {
+      top: var(--stage-top, 24rem);
+      bottom: auto;
+      height: 36rem;
+    }
+    .still img {
+      top: 0;
+      bottom: auto;
+      width: 100%;
+    }
+    .app {
+      margin-top: 33rem;
+      max-width: 26rem;
+      margin-inline: auto;
+    }
+    .hint {
+      bottom: 1rem;
+      text-align: center;
+    }
+  }
+  @media (max-width: 34rem) {
+    .app-bar {
+      font-size: 0.82rem;
+    }
+    .hint {
+      font-size: 0.95rem;
+    }
+    .hero-actions > :global(*) {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  import { startHero } from "./hero";
+
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (hero) {
+    startHero(hero);
+  }
+</script>
