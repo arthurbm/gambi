@@ -1,0 +1,345 @@
+---
+/**
+ * Who does what. Each person connects an AI, the strip carries requests and
+ * answers, and the app asks in plain words. Same people and cords as above.
+ * The commands are one click away; the code lives on /how-it-works/.
+ */
+import { Code } from "astro:components";
+
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const href = (path: string) => (locale ? `/${locale}${path}` : path);
+
+const join = (id: string, ...share: string[]) => `gambi participant join \\
+  --hub http://192.168.1.10:3000 \\
+  --room ABC123 \\
+  --participant-id ${id} \\
+  ${share.join(" \\\n  ")} \\
+  --no-specs`;
+
+const rows = [
+  { command: join("bibi", "--model qwen3:8b"), key: "model", who: "bibi" },
+  {
+    // A new folder: the agent's files can be shared with the room.
+    command: `mkdir gambi-workshop &&
+${join("arthur", "--harness codex", "--workspace ./gambi-workshop")}`,
+    key: "agent",
+    who: "arthur",
+  },
+];
+---
+
+<section class="band section connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" class="title">{t("landing.connect.title")}</h2>
+  <p class="lead">{t("landing.connect.lead")}</p>
+
+  {rows.map(({ key, who, command }) => (
+    <article data-who={who} data-exchange>
+      <div class="person">
+        <h3 class="sub">{t(`landing.connect.${key}.title`)}</h3>
+        <p>{t(`landing.connect.${key}.text`)}</p>
+        <p class="works">{t(`landing.connect.${key}.works`)}</p>
+        <details>
+          <summary>{t("landing.connect.command")}</summary>
+          <Code class="slab" code={command} lang="bash" theme="css-variables" />
+        </details>
+      </div>
+
+      <div class="gambi">
+        <span class="light" aria-hidden="true"></span>
+        <p class="takes">{t("landing.connect.takes")}</p>
+        <div class="box">
+          <svg viewBox="0 0 46 66" aria-hidden="true">
+            <path d="M14 3h18l11 14v32L32 63H14L3 49V17z"></path>
+            <circle cx="23" cy="17" r="4.6"></circle><circle cx="28" cy="33" r="4.6"></circle><circle cx="23" cy="49" r="4.6"></circle>
+          </svg>
+          <strong translate="no">gambi</strong>
+        </div>
+        <p class="brings">{t("landing.connect.brings")}</p>
+      </div>
+
+      <div class="yours">
+        <h4>{t("landing.connect.asks")}</h4>
+        <p class="ask">{t(`landing.connect.${key}.ask`)}</p>
+        <h4>{t("landing.connect.back")}</h4>
+        <p class:list={["got", { file: key === "agent" }]}>
+          {key === "agent" && (
+            <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 2h13l7 7v19H2z"></path><path d="M14 2v8h8M7 16h10M7 21h7"></path></svg>
+          )}
+          <span>{t(`landing.connect.${key}.back`)}</span>
+        </p>
+      </div>
+    </article>
+  ))}
+
+  <p class="tech">{t("landing.connect.tech")} <a href={href("/how-it-works/")}>{t("landing.connect.more")}</a></p>
+</section>
+
+<style>
+  .title {
+    max-width: 24ch;
+  }
+  article {
+    --cord: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 21vw, 18rem) minmax(0, 1fr);
+    margin-top: clamp(2.5rem, 4.5vw, 4rem);
+  }
+  article + article {
+    margin-top: 1.75rem;
+  }
+  .person,
+  .yours {
+    padding: clamp(1.4rem, 2.4vw, 2.2rem);
+    border: 3px solid var(--g-frame);
+    border-radius: 16px;
+    background: var(--g-sheet);
+  }
+  .person {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    border-color: var(--who);
+  }
+  .yours {
+    border-color: var(--g-app);
+  }
+  .works {
+    color: var(--g-ink-2);
+  }
+  details {
+    min-width: 0;
+    margin-top: 0.4rem;
+  }
+  summary {
+    width: fit-content;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  details :global(.slab) {
+    margin: 0.9rem 0 0;
+    padding: 1.1rem 1.2rem;
+    border-radius: 10px;
+    background: var(--e-code-bg) !important;
+    font-family: var(--e-mono);
+    font-size: 0.86rem;
+    font-variant-ligatures: none;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+  h4 {
+    color: var(--g-ink-2);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .ask {
+    margin-block: 0.35rem 1.5rem;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .got {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.35rem;
+    font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+    font-weight: 720;
+    font-variation-settings: "wdth" 116;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .got svg {
+    flex: none;
+    height: 1.05em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- the middle ---------- */
+  .gambi {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    font-weight: 600;
+    text-align: center;
+  }
+  .gambi::before,
+  .gambi::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - var(--cord) / 2);
+    height: var(--cord);
+  }
+  .gambi::before {
+    inset-inline: 0 50%;
+    background: var(--who);
+  }
+  .gambi::after {
+    inset-inline: 50% 0;
+    background: repeating-linear-gradient(115deg, var(--g-app) 0 11px, #ffc90a 11px 18px);
+  }
+  .gambi p {
+    padding-block: 0.7rem;
+  }
+  .takes {
+    align-self: end;
+  }
+  .brings {
+    align-self: start;
+  }
+  .box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.65rem;
+    border: 3px solid #131417;
+    border-radius: 14px;
+    background: #fff;
+    color: #131417;
+  }
+  .box svg {
+    width: 1.9rem;
+    fill: #131417;
+  }
+  .box path {
+    fill: none;
+    stroke: #131417;
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+  .box strong {
+    font-size: 1.35rem;
+    font-weight: 780;
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.055em;
+  }
+
+  /* The request goes left, the answer comes back right. Once per row. */
+  .light {
+    position: absolute;
+    top: calc(50% - 11px);
+    left: calc(100% - 11px);
+    width: 22px;
+    height: 22px;
+    border: 3px solid #131417;
+    border-radius: 50%;
+    background: #ffc90a;
+    opacity: 0;
+  }
+  article:global([data-run="1"]) .light {
+    animation: trip 2600ms var(--ease-in-out) 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    article:global([data-run="0"]) .got > *,
+    article:global([data-run="1"]) .got > * {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    article:global([data-run="1"]) .got > * {
+      animation: arrive 460ms var(--ease-out) 2500ms forwards;
+    }
+  }
+  @keyframes trip {
+    0% {
+      left: calc(100% - 11px);
+      opacity: 0;
+    }
+    6% {
+      opacity: 1;
+    }
+    40%,
+    56% {
+      left: -11px;
+    }
+    94% {
+      opacity: 1;
+    }
+    100% {
+      left: calc(100% - 11px);
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  .tech {
+    max-width: 74ch;
+    margin-top: 2rem;
+    color: var(--g-ink-2);
+    text-wrap: pretty;
+  }
+  .tech a {
+    color: var(--g-ink);
+    font-weight: 650;
+  }
+
+  @media (max-width: 60rem) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    article + article {
+      margin-top: 3.5rem;
+    }
+    .gambi {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block: 2.1rem;
+    }
+    .gambi::before,
+    .gambi::after {
+      top: auto;
+      left: calc(50% - var(--cord) / 2);
+      width: var(--cord);
+      height: 50%;
+    }
+    .gambi::before {
+      top: 0;
+    }
+    .gambi::after {
+      bottom: 0;
+      background: repeating-linear-gradient(25deg, var(--g-app) 0 11px, #ffc90a 11px 18px);
+    }
+    .gambi p {
+      align-self: center;
+      padding: 0;
+    }
+    .light {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const rows = document.querySelectorAll<HTMLElement>("[data-exchange]");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (isIntersecting) {
+            seen.unobserve(target);
+            (target as HTMLElement).dataset.run = "1";
+          }
+        }
+      },
+      { threshold: 0.55 }
+    );
+    for (const row of rows) {
+      row.dataset.run = "0";
+      seen.observe(row);
+    }
+  }
+</script>

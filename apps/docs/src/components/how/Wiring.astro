@@ -1,0 +1,264 @@
+---
+/**
+ * The power strip from the landing as a flat wiring diagram.
+ *
+ * `stage` renders every state at once: CSS shows the one named by `data-step`,
+ * and the script below moves it as the reader scrolls. Without `stage` it
+ * renders only its own step, so the page reads the same with no JavaScript.
+ * The slot is the caption, which is also what the Markdown export keeps.
+ */
+import "../../styles/how.css";
+import { copy, type Lang } from "./copy";
+
+interface Props {
+  lang: Lang;
+  stage?: boolean;
+  step: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+const { lang, stage = false, step } = Astro.props;
+const t = copy[lang];
+
+const has = (...steps: number[]) => stage || steps.includes(step);
+const on = (...steps: number[]) => ({ "data-in": steps.join(" ") });
+
+const HOLES = [
+  [0, -17],
+  [6, 0],
+  [0, 17],
+];
+const HEX = "M23 -21V21L10 36H-10L-23 21V-21L-10 -36H10Z";
+const GRIP = "M9 -11V11L4 19H-4L-9 11V-11L-4 -19H4Z";
+const SOCKETS = [62, 142, 222, 302, 382];
+const FILE = "M0 0H19L30 11V38H0Z M19 0V11H30";
+const FOLDER = "M0 5V32H40V5H20L15 0H0Z";
+
+/** Cords start at the machine, because the machine opens the connection. */
+const people = [
+  {
+    box: { width: 275, x: 10 },
+    cord: "M62 480V306",
+    key: "bibi",
+    live: "2 3",
+    name: "Bibi",
+    plugged: [0, 2, 3, 4, 5, 6],
+    route: "M548 164V342Q548 358 532 358H74Q62 358 62 370V480",
+    socket: 62,
+    unplugged: [1],
+  },
+  {
+    box: { width: 275, x: 315 },
+    cord: "M440 480V426Q440 410 424 410H158Q142 410 142 394V306",
+    key: "arthur",
+    live: "4 5",
+    name: "Arthur",
+    plugged: [0, 4, 5, 6],
+    route:
+      "M548 164V342Q548 358 532 358H154Q142 358 142 370V394Q142 410 158 410H424Q440 410 440 426V480",
+    socket: 142,
+    unplugged: [1, 2, 3],
+  },
+];
+const APP_WIRE = "M548 164V342Q548 358 532 358H514";
+---
+
+<figure
+  class:list={["how-figure", "not-content", stage ? "how-stage" : "how-inset"]}
+  data-pagefind-ignore={stage ? true : undefined}
+>
+  <div class="how-drawing">
+    <svg
+      viewBox="0 0 600 626"
+      data-step={step}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* Your app */}
+      {has(1, 2) && (
+        <g {...on(1, 2)}>
+          <rect class="ghost" x="300" y="14" width="290" height="150" rx="10" />
+          <text class="name" x="320" y="54">{t.app}</text>
+        </g>
+      )}
+      {has(0, 3, 4, 5, 6) && (
+        <g {...on(0, 3, 4, 5, 6)}>
+          <g class="cord app" data-live="3 5">
+            <path pathLength="1" d={APP_WIRE} />
+            <path class="stripe" d={APP_WIRE} />
+          </g>
+          <rect class="box app" x="300" y="14" width="290" height="150" rx="10" />
+          <text class="name app" x="320" y="54">{t.app}</text>
+        </g>
+      )}
+      {has(0, 4, 6) && (
+        <g {...on(0, 4, 6)}>
+          <text x="320" y="92">{t.address}</text>
+          <text class="result" x="320" y="130">127.0.0.1:3000</text>
+        </g>
+      )}
+      {has(3) && (
+        <g {...on(3)}>
+          <text x="320" y="92">{t.question}</text>
+          <text class="result back" x="320" y="134">{t.answer}</text>
+          <text class="label end" x="502" y="196">{t.questionLabel}</text>
+          <path class="tip" d="M510 184H526L518 197Z" />
+          <g class="back">
+            <text class="label end" x="502" y="224">{t.answerLabel}</text>
+            <path class="tip" d="M510 224H526L518 211Z" />
+          </g>
+        </g>
+      )}
+      {has(5) && (
+        <g {...on(5)}>
+          <g class="back">
+            <path class="file" transform="translate(320 84)" d={FILE} />
+            <text class="result" x="364" y="112">invite.md</text>
+          </g>
+          <text class="label end" x="502" y="196">{t.taskLabel}</text>
+          <path class="tip" d="M510 184H526L518 197Z" />
+          <g class="back">
+            <text class="label end" x="502" y="224">{t.fileLabel}</text>
+            <path class="tip" d="M510 224H526L518 211Z" />
+          </g>
+        </g>
+      )}
+
+      {/* The hub */}
+      <path class="measure" d="M39 246H405M39 238V254M405 238V254" />
+      <text class="label" x="38" y="230">{t.room}</text>
+      <rect class="hub" x="10" y="262" width="506" height="114" rx="20" />
+      {has(0, 2, 3, 4, 5, 6) && (
+        <path {...on(0, 2, 3, 4, 5, 6)} class="bus" d="M62 358H514" />
+      )}
+      {SOCKETS.map((x) => (
+        <g transform={`translate(${x} 308) scale(0.9)`}>
+          <path class="socket" d={HEX} />
+          {HOLES.map(([cx, cy]) => (
+            <circle class="hole" cx={cx} cy={cy} r="4.5" />
+          ))}
+          <circle class="led" cx="36" cy="30" r="5" />
+        </g>
+      ))}
+      <rect class="switch" x="444" y="276" width="42" height="34" rx="4" />
+      <path class="switch-mark" d="M465 285V301" />
+      <text class="hub-name" x="465" y="343">hub</text>
+
+      {/* Each person's computer */}
+      {people.map((p) => (
+        <>
+          {has(...p.unplugged) && (
+            <g {...on(...p.unplugged)}>
+              <rect class="ghost" x={p.box.x} y="480" width={p.box.width} height="136" rx="10" />
+              <text class="name" x={p.box.x + 20} y="520">{p.name}</text>
+            </g>
+          )}
+          {has(...p.plugged) && (
+            <g {...on(...p.plugged)}>
+              <g class={`cord ${p.key}`} data-live={p.live}>
+                <path pathLength="1" d={p.cord} />
+              </g>
+              <circle class="node" cx={p.socket} cy="358" r="8" />
+              <g class={`plug ${p.key}`} transform={`translate(${p.socket} 308) scale(0.9)`}>
+                <path d={HEX} />
+                <path class="grip" d={GRIP} />
+                <circle class="led lit" cx="36" cy="30" r="5" />
+              </g>
+              <rect
+                class={`box ${p.key}`}
+                x={p.box.x}
+                y="480"
+                width={p.box.width}
+                height="136"
+                rx="10"
+              />
+              <text class={`name ${p.key}`} x={p.box.x + 20} y="520">{p.name}</text>
+            </g>
+          )}
+        </>
+      ))}
+      {has(0, 2, 3, 4, 5) && (
+        <g {...on(0, 2, 3, 4, 5)}>
+          <text class="tool" x="30" y="558">Qwen</text>
+          <text x="30" y="590">{t.viaOllama}</text>
+        </g>
+      )}
+      {has(0, 4, 5) && (
+        <text {...on(0, 4, 5)} class="tool" x="335" y="558">Codex</text>
+      )}
+      {has(0) && <text {...on(0)} x="335" y="590">{t.ownLogin}</text>}
+      {has(4) && (
+        <g {...on(4)}>
+          <path class="file" transform="translate(335 570)" d={FOLDER} />
+          <text x="388" y="594">{t.emptyFolder}</text>
+        </g>
+      )}
+      {has(5) && (
+        <g {...on(5)}>
+          <path class="file" transform="translate(335 570)" d={FOLDER} />
+          <text class="back" x="388" y="594">invite.md</text>
+        </g>
+      )}
+
+      {/* What the cords are, and what they carry */}
+      {has(2, 3) && (
+        <text {...on(2, 3)} class="label" x="82" y="438">{t.tunnel}</text>
+      )}
+      {has(2) && <text {...on(2)} x="82" y="463">{t.openedByBibi}</text>}
+      {has(4, 5) && (
+        <text {...on(4, 5)} class="label end" x="422" y="438">{t.tunnel}</text>
+      )}
+      {has(4) && (
+        <text {...on(4)} class="end" x="422" y="463">{t.openedByArthur}</text>
+      )}
+      {has(6) && (
+        <g {...on(6)}>
+          <text class="label" x="82" y="438">{t.bibiSends[0]}</text>
+          <text class="label" x="82" y="463">{t.bibiSends[1]}</text>
+          <text class="label end" x="422" y="438">{t.arthurSends[0]}</text>
+          <text class="label end" x="422" y="463">{t.arthurSends[1]}</text>
+          {[
+            { key: "bibi", lines: t.bibiKeeps, name: "Bibi", x: 10 },
+            { key: "arthur", lines: t.arthurKeeps, name: "Arthur", x: 315 },
+          ].map((m) => (
+            <g class={`closed ${m.key}`}>
+              <rect x={m.x} y="480" width="275" height="136" rx="10" />
+              <text class="name" x={m.x + 20} y="520">{m.name}</text>
+              <text class="end" x={m.x + 257} y="520">{t.staysHere}</text>
+              <text x={m.x + 20} y="558">{m.lines[0]}</text>
+              <text x={m.x + 20} y="590">{m.lines[1]}</text>
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* What travels; drawn only while it moves */}
+      {has(3, 5) && (
+        <g class="travel">
+          {people
+            .filter((p) => has(p.key === "bibi" ? 3 : 5))
+            .map((p) => (
+              <path data-route={p.key} fill="none" d={p.route} />
+            ))}
+          <circle data-parcel="ask" class="parcel app" r="13" />
+          {has(3) && (
+            <circle data-parcel="answer" class="parcel bibi" r="13" />
+          )}
+          {has(5) && (
+            <g data-parcel="file">
+              <path class="file" transform="translate(-15 -19)" d={FILE} />
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+    <figcaption><slot /></figcaption>
+  </div>
+</figure>
+
+{
+  stage && (
+    <script>
+      import "./motion";
+    </script>
+  )
+}

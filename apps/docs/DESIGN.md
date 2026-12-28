@@ -1,6 +1,6 @@
 ---
 name: Gambi
-description: A collider event display for a hub that many people's agents and models dial into.
+description: A Brazilian power strip on a yellow table. People plug in the AI they already use, and your app fills up with what comes back.
 colors:
   ground: "#f1f3f5"
   panel: "#e8ecf0"
@@ -36,6 +36,7 @@ colors:
   line-2-dark: "rgb(236 238 241 / 0.2)"
   steel-dark: "#56626f"
   model-dark: "#f2cf3a"
+  model-strong-dark: "#f2cf3a"
   harness-dark: "#4fd1e8"
   stop-dark: "#ef5a44"
   hub-dark: "#e7ecf3"
@@ -49,456 +50,398 @@ colors:
   syntax-constant: "#b9c7ff"
   syntax-comment: "#858d99"
   syntax-punctuation: "#a7b0bc"
+  g-table: "#ffc90a"
+  g-on-table: "#131417"
+  g-ground: "#ffffff"
+  g-ink: "#131417"
+  g-ink-2: "#44474e"
+  g-line: "#d5d7db"
+  g-line-strong: "#131417"
+  g-frame: "#131417"
+  g-start: "#ffc90a"
+  g-on-start: "#131417"
+  g-sheet: "#ffffff"
+  g-bibi: "#d3161c"
+  g-arthur: "#0f78c8"
+  g-lu: "#1b1c1f"
+  g-caio: "#e85d04"
+  g-app: "#14803a"
+  g-button: "#131417"
+  g-button-ink: "#ffffff"
+  g-quiet: "#131417"
+  g-quiet-ink: "#ffffff"
+  g-quiet-line: "#131417"
+  g-table-dark: "#131417"
+  g-on-table-dark: "#f5f5f3"
+  g-ground-dark: "#131417"
+  g-ink-dark: "#f5f5f3"
+  g-ink-2-dark: "#b6b9c0"
+  g-line-dark: "#34373d"
+  g-line-strong-dark: "#7b818c"
+  g-frame-dark: "#646a75"
+  g-start-dark: "#1d1f23"
+  g-on-start-dark: "#f5f5f3"
+  g-sheet-dark: "#1d1f23"
+  g-bibi-dark: "#ff4b45"
+  g-arthur-dark: "#3ba7f5"
+  g-lu-dark: "#f0efe9"
+  g-caio-dark: "#ff8a2b"
+  g-app-dark: "#35c76a"
+  g-button-dark: "#ffc90a"
+  g-button-ink-dark: "#131417"
+  g-quiet-dark: "#2b2e34"
+  g-quiet-ink-dark: "#f5f5f3"
+  g-quiet-line-dark: "#868c97"
 typography:
+  wordmark:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "1.55rem"
+    fontWeight: 780
+    lineHeight: 1
+    letterSpacing: "-0.055em"
+    fontVariation: "'wdth' 125"
   display:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.3rem, 3.7vw, 3.75rem)"
-    fontWeight: 680
-    lineHeight: 1.02
-    letterSpacing: "-0.03em"
-    fontVariation: "'wdth' 108"
-  headline:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.9rem, 3.6vw, 3rem)"
-    fontWeight: 650
-    lineHeight: 1.04
-    letterSpacing: "-0.025em"
-    fontVariation: "'wdth' 116"
+    fontSize: "clamp(2.7rem, 5.5vw, 5.75rem)"
+    fontWeight: 720
+    lineHeight: 0.95
+    letterSpacing: "-0.045em"
+    fontVariation: "'wdth' 118"
   title:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.45rem"
-    fontWeight: 680
-    letterSpacing: "-0.015em"
-    fontVariation: "'wdth' 110"
-  title-sm:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.08rem"
+    fontSize: "clamp(2.1rem, 4.3vw, 4rem)"
     fontWeight: 700
-    lineHeight: 1.3
-    fontVariation: "'wdth' 110"
-  lede:
+    lineHeight: 1
+    letterSpacing: "-0.035em"
+    fontVariation: "'wdth' 116"
+  sub:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(1.08rem, 1.35vw, 1.24rem)"
+    fontSize: "clamp(1.3rem, 1.9vw, 1.7rem)"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
+    fontVariation: "'wdth' 112"
+  lead:
+    fontFamily: "Archivo Variable, system-ui, sans-serif"
+    fontSize: "clamp(1.1rem, 1.4vw, 1.3rem)"
     fontWeight: 400
-    lineHeight: 1.55
-    fontVariation: "'wdth' 100"
+    lineHeight: 1.5
   body:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
-    lineHeight: 1.55
-    fontVariation: "'wdth' 100"
-  button:
+    lineHeight: 1.5
+  tape:
+    fontFamily: "Covered By Your Grace, cursive"
+  docs-title:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "0.98rem"
-    fontWeight: 600
-    fontVariation: "'wdth' 100"
-  control:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "0.85rem"
     fontWeight: 650
-    fontFeature: "'tnum'"
-    fontVariation: "'wdth' 90"
-  label:
+    lineHeight: 1.06
+    letterSpacing: "-0.025em"
+    fontVariation: "'wdth' 112"
+  docs-label:
     fontFamily: "Archivo Variable, system-ui, sans-serif"
     fontSize: "0.78rem"
     fontWeight: 700
     letterSpacing: "0.09em"
     fontVariation: "'wdth' 80"
-  pinned-name:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(0.8rem, 2.7cqi, 1rem)"
-    fontWeight: 700
-    lineHeight: 1.15
-    fontVariation: "'wdth' 104"
-  pinned-offer:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "clamp(0.68rem, 2cqi, 0.8rem)"
-    fontWeight: 600
-    lineHeight: 1.2
-    fontFeature: "'tnum'"
-    fontVariation: "'wdth' 76"
-  readout:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 650
-    lineHeight: 1.1
-    fontFeature: "'tnum'"
-  wordmark:
-    fontFamily: "Archivo Variable, system-ui, sans-serif"
-    fontSize: "1.15rem"
-    fontWeight: 700
-    letterSpacing: "-0.01em"
-    fontVariation: "'wdth' 118"
   mono:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
-    fontSize: "0.92rem"
-    fontWeight: 400
-    fontFeature: "'liga' 0, 'calt' 0"
-  mono-code:
     fontFamily: "JetBrains Mono Variable, ui-monospace, monospace"
     fontSize: "0.86rem"
     fontWeight: 400
     lineHeight: 1.65
+    fontFeature: "'liga' 0, 'calt' 0"
 rounded:
-  mark: "2px"
   sm: "4px"
-  label: "6px"
-  tab: "8px"
-  md: "10px"
-  lg: "12px"
-  xl: "14px"
-  pill: "999px"
+  docs-link: "6px"
+  small-button: "10px"
+  md: "12px"
+  panel: "16px"
 spacing:
-  gutter: "clamp(1rem, 4vw, 3.5rem)"
-  measure: "84rem"
-  section: "clamp(4.5rem, 10vw, 8rem)"
-  columns: "clamp(2rem, 5vw, 4.5rem)"
-  figure: "2.4rem"
-  lead: "1.1rem"
-  row: "1rem"
-  inline: "0.75rem"
+  gutter: "clamp(1.25rem, 4.2vw, 4rem)"
+  measure: "88rem"
+  section: "clamp(4.5rem, 9vw, 8.5rem)"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
-    typography: "{typography.button}"
+    backgroundColor: "{colors.g-button}"
+    textColor: "{colors.g-button-ink}"
     rounded: "{rounded.md}"
-    padding: "0 1.3rem"
-    height: "2.9rem"
+    padding: "0 1.6rem"
+    height: "3.4rem"
   button-primary-dark:
-    backgroundColor: "{colors.primary-dark}"
-    textColor: "{colors.primary-ink-dark}"
-    typography: "{typography.button}"
+    backgroundColor: "{colors.g-button-dark}"
+    textColor: "{colors.g-button-ink-dark}"
     rounded: "{rounded.md}"
-    padding: "0 1.3rem"
-    height: "2.9rem"
-  button-text:
-    textColor: "{colors.ink-2}"
-    typography: "{typography.button}"
-  command-copy:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink}"
+    padding: "0 1.6rem"
+    height: "3.4rem"
+  agent-button:
+    backgroundColor: "transparent"
+    textColor: "{colors.g-on-table}"
+    rounded: "{rounded.md}"
+    padding: "0.5rem 1.15rem 0.5rem 0.8rem"
+    height: "3.4rem"
+  quiet-button:
+    backgroundColor: "{colors.g-quiet}"
+    textColor: "{colors.g-quiet-ink}"
+    rounded: "{rounded.small-button}"
+    padding: "0 1.2rem"
+    height: "3rem"
+  app-panel:
+    backgroundColor: "#ffffff"
+    textColor: "#131417"
+    rounded: "{rounded.panel}"
+  app-panel-dark:
+    backgroundColor: "#ebecee"
+    textColor: "#131417"
+    rounded: "{rounded.panel}"
+  install-block:
+    backgroundColor: "#131417"
+    textColor: "#ffffff"
+    rounded: "{rounded.panel}"
+  code-slab:
+    backgroundColor: "{colors.code-bg}"
+    textColor: "{colors.code-ink}"
     typography: "{typography.mono}"
-    rounded: "{rounded.md}"
-    padding: "0.85rem 1rem"
-  mode-switch:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink-3}"
-    typography: "{typography.control}"
-    rounded: "{rounded.pill}"
-    padding: "3px"
-  mode-switch-active:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
-    typography: "{typography.control}"
-    rounded: "{rounded.pill}"
-    padding: "0.38rem 0.85rem"
-  mode-switch-active-dark:
-    backgroundColor: "{colors.primary-dark}"
-    textColor: "{colors.primary-ink-dark}"
-    typography: "{typography.control}"
-    rounded: "{rounded.pill}"
-    padding: "0.38rem 0.85rem"
-  hub-core:
-    backgroundColor: "{colors.hub}"
-    textColor: "{colors.hub-ink}"
-    rounded: "{rounded.pill}"
-  person-label:
-    textColor: "{colors.ink}"
-    typography: "{typography.pinned-name}"
-    rounded: "{rounded.label}"
-    padding: "0.2rem 0.35rem"
-  tag:
-    textColor: "{colors.ink-3}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "0.1rem 0.45rem"
-  example-tab:
-    textColor: "{colors.ink-3}"
-    rounded: "{rounded.tab}"
-    padding: "0.65rem 0.9rem"
-  example-tab-selected:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tab}"
-    padding: "0.65rem 0.9rem"
-  event-log:
-    backgroundColor: "{colors.code-bg}"
-    textColor: "{colors.code-ink}"
-    rounded: "{rounded.lg}"
-    padding: "0.9rem 1rem"
-    height: "17rem"
-  code-tabs:
-    backgroundColor: "{colors.code-bg}"
-    textColor: "{colors.code-ink}"
-    typography: "{typography.mono-code}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.small-button}"
     padding: "1.1rem 1.2rem"
-  ledger:
-    backgroundColor: "{colors.sheet}"
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.xl}"
-    padding: "0.95rem 1.2rem"
-  warning:
-    textColor: "{colors.stop}"
-    rounded: "{rounded.lg}"
-    padding: "1rem 1.2rem"
-  doc-link:
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    padding: "0.85rem 0"
 ---
 
 # Design System: Gambi
 
 ## Overview
 
-**Creative North Star: "The Event Display"**
+**The object: a power strip.** The landing is built around one real thing, a Brazilian power strip ("filtro de linha") with NBR 14136 sockets, rendered live in three.js on a solid table. The table is yellow in light and near-black in dark. The strip is the hub. Each person's AI is a plug with its own cord colour and that person's name in marker on masking tape. The green-and-yellow earth wire runs from the strip into "Your app", an HTML panel that fills up with what each AI returns. Pull a plug and that person's answer stays, greyed. Plug it back in and a new one arrives.
 
-The Gambi landing reads as a particle detector's event display: one session frozen at one instant, with each person's track arriving at the hub from the outer ring. Concentric rings carry the meaning. The thick outer band is the people's machines, the dotted rings inside it are the tunnels, and the filled disc at the centre is the hub. Your app sits outside the rings and reaches them through the hub. Color is reserved for tracks and stops. Signal yellow marks a model, cyan marks an agent (a harness), and red appears only where something stays behind on its owner's machine.
+The same people and cords carry on through the page, and "How it works" draws the same strip as a flat wiring diagram. A visitor learns one picture.
 
-Two themes share one display. Graphite is the detector hall: a near-black ground with no glow. Paper is the same display printed: a cool off-white ground with darker inks and the same roles. Code panels and the event log stay on a dark slab in both themes.
+**Gambiarra is ingenuity here, and it is treated seriously.** The strip is a well-made object, lit and drawn with care. It is not a joke, a cartoon, or a tropical postcard.
 
-Surfaces are flat and drawn with hairlines. One variable family, Archivo, covers all reading text, and its width axis does the work a second typeface would: expanded for headlines and names, condensed for labels pinned to the display. Mono appears only for literal text a reader could type or receive. Each section is one figure with its explanation beside or under it, so density stays moderate and the figure carries the argument.
+There are two surfaces:
 
-**Key Characteristics:**
-- Concentric rings and curved tracks are the drawing vocabulary for every system diagram on the page.
-- Yellow, cyan, and red have fixed meanings (model, agent, stop) on a neutral ink and steel base.
-- One variable sans whose width axis encodes role, plus mono for literal strings.
-- Flat surfaces, hairline borders, no shadows.
-- Each figure animates on one timeline and settles to a meaningful end frame.
+- **The landing and "How it works"** use the `--g-*` tokens: full colours, black, white, and the table.
+- **The docs pages** use the `--e-*` tokens: a neutral ink-and-steel base, tuned for reading.
+
+Both share Archivo, JetBrains Mono, and the wordmark. Both themes are first-class on both surfaces.
 
 ## Colors
 
-A neutral ink-and-steel base with three signal colors whose meanings never change. Each token maps to the CSS custom property `--e-<name>` on `:root` in `src/styles/tokens.css` (paper, the default), which the landing and every docs page load through Starlight's `customCss`. Keys ending in `-dark` are the values the same properties take under `[data-theme="dark"]` (graphite). Tokens without a `-dark` twin keep their paper value in graphite.
+Tokens live in `src/styles/tokens.css`. In the frontmatter, `g-<name>` is `--g-<name>` and every other key is `--e-<name>`. A `-dark` key is the value under `[data-theme="dark"]`. Tokens with no `-dark` key keep their light value.
 
-### Primary
-- **Signal Yellow** (`model`, `model-dark`): model tracks, the model offer under a person's name, model dots in the comparison glyphs, example stages, and the hero inventory, model spokes, the outbound packet in the section cut, and the lit top rule of the active section-cut column. In graphite it is also the primary action fill (`primary-dark`).
-- **Bright Signal** (`model-strong`): the hub dot in the wordmark and text selection. In graphite it equals `model-dark`.
+### Landing and "How it works"
 
-### Secondary
-- **Track Cyan** (`harness`, `harness-dark`): agent tracks and offers, harness dots and spokes, the agent dot in the hero inventory, the "Crosses" label in the inspect panel, the "Crosses the tunnel" ledger header, the return packet in the section cut, the copy-success check, and the focus ring on every interactive element.
+| Token | Use |
+|---|---|
+| `g-table`, `g-on-table` | The table under the strip, and text on it |
+| `g-ground`, `g-ink`, `g-ink-2` | Page, text, and secondary text |
+| `g-line`, `g-line-strong` | 1px row rules, and 3px rules in "Before you connect" and the footer |
+| `g-frame` | 3px frames in Connect and Builds: black in light, grey in dark |
+| `g-start`, `g-on-start` | "Get started": yellow in light, dark grey in dark |
+| `g-sheet` | Boxes on the landing and in the wiring diagram, and the page behind its steps |
+| `g-bibi`, `g-arthur`, `g-lu`, `g-caio` | One cord colour per person |
+| `g-app` | The green of the earth wire, always wound with yellow `#ffc90a` |
+| `g-button`, `g-button-ink` | The filled button: black on the yellow table, yellow on the dark one |
+| `g-quiet`, `g-quiet-ink`, `g-quiet-line` | Secondary buttons: black in light, grey in dark |
 
-### Tertiary
-- **Stop Red** (`stop`, `stop-dark`): the key wedges on the machine band, the wall at the outer edge of the section cut and its "key added here" label, the "Stays" and "Never leaves the machine" labels, the small square after "Their machine" and before "Stays local" in the hero inventory, the trusted-network warning, and a rejected step in an example (red packet and red log line).
+**The One Cord Rule.** A person has one cord colour everywhere: strip, app panel, Connect, examples, diagram. Set it with `data-who` in `landing.css`, which gives `--who` to everything inside, and `--on-who` for text on top of it. Bibi is red, Arthur is blue, Lu is black (off-white in dark), and Caio is orange. These colours name people. Never use them to mean "model" or "agent".
 
-### Neutral
-- **Ground** (`ground`, `ground-dark`): page background and the color of every text halo.
-- **Panel** (`panel`, `panel-dark`): background of inline code in running text.
-- **Sheet** (`sheet`, `sheet-dark`): the raised-by-tone surfaces: command button, mode switch track, ledger, and the model box in the section cut.
-- **Ink** (`ink`, `ink-dark`): headlines, names, the active half of the hero headline, primary text in the comparison grid.
-- **Ink 2** (`ink-2`, `ink-2-dark`): ledes, section leads, body copy in cells and layers, nav links at rest.
-- **Ink 3** (`ink-3`, `ink-3-dark`): uppercase labels, ring labels, the inactive half of the hero headline, the "one person" side of the comparison, footer strip.
-- **Line** (`line`, `line-dark`) and **Line 2** (`line-2`, `line-2-dark`): 1px rules. Line separates rows; Line 2 marks a group's top edge, control borders, and spokes in the example stages.
-- **Steel** (`steel`, `steel-dark`): ring strokes, the machine band at 30% opacity, tick marks, and comparison glyph rings.
-- **Hub** (`hub`, `hub-dark`) on **Hub Ink** (`hub-ink`, `hub-ink-dark`): the hub disc and its label. On paper the hub is ink; in graphite it is a pale disc with dark text.
-- **Primary** (`primary`) on **Primary Ink** (`primary-ink`): on paper the primary button and the active mode-switch segment are filled with ink. The selected example tab's underline also uses primary, so it is ink on paper and signal yellow in graphite.
-- **Code slab** (`code-bg`, `code-bg-dark`, `code-ink`, `code-dim`, `code-line`, `code-accent`, `code-scrollbar`): code tabs, docs code blocks, and the event log, dark in both themes. `code-line` is the hairline inside the slab, `code-accent` the selected tab's underline, `code-scrollbar` its scrollbar thumb. The `syntax-*` tokens color code on that slab; event names in the log use `syntax-function` and rejected steps use `syntax-keyword`.
-- **Selection ink** (`selection-ink`): text color on the `model-strong` selection and on search-result highlights.
+**The Full Colour Rule.** No pastels, tints, or washes. A surface is the table, white, near-black, or a full cord colour. Dark adds neutral greys.
 
-### Named Rules
-**The Track Color Rule.** Yellow means a model and cyan means an agent, wherever they appear: tracks, dots, offers, spokes, packets. Neither color is used for decoration or emphasis unrelated to a participant.
+**The Dark Yellow Rule.** In dark, landing controls and surfaces use yellow only for the main action, the 8px band above "Get started", and the active install tab. Large yellow areas glared.
 
-**The Red Stops Rule.** Red marks the place where something stops: the key wedges, the wall in the section cut, what never leaves the machine, the trusted-network warning, a rejected step. Nothing else on the page is red.
+**Fixed surfaces.** The app panel stays light in dark (`#ebecee`, white in light), and so does the "gambi" box in Connect. The command block is `#131417` in both themes.
 
-**The Printed Display Rule.** Paper is the same display printed. Every role keeps its meaning across themes and only the values shift for contrast. Code panels and the event log stay dark in both themes.
+### Docs pages
+
+The `--e-*` roles: `ground`, `panel`, and `sheet` are tonal steps. `ink`, `ink-2`, and `ink-3` are text. `line` and `line-2` are hairlines. `steel` is for borders and scrollbars. `primary` fills the selected state and the copy button.
+
+Three signal colours have fixed meanings in diagrams: `model` (yellow) is a model, `harness` (cyan) is an agent, and `stop` (red) is where something stops. Cyan is also the docs focus outline and the copied state. Red is also the caution and danger aside. `hub` fills the hub node. The `code-*` and `syntax-*` tokens make a slab that is dark in both themes.
 
 ## Typography
 
-**Display Font:** Archivo Variable (with system-ui, sans-serif), loaded with its width axis from `@fontsource-variable/archivo/wdth.css`
-**Body Font:** Archivo Variable, same file
-**Label/Mono Font:** JetBrains Mono Variable (with ui-monospace, monospace), ligatures off
+- **Archivo Variable** for everything people read. Its width axis (`font-variation-settings: "wdth"`) sets the role: 125 for the wordmark, 118 for the H1, 116 for section titles, 112 for subtitles, 100 for running text. On docs pages, 80 is for uppercase labels.
+- **JetBrains Mono**, ligatures off, only for text a reader could type or receive: commands, code, paths.
+- **Covered By Your Grace**, the marker hand, only for names on masking tape inside the 3D scene. The landing is the only page that loads it.
 
-**Character:** One grotesque stretched and squeezed for every role. Expanded heavy weights read calm and engineered at headline size; condensed caps read like labels printed on an instrument.
+The H1 is three fixed lines (`landing.hero.one` to `three`). Section titles stop at 17ch (24ch in Connect) and leads at 54ch. The landing has no uppercase labels.
 
-### Hierarchy
-- **Display** (680, clamp(2.3rem, 3.7vw, 3.75rem), 1.02, width 108, tracking -0.03em): the hero headline only. It is two block lines; the line that matches the display's current mode is ink and the other is ink 3, crossfading over 600ms.
-- **Headline** (650, clamp(1.9rem, 3.6vw, 3rem), 1.04, width 116, tracking -0.025em, max 20ch, balanced): section titles.
-- **Title** (680, 1.45rem, width 110): example titles. **Small title** (650 to 700, 1.08rem, width 106 to 110): comparison row questions and section-cut layer names; the warning title uses 700 at 1rem, width 108.
-- **Lede** (400, clamp(1.08rem, 1.35vw, 1.24rem), 1.55): the hero lede at 52ch. Section leads use clamp(1.06rem, 1.3vw, 1.2rem) at 62ch.
-- **Body** (400, 1.0625rem, 1.55, width 100): the page base. Cells, layers, ledger rows, and doc-link notes step down to 0.92 to 0.98rem; the inspect panel uses 0.86rem.
-- **Label** (600 to 700, 0.7 to 0.78rem, width 76 to 80, tracking 0.08 to 0.09em, uppercase): readout names, comparison column headers, ledger headers, footer group labels, tags, inspect keys. Ring labels in the SVG use the same recipe at width 76 and tracking 0.14em.
-- **Pinned name and offer**: names at 700, width 104; offers at 600, width 76, tabular numerals. Both are sized in container query units so they scale with the board.
-- **Readout** (650, 1.5rem, tabular numerals, ink; 1.25rem under 44rem): the display's counters.
-- **Mono** (JetBrains Mono): 0.86em inline in prose on a panel chip, 0.92rem in the command button, 0.86rem at 1.65 line height in code tabs, 0.82rem in the event log.
-
-### Width axis
-The width axis (`wdth`) is set with `font-variation-settings` on every role:
-
-| Width | Role |
-|---|---|
-| 76 to 80 | Uppercase labels, ring labels, offers pinned to tracks |
-| 90 to 96 | Controls: mode switch (90), example tabs (96) |
-| 100 | Running text, ledes, buttons |
-| 104 to 110 | Names, doc-link titles, small titles, example titles, warning title, hub label |
-| 108 | Hero headline |
-| 116 to 118 | Section titles (116), wordmark and footer mark (118) |
-
-### Named Rules
-**The Width Axis Rule.** Width encodes role. Condensed widths (76 to 80) are for uppercase labels and offers pinned to a figure; 100 is for anything read as prose; expanded widths (104 to 118) are for names, titles, and the wordmark.
-
-**The Literal Mono Rule.** Mono is reserved for strings a reader could type or receive verbatim: the install command, the session code, frame and event names, endpoints, paths, and snippets. Labels that only look technical stay in Archivo.
-
-**The Tabular Count Rule.** Anything that counts or changes in place uses tabular numerals: readouts, the 1 → N switch, and model offers.
+**Wordmark.** "gambi", lowercase, Archivo 780 at width 125. Type only, with no symbol. `src/components/Wordmark.astro` is the one source: the landing nav, its footer, and the docs header all render it, and the strip has the same word printed on it. The favicon is a socket on yellow.
 
 ## Layout
 
-Content sits in one centered measure (`spacing.measure`) with a fluid side gutter (`spacing.gutter`); nav, sections, and footer all share them. Every section starts with `spacing.section` of top padding and no bottom padding, so sections are separated by space alone. The footer sits `clamp(5rem, 10vw, 8rem)` below the last section behind a 1px Line. Section leads sit `spacing.lead` under the title, and the section's figure starts 2.4 to 2.6rem under the lead.
+One measure (`spacing.measure`) and one gutter, through the `.band` class. Sections are separated by space, set with `.section`.
 
-- **Hero:** two columns at 0.82fr and 1fr with a gap of clamp(2rem, 4vw, 4.5rem), vertically centered, with a minimum height of min(100svh − 4.5rem, 58rem). The display board is square at min(100%, 100svh − 20rem, 46rem) and never smaller than 20rem, so the full ring, its header, and its readouts fit in the first viewport.
-- **Comparison:** a three-column grid (0.8fr question, 1fr one person, 1fr many people), rows separated by Line, each cell a 5.25rem glyph beside its sentence.
-- **Section cut:** the drawing spans the full measure in a 1000 by 200 viewBox, and the four explanation columns below (Your app, Hub, Tunnel, Their machine) start where the cut's zones start (every 250 units).
-- **Examples:** tabs across the top, then copy at 0.62fr and the stage at 1.38fr; inside the stage, diagram and log split 1.15fr and 0.85fr.
-- **Code:** copy and doc links at 0.85fr, code tabs at 1.15fr.
-- **Footer:** brand at 1.6fr and three link columns at 1fr, then a strip with the gambiarra note and build date.
+1. **Opening** (`lander/Hero.astro`): H1, lede, and two actions on the left. The app is on the right. The strip lies below and between them. A permanent caption says which part is Gambi, because the picture alone did not.
+2. **Connect** (`Connect.astro`): one row for a model and one for an agent. Each reads person, gambi (takes the request, brings the answer), then what your app asks and gets back. The join command sits in a `<details>`. A closing sentence mentions the OpenAI-compatible API and links to the code on "How it works".
+3. **Builds** (`Builds.astro`): two small apps to use on the page. In the blind test, three picks fill three sockets with the authors' colours. In the shared draft, the visitor accepts or rejects two suggestions. A note says no AI is called, and links to more patterns.
+4. **Before you connect** (`Before.astro`): what passes through Gambi, what stays, the trusted-network notice, and five questions.
+5. **Get started** (`Start.astro`): one command block, and one agent button.
+6. **Club** (`Club.astro`): where the name comes from, and a link to the club.
 
-### Breakpoints
-- **68rem:** the hero stacks to one column and drops its minimum height; the footer becomes three columns with the brand above.
-- **60rem:** the examples body stacks.
-- **56rem:** the section cut's labels grow to 40 viewBox units so they stay legible on the scaled strip, "key added here" hides, and the layers stack; the code section stacks.
-- **52rem:** the comparison grid drops its header row, puts the question on its own line, and labels each cell "One person" or "Many people" with a condensed caption; glyphs shrink to 3.6rem.
-- **44rem:** Patterns and SDK leave the nav, command buttons go full width and their command fades at the right edge to show it scrolls, the footer becomes two columns, ring labels grow to stay legible on the scaled board, the hero inventory stacks each label above its value, readouts shrink, and the ledger splits into two lists, everything that crosses and then everything that stays, so each header shows once.
-- **40rem:** the example stage and its log stack, the log shortens to 13rem, and the example tab row fades at the right edge to show it scrolls.
+Breakpoints that change the reading order:
 
-### Named Rules
-**The Zone Alignment Rule.** When a figure explains layers, each layer's text sits under the part of the drawing it explains. The section cut's columns start exactly where its zones start.
-
-## Elevation & Depth
-
-The system is flat and uses no drop shadows. Depth comes from three things: 1px hairlines (Line for row separators, Line 2 for group edges and control borders), tonal steps from ground to panel to sheet, and the dark code slab. The only `box-shadow` on the page is `inset 0 -2px 0`, used as the selected-tab underline in the example and code tabs. Inside the figures, depth is concentric: the machine band in steel at 30% opacity, rings in steel at 75%, tracks in signal colors above them, and the solid hub disc on top.
-
-### Named Rules
-**The Hairline Rule.** Separate things with a 1px line or a tonal step. Surfaces never get drop shadows, glows, or blur.
-
-## Shapes
-
-Anything that depicts the system is drawn with circles and arcs: rings, the hub disc, participant dots, arc-shaped key wedges, and the curved slice in the section cut. UI containers are rectangles with soft corners that grow with the container: `rounded.sm` for inline code and the focus outline, `rounded.label` for the person hit area and the model box in the cut, `rounded.tab` for the top corners of example tabs, `rounded.md` for buttons and the command button, `rounded.lg` for the warning and the event log, `rounded.xl` for the ledger and code tabs. Pills (`rounded.pill`) are for the mode switch, tags, and the theme toggle. `rounded.mark` is the small red square after "Their machine".
-
-Ring strokes follow one grammar: solid for the machine edges and dotted for tunnels (2 on, 8 off in the display). Apps are never drawn as a ring. Tick marks run around the machine band every 5°, with a longer tick every 30°. The wordmark glyph is the display reduced to a ring, a yellow hub dot, and three tracks.
-
-### Named Rules
-**The Same Bend Rule.** In the ring display and the example stages, every track is one quadratic curve from the machine ring into the hub, with its control point turned the same 14° and its end turned further the same way. All tracks swirl the same way, so no two ever cross.
-
-**The Ring Grammar Rule.** Line style names the ring: solid for machines, dotted for tunnels. Your app is never a ring; where it is drawn at all, it is a small box outside the rings. The same grammar carries into the section cut, the example stages, and the link card.
+- **60rem:** two-column sections stack, and the cord in Connect turns vertical.
+- **52rem:** the opening becomes text, then the caption, then the strip, then the app. The cords run sideways and the earth wire runs down into the app.
 
 ## Components
 
-### Ring display (signature)
-The hero figure. A square board holds an SVG in a 1160-unit viewBox centred on the hub, built from `src/components/lander/geometry.ts`: machine ring at radius 392 with a 30-unit steel band, dotted tunnel rings at 300 and 210, and the hub at 46 with a faint outer ring. Six tracks start at 60° spacing on the machine ring; each owner has a red key wedge on the band at the track's origin. Ring labels (machines, tunnels) sit on one radial line at -90°, at the top midway between the two upper people so they clear both names at every board size, haloed in ground. Above the board: a condensed "Session" label, the session code in mono, an "example" tag, and the mode switch. Below it: three readouts in ink (People, Machines, Key holders) and an inspect panel. Picking a person dims every other track to 14% opacity, thickens theirs from 3.4 to 5 units, sends one comet round trip down it, and shows what crosses their tunnel and what stays home.
+### The strip
+`lander/strip/` holds the scene. `parts.ts` builds the hardware (one unit is about 3 cm), `rope.ts` simulates the cords, and `scene.ts` has the camera, light, and hands. `lander/hero.ts` tells the story, and the scene knows nothing about it. The people are in `lander/people.ts`.
 
-### Hero inventory
-Under the hero lede, a definition list states what each person brings: "Agents" (Claude Code, Codex, OpenCode), "Models" (Ollama, vLLM, or any OpenAI-compatible server), and "Stays local" (keys and logins). A Line 2 rule marks its top edge and Line separates the rows. Each label uses the label recipe in ink 3 behind a 0.55rem marker: a cyan dot for agents, a yellow dot for models, and the 2px-radius red square for what stays local. Values are ink at 600; the trailing "or any OpenAI-compatible server" drops to ink 2 at 400. Labels and values share one column line through subgrid; under 44rem each label sits above its value.
+The strip has five sockets and four people, so one is always free. A green light marks a socket in use. What a hand can do:
 
-### Mode switch
-A pill track in sheet with a Line 2 border and 3px inset, holding two segments: "1 → N" and "N ↔ N". The pressed segment fills with primary (ink on paper, signal yellow in graphite); the other is ink 3. Text is condensed (width 90) with tabular numerals. Switching morphs every track's origin between a tight bundle at the bottom ("You · 6 agents") and six separate people, flips the readouts between 1 and 6 halfway through, and moves the hero headline's emphasis.
+- Click or tap a plug, or its tape, to pull it or put it back.
+- Drag a plug with a mouse or pen (main button, captured until release) into any free socket, or leave it on the table. Touch only taps, so the page still scrolls.
+- Press the red switch to turn everything off and on.
 
-### Person labels and text halos
-Each person is a button pinned over the board at their angle on the label radius: name above, offer below. The offer takes the track color of what they bring. Text that sits over rings or tracks always carries a ground-colored halo: HTML labels use `-webkit-text-stroke: 0.32em` in ground with `paint-order: stroke fill`; SVG labels use `paint-order: stroke` with an 8-unit (ring labels) or 6-unit (cut labels) ground stroke; dots in the example stages carry a 3-unit ground stroke. Hover shows a Line 2 underline under the name; the pressed person gets a 2px underline in their track color.
+### Your app
+A light panel with a 3px black border. It holds an example event page with four pieces: Lu's poster, Bibi's name, Caio's topic, and Arthur's invitation. Under each piece, a button says who made it. A piece's `data-state` is one of:
 
-### Comets
-A comet is a bright head (14 units long, 9 wide) and a dimmer tail (110 units, 6 wide, 25 to 40% opacity) drawn as dashes on a copy of the track path, in the track's color. Outbound comets leave the hub for the machine; when one arrives, that owner's key wedge dims and returns over 520ms, which is where the key is added. The answer comet runs back to the hub 1250ms later. Each leg takes 1100ms on the in-out curve.
+- `asking`: a dashed frame and a blinking mark.
+- `done`: the answer is there.
+- `empty`: unplugged, with no answer yet.
+- `kept`: unplugged after answering. The answer stays, greyed, because erasing it suggested that the app loses what it received. Plugging back in brings the next one from `data-takes`.
+- `off`: plugged in, but the strip is switched off. A person's button turns it on again.
 
-### Comparison grid and mini-ring glyphs
-Four questions in rows, compared across "One person, many agents" and "Many people, many agents". The one-person side is ink 3 with its glyph at 62% opacity; the many-people side is ink. Each cell leads with a 5.25rem glyph in a -60 to 60 viewBox drawn from the same vocabulary as the display: a steel ring at radius 44, an ink hub dot, and colored participant dots. The four glyphs show where agents run (dots clustered at the bottom versus spread around the ring), whose keys pay (one long red arc versus six short ones), where an agent can write (one dashed box versus six small boxes on the ring), and who opens the connection (spokes pointing out from the hub versus spokes pointing in from each machine).
+In light the panel has a hard 7px black edge below it. In dark it has a 1px grey outline.
 
-### Section cut
-A slice through the display, flattened into a 1000 by 200 strip and read left to right: your app as a small sheet box outside the rings, then the hub disc with its faint outer ring, then three dotted tunnel arcs, the steel machine band, and an 8-unit red wall, all drawn around the hub and clipped to its right side only, and finally the model box with "key added here" in red under it. A straight Line 2 path runs from the app box to the model. A single packet (radius 11) runs the loop app → hub → model → hub → app: yellow on the way out, cyan on the way back. As it crosses each zone, the matching column's 2px top rule lights in the packet's color; at the machine the band brightens to 60% and the model box's stroke turns red. Under the cut, a ledger (sheet, `rounded.xl`, Line borders) sets "Crosses the tunnel" in cyan against "Never leaves the machine" in red, row by row.
+### Actions
+- **Filled button** (`.go`): one in the opening, going to "Get started".
+- **Agent button** (`AgentButton.astro`): a dashed outline, four agent marks, and "Set up with my agent". One click copies the setup prompt from `src/prompts.ts`. It appears in the opening and in "Get started".
+- **Quiet button** (`.quiet` in Builds): actions inside the examples. Accept and reject are outlined, and the chosen one is filled.
+- **Copy** (`Copy.astro`): the behaviour under every copy button on the landing. The label changes to say what to do next, and the button keeps its width. Like the example buttons, it is disabled until its script runs.
 
-### Example tabs, stage, and event log
-A scrolling row of text tabs (width 96, ink 3) over a Line 2 rule; the selected tab turns ink with a 2px underline in primary. Arrow keys move between tabs. The selected panel shows a title, a short body at 46ch, and a link with a chevron that nudges 3px on hover. A tag reading "Being explored" (dashed border) marks the example that is not yet a guide. The stage is a small event display in the hero's vocabulary: a 16-unit steel machine band at radius 140 between two steel hairlines, a dotted tunnel ring at 90, a red key arc at each seat, curved same-bend tracks from each seat into the hub disc, and participant dots in track colors with name and offer labels at radius 184. Tracks rest at 50% opacity and go full while a token is on them. Tokens follow the track in 760ms on the in-out curve; a dot grows from 10 to 14 units for 380ms when a request lands. Beside it, the event log is a 17rem dark slab whose lines stack from the bottom and fade out at the top through a 2.5rem mask on the list, so the slab keeps a clean edge; each line is an event name in `syntax-function` mono and a plain description. The loop pauses when the section leaves the viewport or the tab is hidden.
+### Command block
+One black block. System tabs are on top (macOS and Linux, Windows, npm, Bun), then one command and one copy icon. A command wraps between words. The tabs are radio inputs switched by CSS, so they work without JavaScript. Three links to the docs sit below it. Above it, a still shows the strip with one plug, "you".
 
-### Code tabs
-A dark slab (`code-bg`, `rounded.xl`, Line border) with a tab bar ("Models", "Agents") over a hairline in white at 8%. Tabs are dim (`code-dim`) and the selected one is `code-ink` with a 2px signal-yellow underline. Code is JetBrains Mono at 0.86rem and 1.65 line height, colored by the `syntax-*` tokens through Astro's `css-variables` theme. Under 44rem lines wrap instead of scrolling.
+### Marks and frames
+- **8px bar** at the start of a line: who is speaking, in their cord colour. The trusted-network notice uses the same bar in red, and "Get started" opens with an 8px yellow band.
+- **3px rule or frame:** a group. In Connect the person's frame has their cord colour and the app's is green. **1px rule:** rows inside a group.
+- **Dashed line:** not there yet, or done by someone else. It is an empty piece in the app, an unplugged computer in the diagram, or the agent button.
 
-### Doc links
-A list framed by a Line 2 top rule, each row split by Line: a title (650, width 104, ink), a note under it (0.92rem, ink 3), and a chevron in ink 3 at the right. On fine-pointer hover the chevron moves 3px right and darkens to ink.
+### Wiring diagram
+`components/how/Wiring.astro` is the strip as a flat SVG in a 600 by 626 box, with `how.css` for style and `how/copy.ts` for the words inside it. It has seven states, 0 to 6. State 0 is the finished circuit and each later state matches a step of the page. The slot is the caption.
 
-### Command copy button
-The install command as a button: sheet surface, Line 2 border, `rounded.md`, a muted `$` prompt, the command in mono, and a copy icon. Clicking copies to the clipboard and crossfades the copy icon to a cyan check for 1.6s, with a polite live-region message ("Copied" or a fallback instruction). Hover darkens the border to ink 3; press scales to 0.98. The command scrolls inside the button without a scrollbar; under 44rem the button goes full width and the command fades at its right edge.
+From 60rem up, one sticky drawing on the table follows the step being read. Below that, each step has its own drawing. On this page the caution aside is a solid yellow plate in both themes.
 
-### Agent prompt
-"Ask your agent": a ready setup prompt (`src/prompts.ts`) for the visitor's own coding agent. In the docs (`src/components/AgentPrompt.astro`) it is a sheet panel with a Line 2 border at `rounded.lg`: a title in ink (700, width 108) with a cyan lines-and-chevron icon, a one-line lede in ink 2, a primary "Copy prompt" button, and the full prompt under a Line rule on the code slab in mono at 0.8rem, wrapped and capped at 15rem with its own scroll, so people read what they paste. Copying turns the button cyan and says "Copied" for 2s through a polite live region. On the landing it is a quieter text button under the closing section's actions ("Copy a setup prompt for your agent"), in ink with a Line 2 underline and the same cyan icon, so the primary stays the only filled button in view.
+### Docs pages
+Starlight, styled by `src/styles/docs.css`.
 
-### Buttons
-- **Shape:** `rounded.md`, 2.9rem tall, 1.3rem side padding, 600 weight.
-- **Primary:** filled with primary on primary ink: ink on paper, signal yellow with dark text in graphite. One per view: "Get started" in the hero and "Read the quick start" in the closing section.
-- **Hover / press:** hover mixes 14% of ink 3 into the fill over 160ms; press scales to 0.97.
-- **Text link:** "How it works" sits beside the primary as a plain 600-weight link in ink 2 with a down chevron; it jumps to the comparison section, and the chevron drops 2px on fine-pointer hover.
-
-### Warning
-The trusted-network warning: a 1px border of stop at 55% strength, a fill of stop mixed 7% into ground, `rounded.lg`, a stroked triangle icon in stop, a title in stop (700, width 108), and body text in ink 2 with an inline link in ink. It is the only tinted surface on the page.
-
-### Tags
-Small pill labels in the label recipe: "example" next to the session code (solid Line 2 border, ink 3) and "Being explored" next to an example title (dashed ink 3 border, ink 2 text). Tags state the status of what they sit next to.
-
-### Docs pages (Read mode)
-The docs are Starlight pages in the same world, tuned for reading rather than persuading. `src/styles/docs.css` maps Starlight's `--sl-*` variables to the tokens and styles the parts Starlight draws.
-
-- **Header:** ground with a Line rule under it. The site title is the landing's wordmark (`src/components/SiteTitle.astro`). Search is a sheet box with a Line 2 border at `rounded.md` on desktop and a bare icon on phones. The theme select keeps Starlight's Dark, Light, and Auto options in the control recipe. On phones the menu button is the landing's round toggle: ground fill, Line 2 border, ink 2 icon.
-- **Sidebar and table of contents:** group labels and "On this page" use the label recipe (uppercase, width 80, ink 3). Links are ink 2 at 0.94rem and turn ink on hover. The current page sits on a panel fill with `rounded.label` and 600 weight; there is no colored bar. The current heading in the table of contents is ink at 600.
-- **Content:** body is Archivo at 1.0625rem with 1.65 line height in a 46rem column. The page title is 650 at width 112. Each h2 after the first starts under a Line rule with 1.6rem above it, so long reference pages read as sections; h3 is 650 at width 106. Links are ink with a 1px Line 2 underline that turns ink on hover. Inline code is mono on a panel chip with a Line border, as on the landing.
-- **Tables:** no fills or zebra stripes. Headers use the label recipe over a Line 2 rule, rows are split by Line, and numerals are tabular.
-- **Asides:** note and tip are sheet panels with a Line 2 border at `rounded.lg` and an ink title. Caution and danger use the warning recipe (stop at 55% for the border, 7% fill, stop title), so the only red on a docs page marks a real stop, such as "Trusted networks only".
-- **Tabs:** the example-tab recipe: ink 3 labels at width 96 over a Line 2 rule; the selected tab is ink with a 2px primary underline.
-- **Code blocks:** Expressive Code on the code slab in both themes, with one theme (`gambi-slab` in `astro.config.mjs`) built from the `syntax-*` tokens, a Line border, `rounded.lg`, no shadow, a `code-line` rule under the title bar, and the `code-accent` underline on the active file tab.
-- **Pagination:** Line 2 boxes at `rounded.lg` with no shadow. "Previous" and "Next" use the label recipe and the page title sits under them at 650.
-- **Focus:** the cyan focus ring from the landing, offset 2px.
+- **Header:** ground with a `line` rule under it. The site title is the wordmark.
+- **Sidebar and contents:** group labels are uppercase, condensed, and `ink-3`. The current page sits on a panel fill at weight 600, with no coloured bar.
+- **Content:** each h2 after the first starts under a `line` rule. Links are ink with an underline. Inline code sits on a panel chip.
+- **Tables:** no fills or zebra stripes. Headers use the label style, and numerals are tabular.
+- **Asides:** note and tip are sheet panels with a `line-2` border. Caution and danger use the `stop` border and a light `stop` fill.
+- **Code blocks:** Expressive Code on the slab, which is dark in both themes and also holds the landing's join commands, with one theme (`gambi-slab` in `astro.config.mjs`), `rounded.md`, and no shadow.
+- **Ask your agent** (`AgentPrompt.astro`): the setup prompt shown in full, with a copy button.
 
 ### Docs diagrams
-System diagrams in the docs are written as Mermaid in Markdown and drawn to SVG at build time by Pele (`src/plugins/mermaid.mjs`, a Sätteri mdast plugin). Pele colors and fonts are CSS variables, so `.diagram` in `docs.css` maps them to tokens and one SVG serves both themes. The landing's ring figures are hand-built; the docs trade them for boxes and arrows so anyone can add a diagram in a pull request.
+Mermaid in Markdown, drawn to SVG at build time by Pele (`src/plugins/mermaid.mjs`). Colours are CSS variables, so one SVG serves both themes.
 
-- **Grammar:** nodes are sheet boxes with a steel border at 6px radius; clusters (a participant machine, the hub's parts) are panel boxes with a condensed uppercase label. Arrows are ink 3 and point the way a connection is opened, so every tunnel arrow points at the hub. A thick arrow (`==>`) marks the tunnel.
-- **Color:** the same meanings as the landing, applied with Mermaid classes: `:::model` strokes a node in signal yellow, `:::harness` in track cyan, `:::stop` in stop red, and `:::hub` fills a circle with the hub color. Each class needs a `classDef` with a stroke width only, because Pele's parser rejects `var()` in `classDef`; the color comes from CSS.
-- **Captions:** `title="..."` on the fence becomes the figure caption and the SVG's accessible name. State the point of the figure in one sentence.
-- **Phones:** wide flowcharts get a second drawing laid out for a 358px column, shown under a container query. A drawing that cannot re-flow (a sequence diagram, a wide flowchart) shrinks to 70% and then scrolls sideways, with a fade at the right edge that clears at the end of the scroll.
-- **Text:** Pele cannot mix fonts inside one label, so endpoints and frame names in diagrams are set in Archivo, not mono.
-- **llms.txt:** each figure carries its Mermaid source in a hidden `<pre>`, so the generated llms files keep a readable copy instead of SVG.
+- Nodes are sheet boxes and clusters are panel boxes. Arrows point the way a connection is opened, so tunnel arrows point at the hub. A thick arrow (`==>`) is the tunnel.
+- `:::model`, `:::harness`, `:::stop`, and `:::hub` apply the fixed colours. Each needs a `classDef` with a stroke width only, because Pele rejects `var()` there.
+- `title="..."` on the fence becomes the caption and the accessible name. Put the point of the figure in one sentence.
+- Wide flowcharts get a second drawing for phones. A drawing that cannot re-flow shrinks to 70% and then scrolls sideways.
+- Each figure keeps its Mermaid source in a hidden `<pre>`, for the llms files.
 
-### Navigation and footer
-The nav is a plain bar over a Line rule: the wordmark (ring glyph with a yellow hub dot, Archivo 700 at width 118) on the left, then Docs, Patterns, SDK, GitHub, and a two-letter language switch ("PT" on the English page, "EN" on the Portuguese one) in ink 2 (ink on hover), and a round theme toggle with a sun or moon icon. Every string comes from Starlight's UI strings (`src/content/i18n/*.json`), so the landing renders in English at `/` and in Portuguese at `/pt-br/`; Portuguese copy is written to the same length as the English, so no section re-wraps. The docs header keeps Starlight's language select, widened so "Português" fits. The footer repeats the wordmark at 1.3rem with a one-line tagline, three link columns under condensed uppercase labels, and a strip in ink 3.
+## Motion
 
-### Motion
-- **Easing:** `ease-out` for entrances and state changes; `ease-in-out` for anything that travels (the mode morph, comets, packets, example tokens). The in-out curve is solved numerically in script so rAF-driven morphs match the CSS curve.
-- **Durations:** 160ms for color and border hovers; 180 to 200ms for icon swaps and chevron nudges; 220 to 260ms for content entering (inspect card, example panel, log line, readout flip); 600ms for the headline emphasis; 700 to 900ms for the ring layer and track draw; 1100ms per comet leg; 1500ms for the mode morph.
-- **Hover gating:** movement on hover only runs under `(hover: hover) and (pointer: fine)`. Color changes on hover apply everywhere.
-- **Intro sequence:** on load, the display starts in the 1 → N state. The ring layer fades in and settles from 96% scale (700ms opacity, 900ms scale). Key wedges fade in at 250ms. The six tracks draw inward from the machine ring to the hub over 900ms each, starting at 300ms and staggered by 45ms, because the participant opens the tunnel. At 1350ms one comet leaves the hub down every track, staggered by 40ms, because the hub dispatches. At 2900ms, unless the visitor has already used the switch or a person, the display morphs to N ↔ N over 1500ms, the bundle peeling open from the middle outward, with readouts flipping at 45%. After that an ambient round trip runs on a random track every 1.5s, or on the focused person's track, only in N ↔ N, only while the display is on screen and the tab is visible.
-- **Reduced motion and no JS:** the page renders the end frame. The intro's hidden starting state only applies when JS has marked the document and the visitor allows motion. With reduced motion the display shows N ↔ N at rest, the switch changes state instantly, and comets and the ambient loop never run; the section cut shows its static drawing without the packet; the examples show the full event log for the selected tab.
+Motion shows cause and effect: something is plugged in, a request travels, and a piece appears. Nothing loops for decoration.
 
-### Named Rules
-**The One Timeline Rule.** Each figure animates from one clock. The display's tracks, wedges, labels, and readouts all read one morph value; the section cut's column highlights read the packet's position; an example's tokens and log lines advance through one sequential step list. A figure never runs two independent loops.
+- **Opening sequence:** people plug in one at a time, 1150ms apart. A plug travels for 420ms and goes in with resistance and a click for 300ms. Then the app asks: light runs from the app to the strip and down that person's cord, their socket light blinks for 700ms, and light runs back. The piece wipes in over 480ms. The hint to pull a plug appears after the last person plugs in.
+- **Pulses:** each leg takes 480ms. The cord swells a little where the light is. The earth wire carries one pulse at a time, and other requests wait their turn.
+- **After the opening:** the visitor's hands drive the same loop. A plug they touch during the opening is left to them. An answer that arrives after its plug was pulled is dropped.
+- **Sleep:** the scene stops rendering after 40 still frames, and while the whole opening is off screen. Any interaction wakes it.
+- **Connect:** once per row, a light goes to the person and back (2600ms), then the result wipes in. Stacked rows show no light.
+- **Blind test:** a pick floods each answer with its author's cord colour (620ms) and fills a socket (420ms).
+- **Wiring diagram:** a wire draws itself in 700ms. In steps 3 and 5 a parcel goes down and a result comes back, once, at 1300ms per leg.
+- **Easing:** `ease-out` for things that arrive, and `ease-in-out` for the light in Connect and the wires in the diagram.
 
-**The Inward Outward Rule.** Tracks draw inward, from machine to hub, because the participant opens the connection. Requests travel outward, from hub to machine, because the hub dispatches into the tunnel; answers return inward.
+### When it cannot move
 
-**The End Frame Rule.** Without JS or with reduced motion, every figure shows its final, meaningful state. Animation plays into that state and never replaces it.
+| Case | What happens |
+|---|---|
+| Reduced motion | Everyone starts plugged in and the app starts full. Plugs jump instead of travelling, and an answer shows at once with no light on the cord. Connect shows its results from the start. The diagram changes state with no transition and no parcel. |
+| No WebGL 2, or software rendering | `hero.ts` checks before it loads three.js, and knows software renderers by name. The still picture for the theme and width takes the strip's place. The app is full and its buttons stay disabled. |
+| The scene fails or is slow | The same still and full app take over if loading fails or passes 6s, a frame throws, or the GPU context is lost. |
+| No JavaScript | The same still pictures and full app, through `<noscript>`. The examples show their first state. Each step of "How it works" shows its own drawing. |
 
-**The One Primary Rule.** A view has one filled primary button. Anything else beside it is a text link or the command button.
+## Accessibility
+
+- The canvas and stills are `aria-hidden`. The app panel tells the same story in HTML, and its buttons plug and unplug each person from the keyboard, with `aria-pressed`. The red switch has a button too, visible only while it has the focus.
+- Colour never carries a name alone. The name is written next to every cord colour. The blind test's result line names what its sockets show.
+- The diagram is `aria-hidden` and its caption is real text. The prose of each step stands without it.
+- Focus is a 3px outline in Arthur's blue on the landing, the text colour in "Get started" (yellow on its tabs), and a 2px cyan outline in the docs.
+- Copy buttons and both examples announce their result through `role="status"`.
+- Text inside the app and the diagram has little room. Check English and Portuguese at 1440, 1024, and 390px, in both themes.
+
+## Stills
+
+Renders of `StripScene` with a transparent background. Redo them after any change to the strip, the light, the people, or the cord colours. The hero uses `-narrow` up to 544px, `-medium` from 545 to 832px, and the plain file above that.
+
+| File in `src/assets/lander/` | Laid out at | Extra sheet | File, in pixels | `appPort` |
+|---|---|---|---|---|
+| `strip-light.webp`, `strip-dark.webp` | 1440x828 | top 400 | 2880x2456 | bottom, 1164, 480 |
+| `strip-light-medium.webp`, `strip-dark-medium.webp` | 660x576 | left 100, right 80 | 1680x1152 | top, 330, 560 |
+| `strip-light-narrow.webp`, `strip-dark-narrow.webp` | 390x576 | left 110, right 40 | 1080x1152 | top, 195, 560 |
+| `solo-en.webp`, `solo-pt.webp`, and `-dark` of each | 1160x560 | none | 2320x1120 | bottom, 1500, 60 |
+| `og/strip.png` (outside `src/`, light) | 1200x630 | none | 1200x630 | bottom, 1400, 300 |
+
+Scale is 2x, or 1x for `og/strip.png`. The `strip-*` files pass no `frame`, so they match the live scene. `solo-*` uses `frame` x 0.44, y 0.42, span 15.5, and one guest in red: "you" with "your model", or "você" with "seu modelo". `og/strip.png` uses x 0.56, y 0.7, span 16.5. The others use the four people from `people.ts`.
+
+1. Open any page of the docs dev server in a scripted browser with a real GPU. The viewport is the layout size plus the extra sheet.
+2. Load "Covered By Your Grace" and Archivo first. The scene paints the names once, when it is built.
+3. Replace the body with one canvas at the layout size and make the page background transparent.
+4. Import `/src/components/lander/strip/scene.ts` and run:
+
+   ```js
+   const scene = new StripScene({
+     canvas, guests, frame,
+     appPort: () => ({ side, x, y }),
+     onChange() {}, onFail() {}, onHand() {}, onPower() {},
+     quiet: true,
+   });
+   scene.setTheme(dark);
+   scene.settle();
+   ```
+
+5. For the `strip-*` files, widen the sheet without moving the picture (`w` and `h` are the layout size):
+
+   ```js
+   const [W, H] = [left + w + right, top + h];
+   canvas.style.width = `${W}px`;
+   canvas.style.height = `${H}px`;
+   scene.renderer.setSize(W, H, false);
+   const { offsetX, offsetY } = scene.camera.view;
+   scene.camera.setViewOffset(w, h, offsetX - left, offsetY - top, W, H);
+   scene.wake();
+   ```
+
+   In the two wide files, first add a second earth-wire `Cord` that carries on straight from the end of `appCord` to y -390. The app covers it on the page.
+6. Wait for the cords to come to rest, then take a screenshot with the background omitted. The WebP files are saved at quality 82, alpha quality 80.
+7. If the sheet of `-medium` or `-narrow` changed, update `translateX` on `.still img` in `Hero.astro`.
+8. If `og/strip.png` changed, render `public/og.png` again from `og/card.html`. The command is at the top of that file.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** draw new landing figures from the ring vocabulary in `geometry.ts`: machines on the outside, tunnels between, the hub at the centre, and your app outside the rings. Draw docs diagrams in Mermaid with the classes under "Docs diagrams".
-- **Do** color every track, dot, spoke, packet, and offer by what the participant brings: signal yellow for a model, cyan for an agent.
-- **Do** put a ground-colored halo behind any text that sits over rings or tracks (`paint-order: stroke` in SVG, `-webkit-text-stroke` with `paint-order: stroke fill` in HTML).
-- **Do** set uppercase labels condensed (width 76 to 80) with 0.08 to 0.09em tracking, and headlines expanded (width 108 to 118) with negative tracking.
-- **Do** keep one filled primary button per view and pair it with a text link or the command button.
-- **Do** separate content with 1px Line or Line 2 rules and tonal steps between ground, panel, and sheet.
-- **Do** render the end frame first, then animate into it, and pause any loop when its figure is off screen or the tab is hidden.
-- **Do** use tabular numerals for counts and readouts, and keep mono for literal commands, frames, events, and code.
+### Do
+- **Do** explain with the strip first. A new figure on the landing reuses its people, cords, sockets, and earth wire.
+- **Do** open with what the visitor can make. In the landing's prose, "hub", "room", and "tunnel" wait until "How it works". Commands and code keep their real names.
+- **Do** use real commands and SDK calls, checked against `packages/*`.
+- **Do** finish both themes and both languages before calling a section done.
+- **Do** build the complete page in HTML first, then let the script empty the app and fill it again.
 
-### Don't:
-- **Don't** use red for anything except a stop: keys, logins, what stays on a person's machine, the trusted-network warning, a rejected step.
-- **Don't** add drop shadows, glows, blur, or gradient fills to surfaces.
-- **Don't** let tracks in a ring figure cross or bend in different directions.
-- **Don't** run two independent animation clocks inside one figure.
-- **Don't** set labels, headings, or numbers in mono when they are not literal strings.
-- **Don't** put a second filled button next to the primary.
-- **Don't** use yellow or cyan for decoration or for emphasis unrelated to a participant.
-- **Don't** reintroduce a hand-painted or playful look; PRODUCT.md binds the visual to serious and direct.
+### Don't
+- **Don't** put code on the landing. Most people now ask a coding agent, so show how the product is used. Code lives on "How it works".
+- **Don't** tell the same story twice with unrelated pictures.
+- **Don't** use illustrated characters, tropical motifs, or a childish tone.
+- **Don't** use gradients as decoration, glows, or blurred shadows on HTML surfaces. Soft shadows belong to the 3D scene.
+- **Don't** fall back on generic AI-site defaults, such as a grid of identical icon cards or a purple gradient.
+- **Don't** add a second filled button next to the first, or a third way to start.
+- **Don't** set text in mono, or in the marker hand, to make it look technical or handmade.
 
-## Scope and known drift
+## Values written twice
 
-- **One world, two modes.** The landing at `/` (Persuade) and every docs page (Read) share `src/styles/tokens.css` and the Archivo and JetBrains Mono files, loaded once through Starlight's `customCss`. `src/components/Hero.astro` renders `Lander.astro` on the root route only; `docs.css` styles everything Starlight draws. The legacy `custom.css` is gone.
-- **Syntax colors written twice.** Expressive Code needs literal colors for its contrast math, so the `gambi-slab` theme in `astro.config.mjs` repeats the `syntax-*` and code-slab hex values instead of reading the tokens. Change both together.
-- **Event log colors.** `lander/Examples.astro` still writes the log's event names and rejected steps as literal hex; the values match `syntax-function` and `syntax-keyword`.
-- **Two wordmarks.** The landing nav and `SiteTitle.astro` each carry the same inline SVG glyph. Change both together.
-- **Link card.** `og/card.html` redraws the display in its N ↔ N graphite state with numbers copied by hand from `geometry.ts`, so the two can drift apart. Re-render `public/og.png` after any geometry or palette change.
+- **Cord colours** are in `tokens.css` and in `people.ts`, which feeds the 3D scene. Arthur's blue and Caio's orange differ slightly between the two. `Hero.astro` also repeats the light values for the white app panel.
+- **The 52rem breakpoint** is in `Hero.astro`, in `hero.ts` (`NARROW`), and in `scene.ts` (`NARROW_PX`, in pixels).
+- **Fixed yellow and black** (`#ffc90a`, `#131417`) are literals wherever a surface must not change with the theme.
+- **Syntax colours** are in `tokens.css` and in the `gambi-slab` theme, because Expressive Code needs literal colours for its contrast math.

@@ -1,0 +1,145 @@
+/*
+ * Shared by every section of the landing. The hero sits on the yellow table,
+ * and so does the closing block in the light theme. Everything between them is
+ * neutral, so the cord colours stand out.
+ */
+:root[data-has-hero],
+:root[data-has-hero] body {
+  background: var(--g-ground);
+}
+:root[data-has-hero] body {
+  color: var(--g-ink);
+  font-family: var(--e-text);
+}
+:root[data-has-hero] .main-pane .content-panel {
+  padding: 0 !important;
+  border: 0;
+}
+:root[data-has-hero] .main-pane .content-panel > .sl-container {
+  max-width: none;
+}
+:root[data-has-hero] .main-pane .sl-markdown-content {
+  display: none;
+}
+/* The landing draws its own nav; drop Starlight's chrome on this route. */
+:root[data-has-hero] header.header {
+  display: none;
+}
+:root[data-has-hero] .main-frame {
+  padding-top: 0;
+}
+:root[data-has-hero] .main-pane > main {
+  padding: 0 !important;
+}
+
+.gl {
+  --gutter: clamp(1.25rem, 4.2vw, 4rem);
+  --measure: 88rem;
+  --round: 12px;
+  overflow-x: clip;
+  color: var(--g-ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.gl *,
+.gl *::before,
+.gl *::after {
+  box-sizing: border-box;
+}
+/* Starlight spaces siblings inside its content; the landing spaces itself. */
+:where(.gl) :is(h1, h2, h3, h4, p, ul, ol, li, pre) {
+  margin: 0;
+}
+:where(.gl) :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+:where(.gl) a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+:where(.gl) a:hover {
+  text-decoration-thickness: 0.16em;
+}
+:where(.gl) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.gl :focus-visible {
+  outline: 3px solid var(--g-arthur);
+  outline-offset: 3px;
+}
+.gl .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gl .band {
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.gl .band.section {
+  padding-block: clamp(4.5rem, 9vw, 8.5rem) 0;
+}
+.gl .title {
+  max-width: 17ch;
+  color: inherit;
+  font-size: clamp(2.1rem, 4.3vw, 4rem);
+  font-weight: 700;
+  font-variation-settings: "wdth" 116;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.gl .lead {
+  max-width: 54ch;
+  margin-top: 1.25rem;
+  color: var(--g-ink-2);
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  text-wrap: pretty;
+}
+.gl .sub {
+  color: inherit;
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl *,
+  .gl *::before,
+  .gl *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* People keep their cord colour everywhere. */
+.gl [data-who="bibi"] {
+  --who: var(--g-bibi);
+  --on-who: #fff;
+}
+.gl [data-who="arthur"] {
+  --who: var(--g-arthur);
+}
+.gl [data-who="lu"] {
+  --who: var(--g-lu);
+}
+.gl [data-who="caio"] {
+  --who: var(--g-caio);
+  --on-who: #131417;
+}
+:root[data-theme="dark"] .gl [data-who] {
+  --on-who: #131417;
+}

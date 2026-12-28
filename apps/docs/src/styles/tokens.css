@@ -1,5 +1,6 @@
 /*
- * Event-display tokens, shared by the landing and the docs.
+ * Design tokens. `--e-*` is for the docs pages and code blocks, `--g-*` for
+ * the landing and "How it works".
  * Source of truth: apps/docs/DESIGN.md. Paper is the default; graphite
  * applies under [data-theme="dark"], which Starlight sets before paint.
  */
@@ -51,6 +52,32 @@
   --astro-code-token-punctuation: var(--e-syntax-punctuation);
   --astro-code-token-link: var(--e-syntax-function);
 
+  /*
+   * The landing and "How it works": a power strip on a yellow table. Full
+   * colours, no tints. One cord colour per person, everywhere on the page.
+   */
+  --g-table: #ffc90a;
+  --g-on-table: #131417;
+  --g-ground: #ffffff;
+  --g-ink: #131417;
+  --g-ink-2: #44474e;
+  --g-line: #d5d7db;
+  --g-line-strong: #131417;
+  --g-frame: #131417;
+  --g-start: #ffc90a;
+  --g-on-start: #131417;
+  --g-sheet: #ffffff;
+  --g-bibi: #d3161c;
+  --g-arthur: #0f78c8;
+  --g-lu: #1b1c1f;
+  --g-caio: #e85d04;
+  --g-app: #14803a;
+  --g-button: #131417;
+  --g-quiet: #131417;
+  --g-quiet-ink: #ffffff;
+  --g-quiet-line: #131417;
+  --g-button-ink: #ffffff;
+
   --e-text: "Archivo Variable", system-ui, sans-serif;
   --e-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -78,6 +105,28 @@
   --e-primary: #f2cf3a;
   --e-primary-ink: #17191c;
   --e-code-bg: #121417;
+
+  --g-table: #131417;
+  --g-on-table: #f5f5f3;
+  --g-ground: #131417;
+  --g-ink: #f5f5f3;
+  --g-ink-2: #b6b9c0;
+  --g-line: #34373d;
+  --g-line-strong: #7b818c;
+  --g-frame: #646a75;
+  --g-start: #1d1f23;
+  --g-on-start: #f5f5f3;
+  --g-sheet: #1d1f23;
+  --g-bibi: #ff4b45;
+  --g-arthur: #3ba7f5;
+  --g-lu: #f0efe9;
+  --g-caio: #ff8a2b;
+  --g-app: #35c76a;
+  --g-button: #ffc90a;
+  --g-quiet: #2b2e34;
+  --g-quiet-ink: #f5f5f3;
+  --g-quiet-line: #868c97;
+  --g-button-ink: #131417;
 
   color-scheme: dark;
 }

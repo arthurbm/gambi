@@ -54,6 +54,8 @@ Esta iteração **não** transforma a landing em página de marca-guarda-chuva. 
 > **Substituído em 2026-11-06** (§ 7, E11): a hero passa a ser "Agent tools are built for one person. Gambi is built for many.".
 >
 > **Emendado em 2026-11-06** (§ 7, E14): a hero atual é "Agent tools are built for one person. With Gambi, you build for many.".
+>
+> **Substituído em 2026-12-28** (§ 7, E15): a hero atual é "People and AI, together in your app.".
 
 **Tagline (h1):** "A room where many LLMs collaborate."
 
@@ -93,6 +95,8 @@ Esta iteração **não** transforma a landing em página de marca-guarda-chuva. 
 > **Substituído em 2026-10-24** (§ 7, E8): nova ordem, com corredor de barracas e livro-caixa.
 >
 > **Substituído em 2026-11-06** (§ 7, E12): ordem do event display.
+>
+> **Substituído em 2026-12-28** (§ 7, E15): ordem do filtro de linha.
 
 Ordem de seções (substitui a ordem atual Hero → Install → Features → How → Use Cases → Code → Footer):
 
@@ -455,3 +459,65 @@ Troca pedida pelo dono: a segunda frase deixa de descrever o Gambi ("Gambi is bu
 - A landing passa a ser composta por `apps/docs/src/components/Lander.astro` (casca) e `apps/docs/src/components/lander/*`. O override `Hero.astro` continua.
 - `apps/docs/public/og.png` é o cartão de prévia de link, renderizado a partir de `apps/docs/og/card.html` e declarado em `astro.config.mjs` (`head`).
 - O sistema visual está em `apps/docs/DESIGN.md` (event display). As páginas de docs ainda usam `custom.css`; a adaptação delas e a troca dos diagramas em texto por Mermaid ficam para um PR seguinte.
+
+### 2026-12-28 — Landing do filtro de linha: um objeto conta a história
+
+**Origem:** retorno do dono sobre o event display e sobre as rodadas de estudo que vieram depois dele. O E15 proposto no PR [#134](https://github.com/arthurbm/gambi/pull/134) não foi mergeado, então o número continuava livre.
+**Motivação:** o display de anéis abria com "hub" e com jargão, e pedia que o visitante entendesse a arquitetura antes de saber o que poderia criar.
+
+#### E15 — Substitui a E11, a E12 e a E14; emenda a E10 e a E13
+
+**Hero (no lugar da E11 e da E14):**
+
+```text
+h1 (EN):    People and AI, together in your app.
+h1 (pt-BR): Pessoas e IAs, no app que você criar.
+lede (EN):  Connect your app to the agents and models people already use.
+            Gambi carries requests and replies across your local network.
+CTAs:       Get started (desce até o começo) · Set up with my agent (copia o prompt)
+```
+
+A primeira tela continua sem nomear categoria. A comparação 1→N contra N↔N sai da página: ela dependia de o visitante aceitar que as outras ferramentas atendem uma pessoa só.
+
+**Conceito:** um filtro de linha brasileiro (tomadas NBR 14136), desenhado ao vivo em three.js sobre uma mesa amarela, quase preta no tema escuro. O filtro é o hub. A IA de cada pessoa é um plugue, com uma cor de fio e o nome escrito em fita crepe. O fio terra verde e amarelo vai do filtro até "Seu app", um painel em HTML que se preenche com o que cada IA devolve. Quem puxa um plugue vê a resposta ficar no app, esmaecida, porque apagá-la sugeria que o app perde o que recebeu. Ao voltar, a pessoa traz uma resposta nova. Uma legenda fixa diz qual parte é o Gambi ("O Gambi é o filtro de linha."), já que a metáfora sozinha não dizia. A gambiarra aparece como engenhosidade e é tratada a sério.
+
+**Ordem de seções (no lugar da E12):**
+
+```text
+Nav · Hero (filtro de linha + seu app) · Quem faz o quê (pessoa, gambi, seu app) ·
+O resto é ideia sua (dois exemplos para usar) · Antes de conectar (limites + perguntas) ·
+Começar · Clube · Footer
+```
+
+**Sem código na landing:** hoje a maioria das pessoas pede a integração a um agente de código, então mostrar como o produto é usado vale mais do que mostrar código. Cada linha vai da pessoa ao gambi, que leva o pedido e traz a resposta, e dali ao que o app pede e recebe. O comando para entrar fica recolhido, e a API compatível com a da OpenAI aparece em uma frase.
+
+**Exemplos:** um teste às cegas em três rodadas e um texto em que o visitante aceita ou recusa duas sugestões. Uma nota avisa que nenhuma IA é chamada. Outros padrões viram links em uma linha.
+
+A página "Como funciona" (`/how-it-works/`) mostra o mesmo filtro como diagrama de ligação, um passo por vez. "Hub", "sala" e "túnel" são explicados ali, e é ali que fica o código.
+
+**Clube e lab (emenda a E10 e a E13):** o Gambiarra LLM Club ganha uma seção curta no fim da página, que conta de onde vem o nome e leva para `gambiarra.club`. O limite da E10 continua: o clube não é a identidade do produto. O exemplo "Squads" da E13 sai, e a landing segue sem citar o `gambiarra-lab`.
+
+**Rejeitado:**
+
+- *Display de anéis:* começava pela arquitetura.
+- *Personagens ilustrados:* davam à página cara de guia e não explicavam o produto.
+- *Rede na hero e bancada logo abaixo:* contavam a mesma história duas vezes, com imagens sem relação entre si.
+- *Ilustração tropical ou infantil, e o experimento de frevo na home:* passavam do ponto na referência regional.
+- *Seção de início com vários caminhos:* confundia. Ficam um bloco de comando e um botão tracejado para o agente, com o executor.sh como referência.
+- *Código na home:* ocupava o lugar da explicação de como o produto é usado.
+- *Três exemplos, com um debate:* só o teste às cegas respondia ao visitante. Ficaram dois, e os dois são para usar.
+- *Bloco de início todo amarelo no tema escuro:* ofuscava. No escuro, o amarelo fica na ação principal, na faixa de 8px e na aba ativa.
+- *Tons pastel e soluções visuais genéricas de site de IA.*
+
+**Consequências:**
+
+- A landing passa a depender de `three`, carregado só quando o navegador consegue desenhar a cena. Nos outros casos, ou se a cena falhar ou demorar mais de 6 segundos, uma imagem dela ocupa o lugar e o app aparece completo.
+- As imagens estáticas e o `og.png` precisam ser refeitos quando a cena muda. A receita está em `apps/docs/DESIGN.md`, seção "Stills".
+- Claro e escuro têm o mesmo peso, e cada mudança na cena precisa ser conferida nos dois.
+
+#### Impacto no mapa de arquivos (seção 4)
+
+- `apps/docs/src/components/Lander.astro` continua sendo a casca, renderizada pelo override `Hero.astro`. Saem de `lander/` os componentes do event display: `Display`, `Compare`, `Wiring`, `Examples`, `CodeSection`, `geometry.ts` e `motion.ts`.
+- Entram `lander/{Hero,Connect,Builds,Before,Start,Club,AgentButton,Copy}.astro`, `lander/hero.ts`, `lander/people.ts`, `lander/strip/`, `components/how/`, `components/Wordmark.astro`, `styles/landing.css` e `styles/how.css`.
+- Entram as páginas `how-it-works.mdx` em inglês e em português.
+- `apps/docs/DESIGN.md` descreve o novo sistema. As páginas de docs mantêm os tokens `--e-*`.

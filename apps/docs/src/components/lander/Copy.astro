@@ -1,0 +1,129 @@
+---
+/**
+ * Copies a text to the clipboard. The label changes to say what to do next,
+ * and the button keeps its width while it does.
+ */
+import CheckIcon from "../../assets/lander/check.svg";
+import CopyIcon from "../../assets/lander/copy.svg";
+
+interface Props {
+  /** Opens this <details> when the clipboard is blocked. */
+  source?: string;
+  class?: string;
+  done: string;
+  failed: string;
+  label: string;
+  /** Hides the label visually, for a button that is only an icon. */
+  quiet?: boolean;
+  text: string;
+}
+const {
+  text,
+  label,
+  done,
+  failed,
+  quiet,
+  source,
+  class: className,
+} = Astro.props;
+---
+
+<button class:list={["copy", { quiet }, className]} type="button" data-copy={text} data-failed={failed} data-source={source} disabled>
+  <slot />
+  <span class="copy-labels">
+    <span class="copy-idle">{label}</span>
+    <span class="copy-done" aria-hidden="true">{done}</span>
+  </span>
+  <span class="copy-icon" aria-hidden="true"><CopyIcon /><CheckIcon /></span>
+  <span class="sr-only" role="status"></span>
+</button>
+
+<style>
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  /* Until the script runs. */
+  .copy:disabled {
+    color: inherit;
+    cursor: default;
+  }
+  .copy-labels {
+    display: grid;
+    text-align: start;
+  }
+  .copy-labels > span {
+    grid-area: 1 / 1;
+    transition: opacity 140ms ease;
+  }
+  .copy-done,
+  .copied .copy-idle {
+    opacity: 0;
+  }
+  .copied .copy-done {
+    opacity: 1;
+  }
+  .quiet .copy-labels {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .copy-icon {
+    display: grid;
+    flex: none;
+  }
+  .copy-icon :global(svg) {
+    grid-area: 1 / 1;
+    width: 1.15rem;
+    height: 1.15rem;
+    transition:
+      opacity 140ms ease,
+      transform 220ms var(--ease-out);
+  }
+  .copy-icon :global(svg:last-child),
+  .copied .copy-icon :global(svg:first-child) {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  .copied .copy-icon :global(svg:last-child) {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    const status = button.querySelector("[role=status]");
+    const done = button.querySelector(".copy-done")?.textContent ?? "";
+    let timer: ReturnType<typeof setTimeout>;
+    button.disabled = false;
+    button.addEventListener("click", async () => {
+      let message = done;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        button.classList.add("copied");
+      } catch {
+        // No clipboard permission: open the text so it can be copied by hand.
+        message = button.dataset.failed ?? "";
+        const source = document.querySelector<HTMLDetailsElement>(button.dataset.source || "#none");
+        if (source) {
+          source.open = true;
+          source.scrollIntoView({ block: "nearest" });
+        }
+      }
+      if (status) {
+        status.textContent = message;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.classList.remove("copied");
+        if (status) {
+          status.textContent = "";
+        }
+      }, 2600);
+    });
+  }
+</script>

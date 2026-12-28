@@ -1,0 +1,521 @@
+/*
+ * "How it works": the yellow table with the wiring diagram on it, and the
+ * instruction sheet beside it. Imported by components/how/Wiring.astro, so it
+ * only loads there; every rule is still scoped to pages that have the stage.
+ * Colours: the --g-* tokens in tokens.css.
+ */
+
+:root:has(.how-stage) {
+  --how-split: 54%;
+  --how-gutter: clamp(1.25rem, 4vw, 4rem);
+  --sl-color-bg: var(--g-sheet);
+  --sl-color-bg-nav: var(--g-ground);
+}
+
+/* ---------- page frame ---------- */
+
+:root:has(.how-stage) body {
+  background: var(--g-sheet);
+}
+
+:root:has(.how-stage) main {
+  position: relative;
+  padding: 0;
+}
+
+:root:has(.how-stage) .content-panel {
+  border: 0;
+  padding: 0 var(--how-gutter);
+}
+
+:root:has(.how-stage) .sl-container {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+:root:has(.how-stage) .content-panel:first-child {
+  padding-top: clamp(2.5rem, 7vh, 5rem);
+}
+
+:root:has(.how-stage) .content-panel:last-child {
+  padding-bottom: 2rem;
+}
+
+:root:has(.how-stage) h1#_top {
+  margin: 0;
+  color: var(--g-ink);
+  font-size: clamp(2.6rem, 4.9vw, 4.6rem);
+  font-variation-settings: "wdth" 118;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+:root:has(.how-stage) .sl-markdown-content {
+  color: var(--g-ink-2);
+}
+
+:root:has(.how-stage) .content-panel:last-child {
+  padding-top: 1.75rem;
+}
+
+:root:has(.how-stage) .expressive-code {
+  font-variant-ligatures: none;
+}
+
+:root:has(.how-stage) .sl-markdown-content code:not(.expressive-code *) {
+  border-color: var(--g-line);
+  background: none;
+  color: var(--g-ink);
+}
+
+:root:has(.how-stage) .sl-markdown-content > p:first-of-type {
+  color: var(--g-ink);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+:root:has(.how-stage) .sl-markdown-content .sl-heading-wrapper.level-h2 {
+  margin-top: clamp(5rem, 14vh, 8rem);
+  padding-top: 0;
+  border: 0;
+}
+
+:root:has(.how-stage) .sl-markdown-content h2 {
+  color: var(--g-ink);
+  font-size: clamp(1.7rem, 2.5vw, 2.2rem);
+  font-variation-settings: "wdth" 116;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+:root:has(.how-stage) .sl-markdown-content h3 {
+  color: var(--g-ink);
+  font-size: 1.2rem;
+  font-variation-settings: "wdth" 112;
+  font-weight: 700;
+}
+
+:root:has(.how-stage) .sl-markdown-content strong {
+  color: var(--g-ink);
+}
+
+/* The warning is a solid yellow plate in both themes. */
+:root:has(.how-stage) .starlight-aside--caution {
+  --sl-color-asides-text-accent: #131417;
+  border: 0;
+  border-radius: 6px;
+  background: #ffc90a;
+  color: #131417;
+  padding: 1.25rem 1.4rem 1.35rem;
+}
+
+:root:has(.how-stage) .starlight-aside--caution .starlight-aside__title {
+  font-size: 1.2rem;
+  font-variation-settings: "wdth" 114;
+}
+
+:root:has(.how-stage) .starlight-aside--caution :is(p, strong, a) {
+  color: #131417;
+}
+
+/* ---------- drawing ---------- */
+
+.how-figure {
+  margin: 0;
+  background: var(--g-table);
+  color: var(--g-on-table);
+}
+
+.how-drawing {
+  position: relative;
+  container-type: inline-size;
+}
+
+.how-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The caption sits in the empty corner of the drawing, left of the app. */
+.how-drawing figcaption {
+  position: absolute;
+  top: 1.4%;
+  left: 1.7%;
+  width: 42%;
+  color: var(--g-on-table);
+  font-size: clamp(0.9rem, 3.75cqi, 1.75rem);
+  font-variation-settings: "wdth" 108;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.how-drawing figcaption p {
+  margin: 0;
+}
+
+.how-drawing .bibi {
+  --who: var(--g-bibi);
+}
+
+.how-drawing .arthur {
+  --who: var(--g-arthur);
+}
+
+.how-drawing .app {
+  --who: var(--g-app);
+}
+
+.how-drawing text {
+  fill: var(--g-ink);
+  font-family: var(--e-text);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.how-drawing .name {
+  font-size: 28px;
+  font-variation-settings: "wdth" 116;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.how-drawing .name:is(.bibi, .arthur, .app) {
+  fill: var(--who);
+}
+
+.how-drawing .tool {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.how-drawing .result {
+  font-size: 26px;
+  font-variation-settings: "wdth" 108;
+  font-weight: 700;
+}
+
+.how-drawing .label {
+  fill: var(--g-on-table);
+  font-weight: 700;
+}
+
+.how-drawing .end {
+  text-anchor: end;
+}
+
+/* Dashed means planned: drawn before the wire is there. */
+.how-drawing .ghost {
+  fill: none;
+  stroke: var(--g-on-table);
+  stroke-dasharray: 9 8;
+  stroke-width: 2.5;
+}
+
+.how-drawing .box {
+  fill: var(--g-sheet);
+  stroke: var(--who);
+  stroke-width: 6;
+}
+
+.how-drawing .cord path {
+  fill: none;
+  stroke: var(--who);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-width: 10;
+}
+
+/* The earth wire: green and yellow, like the one on the landing. */
+.how-drawing .cord.app path {
+  stroke-width: 15;
+}
+
+.how-drawing .cord.app .stripe {
+  stroke: #ffc90a;
+  stroke-dasharray: 9 7;
+  stroke-dashoffset: 0;
+  stroke-width: 4;
+}
+
+.how-drawing .hub {
+  fill: var(--g-sheet);
+  stroke: var(--g-ink);
+  stroke-width: 5;
+}
+
+.how-drawing .hub-name {
+  font-size: 25px;
+  font-variation-settings: "wdth" 120;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  text-anchor: middle;
+}
+
+.how-drawing .measure {
+  fill: none;
+  stroke: var(--g-on-table);
+  stroke-width: 2.5;
+}
+
+.how-drawing .bus {
+  fill: none;
+  stroke: var(--g-ink);
+  stroke-width: 4;
+}
+
+.how-drawing .node {
+  fill: var(--g-ink);
+}
+
+.how-drawing .socket {
+  fill: var(--g-sheet);
+  stroke: var(--g-ink);
+  stroke-width: 3;
+}
+
+.how-drawing .hole {
+  fill: var(--g-ink);
+}
+
+.how-drawing .led {
+  fill: var(--g-line);
+}
+
+.how-drawing .led.lit {
+  fill: var(--g-app);
+}
+
+.how-drawing .switch {
+  fill: var(--g-bibi);
+  stroke: var(--g-ink);
+  stroke-width: 4;
+}
+
+.how-drawing .switch-mark {
+  stroke: var(--g-sheet);
+  stroke-width: 4;
+}
+
+.how-drawing .plug > path {
+  fill: var(--who);
+  stroke: var(--who);
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.how-drawing .plug > .grip {
+  fill: none;
+  stroke: var(--g-sheet);
+  stroke-width: 2.5;
+}
+
+.how-drawing .tip {
+  fill: var(--g-on-table);
+}
+
+.how-drawing .file {
+  fill: var(--g-sheet);
+  stroke: var(--g-ink);
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+/* Last step: each computer closes over what never leaves it. */
+.how-drawing .closed rect {
+  fill: var(--who);
+  stroke: var(--who);
+  stroke-width: 6;
+}
+
+.how-drawing .closed text {
+  fill: var(--g-ground);
+  font-weight: 600;
+}
+
+.how-drawing .closed .name {
+  font-weight: 700;
+}
+
+.how-drawing .parcel {
+  fill: var(--who);
+  stroke: var(--g-ink);
+  stroke-width: 5;
+}
+
+/* ---------- states ---------- */
+
+.how-drawing [data-in] {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.how-drawing
+  :is(
+    [data-step="0"] [data-in~="0"],
+    [data-step="1"] [data-in~="1"],
+    [data-step="2"] [data-in~="2"],
+    [data-step="3"] [data-in~="3"],
+    [data-step="4"] [data-in~="4"],
+    [data-step="5"] [data-in~="5"],
+    [data-step="6"] [data-in~="6"]
+  ) {
+  opacity: 1;
+  transition: opacity 240ms ease 80ms;
+}
+
+.how-drawing
+  :is(
+    [data-step="0"] [data-in~="0"],
+    [data-step="1"] [data-in~="1"],
+    [data-step="2"] [data-in~="2"],
+    [data-step="3"] [data-in~="3"],
+    [data-step="4"] [data-in~="4"],
+    [data-step="5"] [data-in~="5"],
+    [data-step="6"] [data-in~="6"]
+  )
+  .cord
+  path {
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 700ms var(--ease-in-out),
+    stroke-width 240ms ease;
+}
+
+/* The line in use is drawn heavier. */
+.how-drawing :is(
+    [data-step="2"] [data-live~="2"],
+    [data-step="3"] [data-live~="3"],
+    [data-step="4"] [data-live~="4"],
+    [data-step="5"] [data-live~="5"]
+  )
+  path {
+  stroke-width: 18;
+}
+
+.how-drawing
+  :is([data-step="3"] [data-live~="3"], [data-step="5"] [data-live~="5"])
+  .stripe {
+  stroke-width: 5;
+}
+
+.how-drawing .travel > :not([data-route]) {
+  visibility: hidden;
+}
+
+.how-drawing [data-phase="out"] [data-parcel="ask"],
+.how-drawing [data-phase="back"][data-step="3"] [data-parcel="answer"],
+.how-drawing [data-phase="back"][data-step="5"] [data-parcel="file"] {
+  visibility: visible;
+}
+
+.how-drawing .back {
+  transition: opacity 240ms ease;
+}
+
+.how-drawing [data-phase] .back {
+  opacity: 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-drawing :is(*, .cord path) {
+    transition: none !important;
+  }
+}
+
+/* ---------- narrow: one drawing per step ---------- */
+
+/* Full bleed; clip hides the half scrollbar that 50vw adds. */
+:root:has(.how-stage) main {
+  overflow-x: clip;
+}
+
+.sl-markdown-content .how-stage {
+  margin: 2rem calc(50% - 50vw) 0;
+  padding: 1.25rem var(--how-gutter) 1.5rem;
+}
+
+.sl-markdown-content .how-inset {
+  margin: 1.5rem calc(50% - 50vw);
+  padding: 1.25rem var(--how-gutter) 1.5rem;
+}
+
+.how-drawing {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+/* Small drawings get bigger lettering, in drawing units. */
+@container (max-width: 26rem) {
+  .how-drawing text {
+    font-size: 23px;
+  }
+
+  .how-drawing .name {
+    font-size: 30px;
+  }
+
+  .how-drawing .tool {
+    font-size: 26px;
+  }
+}
+
+/* ---------- wide: sticky stage beside the steps ---------- */
+
+@media (min-width: 60rem) {
+  :root:has(.how-stage) .content-panel {
+    margin-inline-start: var(--how-split);
+  }
+
+  .sl-markdown-content .how-stage {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--how-split);
+    margin: 0;
+    padding: 0;
+  }
+
+  .how-stage .how-drawing {
+    --room: calc(100vh - var(--sl-nav-height));
+    position: sticky;
+    top: calc(
+      var(--sl-nav-height) +
+      (var(--room) - var(--drawing) * 1.0434) /
+      2
+    );
+    --drawing: min(
+      (var(--how-page, 100vw) * 0.54) -
+      5vw,
+      (var(--room) - 4rem) /
+      1.0434
+    );
+    width: var(--drawing);
+    max-width: none;
+    margin-top: calc((var(--room) - var(--drawing) * 1.0434) / 2);
+  }
+
+  /* With the script running, the stage plays every step's drawing. */
+  :root[data-how="live"] .how-inset {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :root:has(.how-stage) .sl-markdown-content .sl-heading-wrapper.level-h2 {
+    margin-top: clamp(7rem, 24vh, 13rem);
+  }
+
+  :root:has(.how-stage) .content-panel:last-child {
+    padding-bottom: 12vh;
+  }
+}

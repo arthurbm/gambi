@@ -1,5 +1,5 @@
 /*
- * Starlight in the event-display world (Read mode).
+ * Starlight's docs pages (Read mode).
  * Tokens: ./tokens.css. Rules: apps/docs/DESIGN.md ("Docs pages").
  * Starlight's own styles live in cascade layers, so these unlayered rules win
  * without !important.

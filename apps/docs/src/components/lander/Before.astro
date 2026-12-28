@@ -1,0 +1,122 @@
+---
+/** What crosses the network, what does not, and the questions people ask. */
+const { t } = Astro.locals;
+const { locale } = Astro.locals.starlightRoute;
+const href = (path: string) => (locale ? `/${locale}${path}` : path);
+
+const lists = ["crosses", "stays"] as const;
+const items = ["one", "two", "three"] as const;
+const questions = ["what", "where", "access", "cost", "solo"] as const;
+---
+
+<section class="band section before" aria-labelledby="before-title">
+  <h2 id="before-title" class="title">{t("landing.before.title")}</h2>
+  <div class="lists">
+    {lists.map((list) => (
+      <div class={list}>
+        <h3 class="sub">{t(`landing.before.${list}`)}</h3>
+        <ul>
+          {items.map((item) => <li>{t(`landing.before.${list}.${item}`)}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <p class="trust"><strong>{t("landing.before.trust")}</strong> {t("landing.before.trustText")} <a href={href("/concepts/tunnel-first/")}>{t("landing.before.trustLink")}</a></p>
+
+  <div class="faq">
+    {questions.map((key) => (
+      <details>
+        <summary>{t(`landing.faq.${key}`)}</summary>
+        <p>{t(`landing.faq.${key}Text`)}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: clamp(2.5rem, 4vw, 3.75rem);
+    border: 3px solid var(--g-line-strong);
+    border-radius: 16px;
+  }
+  .lists > div {
+    padding: clamp(1.4rem, 2.6vw, 2.4rem);
+  }
+  .stays {
+    border-inline-start: 3px solid var(--g-line-strong);
+  }
+  .lists li {
+    max-width: 44ch;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--g-line);
+  }
+  .lists ul {
+    margin-top: 0.8rem;
+  }
+  .lists li:last-child {
+    padding-bottom: 0;
+    border: 0;
+  }
+  .trust {
+    max-width: 78ch;
+    margin-top: 1.6rem;
+    padding-inline-start: 1.1rem;
+    border-inline-start: 8px solid var(--g-bibi);
+  }
+  .faq {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+    border-top: 1px solid var(--g-line);
+  }
+  details {
+    border-bottom: 1px solid var(--g-line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.15rem;
+    font-size: 1.2rem;
+    font-weight: 650;
+    font-variation-settings: "wdth" 106;
+    letter-spacing: -0.01em;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus made of two bars; the upright one folds away when open. */
+  summary::after {
+    content: "";
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    background:
+      linear-gradient(currentColor, currentColor) 50% 50% / 100% 3px no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 50% / 3px 100% no-repeat;
+    transition: background-size 180ms var(--ease-out);
+  }
+  details[open] summary::after {
+    background-size:
+      100% 3px,
+      3px 0;
+  }
+  details p {
+    max-width: 68ch;
+    padding-bottom: 1.5rem;
+    color: var(--g-ink-2);
+    text-wrap: pretty;
+  }
+  @media (max-width: 48rem) {
+    .lists {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stays {
+      border-inline-start: 0;
+      border-top: 3px solid var(--g-line-strong);
+    }
+  }
+</style>

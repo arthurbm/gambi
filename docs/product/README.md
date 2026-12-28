@@ -1,6 +1,6 @@
 # Gambi · Produto e pesquisa
 
-**Para retomar**, abra a [direção da landing](./landing.md) e o [estudo em avaliação](./landing.md#estudo-em-avaliação). A questão agora é se a demonstração deixa claro o que passa pelo Gambi e o que muda no app.
+**Para retomar**, abra a [direção da landing](./landing.md) e as [perguntas em aberto](./landing.md#perguntas-em-aberto). A questão agora é se a demonstração deixa claro o que passa pelo Gambi e o que muda no app.
 
 ## Oportunidades em discussão
 
