@@ -61,3 +61,18 @@ describe("docs as Markdown", () => {
     });
   }
 });
+
+test("code keeps its indentation, inside a tab and outside", () => {
+  const code = "```ts wrap\nconst a = {\n  run() {\n    go();\n  },\n};\n```\n";
+  const tab = code.replace(/^(?=.)/gm, "    ");
+  const markdown = toMarkdown({
+    body: `${code}\n<Tabs>\n  <TabItem label="Node">\n${tab}  </TabItem>\n</Tabs>\n\n- one\n    - nested\n`,
+    description: "",
+    path: "x",
+    title: "X",
+  });
+  const plain = code.replace(" wrap", "").trimEnd();
+  expect(markdown).toBe(
+    `# X\n\nSource: https://gambi.sh/x/\n\n${plain}\n\n**Node**\n\n${plain}\n\n- one\n    - nested\n`
+  );
+});
