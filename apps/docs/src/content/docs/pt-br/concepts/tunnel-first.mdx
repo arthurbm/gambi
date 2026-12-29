@@ -1,109 +1,69 @@
 ---
-title: Como os túneis funcionam
-description: Por que os participantes do Gambi abrem um túnel até o hub em vez de publicar um endpoint de provedor acessível pela rede.
+title: Por que túneis
+description: Por que cada computador se conecta ao hub, o que se ganha, o que se perde e quais portas liberar. Leia para planejar a rede ou um proxy.
 sidebar:
   order: 2
 ---
 
-Esta página explica o transporte tunnel-first do Gambi: por que quem abre a conexão é o participante, e não o hub.
+Esta página é para quem está decidindo se o Gambi serve para a sua rede, ou fazendo ele funcionar nela. Ela trata dos motivos e dos limites. Para ver as peças trabalhando juntas, leia [Como funciona](/pt-br/how-it-works/); para o protocolo exato, [Arquitetura](/pt-br/concepts/architecture/).
 
-## O formato antigo
+Um computador roda o **hub**, o programa que repassa os pedidos. Quem compartilha uma IA abre uma conexão do próprio computador até o hub e a mantém aberta. Essa conexão é o **túnel**, e os pedidos voltam por ela. O hub nunca se conecta ao computador de ninguém.
 
-Uma versão anterior do Gambi tratava cada participante como um pequeno servidor HTTP:
-
-1. O participante rodava um provedor local (Ollama, LM Studio etc.).
-2. Ele avisava o hub: "meu endpoint está acessível em `http://host:port`".
-3. O hub roteava cada requisição de inferência fazendo uma chamada HTTP de volta para esse endereço.
-
-Isso funcionava em uma LAN simples, mas empurrava várias restrições para o participante:
-
-- o participante precisava ser acessível a partir do hub
-- NAT, isolamento de Wi-Fi e split tunneling de VPN muitas vezes bloqueavam esse caminho
-- o participante precisava expor uma porta, o que é pedir muito de um colega com um notebook
-- o hub precisava reescrever ou confiar em endereços de provedor que nunca foram dele
-
-O resultado era um sistema que exigia simetria de rede onde ela não existia.
-
-## O formato tunnel-first
-
-Agora o Gambi inverte a conexão. O participante abre um WebSocket até o hub. As requisições de inferência trafegam por esse túnel.
-
-```mermaid title="As duas conexões apontam para o hub. O provedor fica em localhost."
+```mermaid title="As duas conexões apontam para o hub. O modelo fica em localhost."
 flowchart LR
   app["Seu app"]
   hub(("Hub")):::hub
-  subgraph machine["Máquina do participante"]
-    rt["Runtime do participante"]
-    prov[("Provedor local<br/>Ollama, LM Studio, vLLM")]:::model
+  subgraph machine["Computador da Bibi"]
+    rt["gambi<br/>participant join"]
+    prov[("Ollama<br/>em localhost")]:::model
   end
   app -->|HTTP| hub
-  rt ==>|abre WebSocket| hub
+  rt ==>|abre o túnel| hub
   rt -->|HTTP em localhost| prov
   classDef hub stroke-width:1px
   classDef model stroke-width:1.5px
 ```
 
-O que muda:
-
-- o hub nunca inicia uma conexão com o participante
-- o participante pode manter o endpoint do provedor em `localhost`
-- os headers de autenticação ficam no runtime do participante
-- o hub roteia por `participant-id`, nome de modelo, `model:<name>` ou `*`, e encaminha a requisição pelo túnel que o participante já abriu
-
-Participantes de harness usam a mesma direção de conexão. O processo do harness fica local e envia mensagens e artefatos pelo túnel aberto pelo participante. Um cliente de harness faz attach nesse participante pelo hub, com um stream de eventos e requisições HTTP comuns. O hub só repassa dados entre conexões que ele não originou. Participantes de harness não são candidatos ao roteamento de inferência.
-
-## O relay ACP opaco
-
-```mermaid title="O hub repassa mensagens ACP entre duas conexões que ele não abriu."
-flowchart LR
-  client["Cliente de harness<br/>ou app"]
-  hub(("Hub")):::hub
-  subgraph machine["Máquina do participante"]
-    rt["Runtime do participante"]
-    acp["Harness<br/>processo ACP v1"]:::harness
-  end
-  client ==>|HTTP e SSE| hub
-  rt ==>|túnel do participante| hub
-  rt <-->|stdio| acp
-  classDef hub stroke-width:1px
-  classDef harness stroke-width:1.5px
-```
-
-Cada mensagem ACP viaja com um `sessionId`. O hub confere esse par e depois encaminha a mensagem sem ler o método nem os parâmetros do JSON-RPC ACP. Abrir e fechar uma sessão de harness passam pelo mesmo relay. Os artefatos do workspace sobem como snapshots separados e versionados.
-
-O login local do harness nunca entra no registro do participante, nos eventos de ciclo de vida nem no túnel. Isso é diferente dos artefatos do workspace, que o participante envia de propósito para que um app conectado possa usar a saída do harness.
+Agentes de código como o Codex usam o mesmo túnel. As mensagens deles e as cópias dos arquivos sobem por ele.
 
 ## O que você ganha
 
-- **Localhost continua sendo localhost.** A URL do provedor que você passa para `gambi participant join` ou `createParticipantSession()` pode ser `http://localhost:11434`, mesmo quando o hub roda em outra máquina. O hub nunca precisa alcançar esse endereço.
-- **As credenciais ficam locais.** `authHeaders` e chaves de API só saem do runtime do participante quando o próprio runtime chama o provedor, nunca pelo hub.
-- **Menos pré-requisitos de rede para os participantes.** Um participante precisa de conectividade de saída até o hub e nada mais. Sem redirecionamento de porta, sem anúncio por mDNS, sem exceções no firewall.
-- **Registro seguro para repetir.** O registro de participante é idempotente, e o bootstrap token do túnel é de uso único. Reiniciar um participante com o mesmo ID é seguro.
-- **Reconexão.** Quando o túnel cai, o runtime do participante se registra de novo e reabre o túnel com o mesmo ID de participante. Ele espera 1 segundo e dobra a espera até 30. Apps que roteiam para ele pelo ID mantêm o destino.
-- **Cancelamento.** Quando um app abandona uma requisição, o hub cancela a chamada no túnel e o runtime aborta a requisição ao provedor. Assim, a máquina de ninguém continua gerando à toa.
+- **O modelo fica em localhost.** O Ollama não precisa escutar na rede, e ninguém abre uma porta no computador que compartilha.
+- **Chaves e logins ficam onde estão.** Eles são usados no computador da pessoa e nunca vão para o hub.
+- **Funciona na maioria das redes de casa e de escritório.** Quem compartilha só precisa alcançar o hub, como alcançaria um site.
+- **A conexão volta sozinha.** Depois de uma queda, o Gambi se reconecta com o mesmo ID, e seu app continua chamando a pessoa do mesmo jeito.
+- **Desistir interrompe o trabalho.** Quando seu app cancela um pedido a um modelo, o Gambi o cancela também no outro computador.
 
 ## Do que você abre mão
 
-- **O upgrade para WebSocket precisa passar.** Qualquer proxy entre o participante e o hub precisa encaminhar `Upgrade: websocket`. Alguns proxies corporativos bloqueiam isso.
-- **Uma direção, não duas.** O participante precisa alcançar o hub. O hub não precisa alcançar o participante, mas nada passa se a saída estiver bloqueada.
-- **A mesma minor nas duas pontas.** O túnel fala o formato de rede da biblioteca de RPC sobre a qual o Gambi é construído, e esse formato pode mudar entre minors. Um hub recusa no registro um participante de outra minor e informa a versão esperada.
-- **Requisições em andamento não sobrevivem a uma queda.** Uma requisição que o participante estava respondendo quando o túnel caiu falha com `participant_disconnected`. O runtime volta para a próxima.
-- **Um hub reiniciado esquece as salas.** As salas vivem na memória do hub. Um participante que tenta voltar a um hub reiniciado ouve que a sala não existe e para (`left` com `reason: "refused"`). Crie a sala de novo e entre outra vez.
-- **Remoção entre tentativas de reconexão.** `participant leave` fecha o túnel de um runtime conectado com `4002`, e o runtime termina. Se alguém o remover durante a espera entre tentativas, não há túnel para receber o código de fechamento. O registro seguinte o traz de volta à sala.
+- **Tudo depende de um computador.** Se o hub para, ninguém fica acessível, e as salas dele somem. Crie uma nova sala e entre outra vez.
+- **O hub vê o tráfego.** Prompts, respostas e cópias de arquivos passam por ele em HTTP comum. Ele também não tem login, então use só em uma rede em que você confia.
+- **Se a conexão cair, o pedido em andamento falha.** Seu app recebe o erro `participant_disconnected` e pode pedir de novo.
+- **As versões precisam bater.** O hub e todos que se conectam a ele precisam da [mesma minor](/pt-br/start/installation/#use-a-mesma-versão-do-hub).
 
-## Garantias
+## O que a rede precisa permitir
 
-O túnel é o único transporte que o hub usa para alcançar os participantes. Isso traz duas garantias:
+Só o hub recebe conexões. Com a porta padrão:
 
-1. O status de um participante vem só do túnel dele. Se o túnel não está aberto, o participante está `offline` e não está disponível. Nada de DNS desatualizado, nada de sockets meio abertos fingindo estar vivos.
-2. Se uma requisição aponta para um participante cujo túnel não está aberto, o hub responde na hora com HTTP `503` e o código `participant_offline` em vez de esperar um timeout.
+| De | Para | Libere |
+| --- | --- | --- |
+| Seu app | O hub | HTTP na porta TCP 3000 |
+| O computador que compartilha | O hub | HTTP e WebSocket na porta TCP 3000 |
+| O computador que compartilha | O próprio modelo ou agente | Acesso local, ou à internet no caso de um serviço na nuvem |
+| Qualquer computador que procure um hub sozinho | A rede local | mDNS na porta UDP 5353. Opcional |
 
-Clientes de harness conectados não dependem do túnel do participante. Se o túnel do participante cai e volta, os streams de attach existentes continuam abertos, recebem `harness.disconnected` e depois `harness.connected`, e o repasse é retomado. Uma mensagem que um cliente envia enquanto não há túnel aberto é recusada com `PARTICIPANT_UNREACHABLE`.
+Para testar o caminho, rode isto no computador que vai compartilhar. Uma resposta em JSON com `"status":"ok"` indica que ele alcança o hub.
 
-## Leitura complementar
+```bash
+curl http://192.168.1.10:3000/v1/health
+```
 
-- [Visão geral da arquitetura](/pt-br/concepts/architecture/#protocolo-do-túnel): o panorama completo, incluindo o que passa pelo túnel.
-- [Referência da API: a rota do túnel](/pt-br/reference/api/#get-v1roomscodeparticipantsidtunnel): o contrato exato de HTTP e WebSocket.
-- [Referência do SDK: `createParticipantSession()`](/pt-br/reference/sdk/#createparticipantsessionoptions-gambi-sdkparticipant-só-bun): o runtime programático que gerencia um túnel para você.
-- [Traga seu harness](/pt-br/guides/bring-your-harness/): como entrar com OpenCode, Claude Code ou Codex.
-- [Runtime de participante customizado](/pt-br/guides/custom-participant/): como construir seu próprio runtime em cima de `createParticipantSession()`.
+Se falhar, confira três coisas: se o hub não está rodando com `--host 127.0.0.1`, se o firewall do computador do hub libera a porta 3000 e se o Wi-Fi deixa os aparelhos conversarem entre si. Redes de visitantes costumam bloquear isso.
+
+Um proxy na frente do hub precisa encaminhar upgrades para WebSocket (`Upgrade: websocket`). Sem eles, a entrada na sala falha com [`TunnelOpenFailed`](/pt-br/troubleshooting/common-issues/#tunnelopenfailed).
+
+## Continue
+
+- [Arquitetura](/pt-br/concepts/architecture/): as chamadas dentro do túnel, os tempos limite e os estados de um participante.
+- [Compartilhar um modelo](/pt-br/guides/share-a-model/) ou [um agente](/pt-br/guides/bring-your-harness/).
+- [Participante próprio](/pt-br/guides/custom-participant/): abra o túnel a partir do seu programa.

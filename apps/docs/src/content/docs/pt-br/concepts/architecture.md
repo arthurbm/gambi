@@ -1,11 +1,22 @@
 ---
-title: Visão geral da arquitetura
-description: Como o Gambi funciona por dentro e por que o sistema se divide em superfícies HTTP públicas e túneis de participantes.
+title: Arquitetura
+description: As partes do Gambi, o caminho de um pedido e de uma sessão de agente, status, tempos limite e o protocolo do túnel. Para quem integra ou contribui.
 ---
 
-O Gambi expõe um plano de gerenciamento (management plane) em HTTP, um plano de inferência (inference plane) em HTTP compatível com OpenAI e um túnel de participante entre o hub e cada participante registrado.
+Esta página descreve com precisão como o Gambi funciona, para quem escreve um cliente, um participante ou o próprio Gambi. Para um primeiro contato, leia [Como funciona](/pt-br/how-it-works/). Para os motivos do desenho e o que a rede precisa permitir, leia [Por que túneis](/pt-br/concepts/tunnel-first/).
 
-## Diagrama do sistema
+## As partes
+
+| Parte | O que é | Onde roda |
+| --- | --- | --- |
+| Hub | O processo que o `gambi hub serve` inicia. Ele guarda as salas, escolhe quem responde e repassa o tráfego. | Em um computador da rede |
+| Sala | Um grupo de participantes com um código de seis caracteres. Todo pedido indica uma sala. | Na memória do hub |
+| Participante | Uma entrada na sala: um endpoint de modelo ou um harness. Tem um ID estável. | Listado no hub |
+| Runtime do participante | O processo por trás de um participante, como o `gambi participant join`. Ele mantém o túnel aberto e chama o modelo ou o harness. | No computador de quem compartilha |
+| Provedor | O servidor que roda o modelo: Ollama, LM Studio, vLLM, OpenRouter. | Em qualquer lugar que o runtime alcance |
+| Harness | Um programa que transforma um modelo em agente: Claude Code, Codex, OpenCode. | No mesmo computador do runtime |
+
+O hub tem duas APIs HTTP. A **API de gerenciamento**, em `/v1`, cria salas, registra participantes, transmite eventos e carrega as sessões de agentes. A **API de inferência**, em `/rooms/:code/v1`, fala o formato da OpenAI, então clientes da OpenAI conseguem chamar os modelos. Dê a eles uma [chave fictícia](/pt-br/guides/call-models/#não-envie-sua-chave-de-verdade).
 
 ```mermaid title="Os clientes chamam o hub por HTTP. Os participantes abrem o túnel; o hub nunca inicia conexões."
 flowchart LR
@@ -14,9 +25,9 @@ flowchart LR
   subgraph hub["Hub"]
     mgmt["API de gerenciamento<br/>/v1/* e eventos SSE"]
     inf["API de inferência<br/>/rooms/:code/v1/*"]
-    reg["Registro de túneis<br/>e roteamento"]
+    reg["Túneis<br/>e roteamento"]
   end
-  subgraph machine["Máquina do participante"]
+  subgraph machine["Computador do participante"]
     rt["Runtime do participante"]
     prov[("Endpoint do modelo")]:::model
     har["Harness, ACP v1"]:::harness
@@ -30,123 +41,110 @@ flowchart LR
   classDef harness stroke-width:1.5px
 ```
 
-## Ideia central
+## A entrada em uma sala
 
-Os apps falam com o Gambi por HTTP padrão, então ferramentas e SDKs no estilo OpenAI funcionam sem mudanças.
+1. O runtime confere o que vai compartilhar. A CLI testa o endpoint do modelo e exige que o modelo esteja na lista dele; no caso de um harness, confere se o programa está instalado e com login feito.
+2. Ele se registra com `PUT /v1/rooms/:code/participants/:id`, enviando a própria versão, o perfil do participante e um `runtimeId` público que criou para si.
+3. O hub confere a versão, a sala e a senha. A resposta traz o participante e um token de túnel, que vale uma vez e expira em 60 segundos.
+4. O runtime abre `GET /v1/rooms/:code/participants/:id/tunnel?token=...` como WebSocket.
+5. O hub marca o participante como `online` e envia uma chamada de boas-vindas.
 
-Os participantes não publicam um endpoint de provedor acessível pela rede. O runtime do participante abre um túnel até o hub e encaminha as requisições de inferência para o seu provedor local ou remoto. Um participante de harness usa o mesmo túnel para repassar mensagens ACP v1 de um processo de harness na sua máquina.
+Depois de uma queda, o runtime repete os passos 2 a 5 com os mesmos IDs. O `runtimeId` diz ao hub se uma remoção ainda se refere ao mesmo runtime.
 
-O hub e os participantes dele precisam rodar a mesma minor do Gambi. Um hub recusa no registro um participante de outra minor, com uma mensagem que informa a versão esperada.
+## Um pedido a um modelo
 
-## Fluxo de registro
-
-1. O runtime do participante testa localmente o endpoint do provedor. Um participante de harness, em vez disso, verifica se o harness está instalado e com login feito.
-2. Ele cria um `runtimeId` público e o envia em todo registro (`PUT /v1/rooms/:code/participants/:id`), inclusive ao reconectar.
-3. O hub confere a versão do participante e a senha da sala, e retorna `{ participant, tunnel }` com um token de uso único.
-4. O runtime abre `GET /v1/rooms/:code/participants/:id/tunnel?token=...`.
-5. O hub aceita o túnel, marca o participante como `online` e envia a ele uma chamada de boas-vindas. A partir daí, o hub chama o participante pelo túnel.
-6. Quando o túnel cai, o runtime se registra de novo e abre um novo túnel com o mesmo ID de participante. Quando alguém remove o participante, o hub fecha o túnel com `4002` e o runtime termina.
-
-## Fluxo de requisição
-
-1. Um app envia `POST /rooms/:code/v1/responses` ou `POST /rooms/:code/v1/chat/completions`.
-2. O hub escolhe um participante `online` por ID de participante, nome de modelo, `model:<name>` ou `*`. Veja [Roteamento de modelo](/pt-br/reference/api/#roteamento-de-modelo).
-3. O hub encaminha a requisição pelo túnel do participante.
-4. O runtime do participante a encaminha para o endpoint real do provedor.
-5. O runtime faz o streaming da resposta do provedor de volta pelo túnel.
-6. O hub devolve a resposta ao cliente do app.
-
-Se o app encerrar a requisição, ou se o participante não enviar nada por 5 minutos, o hub cancela a chamada no túnel e o runtime aborta a requisição ao provedor.
-
-```mermaid title="Uma requisição de inferência. As credenciais do provedor são aplicadas na máquina do participante."
+```mermaid title="Uma requisição de inferência. As credenciais do provedor são aplicadas no computador do participante."
 sequenceDiagram
   participant App as Seu app
   participant Hub
   participant RT as Runtime do participante
   participant P as Provedor
   App->>Hub: POST /rooms/:code/v1/responses
-  Note over Hub: roteia por id do participante, nome do modelo ou *
+  Note over Hub: escolhe por ID do participante,<br/>nome do modelo ou *
   Hub->>RT: chamada Infer
   RT->>P: requisição HTTP com os próprios headers de auth
   P-->>RT: stream da resposta
-  RT-->>Hub: status, depois chunks do corpo
+  RT-->>Hub: status, depois partes do corpo
   Hub-->>App: stream da resposta
 ```
 
-## Por que a divisão
+O campo `model` escolhe quem responde: um ID de participante, um nome de modelo, `model:<name>` ou `*`. Só participantes `online` são escolhidos, e `*` ou um nome de modelo nunca seleciona um harness. [Roteamento de modelo](/pt-br/reference/api/#roteamento-de-modelo) traz todas as regras, inclusive o que acontece quando um ID está ocupado e existe um modelo com o mesmo nome.
 
-### HTTP para apps
+Se o app encerra a requisição, o hub cancela a chamada e o runtime aborta a requisição ao provedor. O hub faz o mesmo quando o participante fica 5 minutos sem enviar nada.
 
-- interface padrão compatível com OpenAI
-- funciona com SDKs e ferramentas existentes
-- dá para depurar com ferramentas HTTP comuns
+### Responses e Chat Completions
 
-### WebSocket para o transporte dos participantes
+Os apps podem usar a Responses API da OpenAI, que é o padrão, ou o Chat Completions. Quando o pedido chega por Responses e o provedor só fala Chat Completions, o hub traduz. A tradução tem limites:
 
-- deixa os provedores ficarem em `localhost`
-- mantém as credenciais do provedor no runtime do participante
-- evita pedir que os participantes publiquem endpoints na rede só para entrar em uma sala
-- carrega mensagens ACP v1 opacas e artefatos para participantes de harness
-- permite que clientes de gerenciamento se conectem pelo hub sem que o hub inicie nenhuma conexão com o participante
-- cancela uma requisição e aplica timeout a ela de ponta a ponta
+- Ela carrega mensagens e function tools. Um pedido que depende de uma conversa armazenada (`previous_response_id`, por exemplo) ou de outro tipo de ferramenta falha com `request_not_translatable`.
+- A resposta traduzida não fica guardada em lugar nenhum. Ler, apagar ou cancelar depois falha com `response_not_stored`.
 
-### SSE para observabilidade
+Um pedido por Chat Completions chega ao Chat Completions do provedor sem mudanças.
 
-- um stream de eventos da sala em mão única basta para monitoramento
-- alimenta a TUI e os clientes operacionais
-- mantém a visibilidade operacional separada do transporte de inferência
+## Uma sessão de agente
 
-Apps opcionais podem construir coordenação acima desses contratos com o
-`gambi-sdk`: conectar-se a participantes de harness, hospedar os próprios e manter
-o próprio estado. Os streams deles não são o stream da sala do hub e não mudam a
-API pública do hub.
+Um app se conecta a um participante de harness pelo hub: ele escuta um stream de Server-Sent Events e envia requisições HTTP comuns. As mensagens seguem o ACP v1 (Agent Client Protocol), um protocolo JSON-RPC para conversar com agentes de código.
 
-## Regras de roteamento
+```mermaid title="O hub repassa mensagens ACP entre duas conexões que ele não abriu."
+flowchart LR
+  client["Seu app"]
+  hub(("Hub")):::hub
+  subgraph machine["Computador do participante"]
+    rt["Runtime do participante"]
+    acp["Harness<br/>processo ACP v1"]:::harness
+  end
+  client ==>|HTTP e SSE| hub
+  rt ==>|túnel do participante| hub
+  rt <-->|stdio| acp
+  classDef hub stroke-width:1px
+  classDef harness stroke-width:1.5px
+```
 
-O campo `model` de uma requisição de inferência seleciona o participante: um ID de participante, um nome de modelo, `model:<name>` ou `*`. Um participante só está disponível quando está `online`: o túnel dele está aberto e ele não está atendendo outra requisição. Participantes de harness nunca são selecionados por `*` nem por um nome de modelo. A [referência da API](/pt-br/reference/api/#roteamento-de-modelo) traz as regras completas, incluindo o fallback para um ID de participante desconhecido.
+- Cada mensagem viaja com o `sessionId` que o app escolheu. O hub encaminha sem ler o conteúdo.
+- Todo app conectado recebe todos os eventos daquele participante. Quem se conecta depois não recebe o que já passou.
+- Quando a pasta do workspace muda e fica parada por um segundo, o runtime envia uma cópia dos arquivos, até 8 MiB. Os arquivos só sobem: nenhuma chamada grava no computador do participante.
+- Se o túnel cai, os apps continuam conectados. Eles recebem `harness.disconnected` e, quando o participante volta, `harness.connected`. Uma mensagem enviada nesse intervalo é recusada com `PARTICIPANT_UNREACHABLE`.
 
-## Protocolo do túnel
-
-O túnel é um WebSocket que o runtime do participante abre até o hub. Por ele, os papéis se invertem: o participante atende chamadas tipadas e o hub as faz, usando a biblioteca de RPC do [Effect](https://effect.website). Toda chamada vai do hub para o participante:
-
-- uma chamada de boas-vindas quando o túnel abre, que avisa ao runtime que ele está `online` e com que frequência o hub faz ping
-- uma chamada em streaming por requisição de inferência: o runtime envia a requisição ao provedor e devolve o status e o corpo em streaming. Interromper a chamada aborta a requisição ao provedor.
-- para um participante de harness, um stream de longa duração que o hub abre junto com o túnel. Tudo o que o harness produz (mensagens ACP, status da sessão, snapshots do workspace) sobe como partes desse stream.
-- para um participante de harness, chamadas para enviar uma mensagem ACP, abrir uma sessão de harness e fechar uma sessão
-
-O hub faz ping no túnel a cada 5 segundos e o derruba depois de um ping perdido. O runtime derruba um túnel cujo hub ficou 15 segundos sem dizer nada, o que detecta um hub travado. Nos dois casos, o participante fica `offline` e o runtime se reconecta.
-
-O formato dessas chamadas na rede pertence à biblioteca de RPC e não tem versão própria. Por isso o hub e os participantes dele precisam rodar a mesma minor do Gambi.
-
-Clientes de gerenciamento fazem attach em um participante de harness pelo hub, com um stream de Server-Sent Events e requisições HTTP comuns. Um cliente conectado continua conectado enquanto o túnel do participante está fora do ar, e recebe `harness.connected` quando o participante volta.
-
-## Adaptação de protocolo entre Responses e Chat Completions
-
-O protocolo padrão é o Responses. O Chat Completions continua disponível por compatibilidade.
-
-Quando um cliente usa Responses e o provedor do participante só fala Chat Completions, o hub cria a Response por meio do Chat Completions e traduz a resposta. Duas consequências:
-
-- um cliente usando Responses consegue alcançar um participante que só expõe Chat Completions
-- a tradução carrega mensagens e function tools; uma requisição que precisa de uma conversa armazenada (`previous_response_id`, por exemplo) ou de uma tool que não é uma função falha com `request_not_translatable`, e uma Response traduzida não pode ser lida, apagada nem cancelada depois
-
-Um cliente usando Chat Completions alcança o Chat Completions do provedor sem mudanças.
-
-Integrações novas devem preferir o Responses. Recorra ao Chat Completions só quando precisar de compatibilidade explícita com uma ferramenta existente.
+[Trabalhar com agentes](/pt-br/guides/work-with-agents/) mostra um programa completo, e [Attach de harness](/pt-br/reference/api/#attach-de-harness) lista as rotas e os eventos.
 
 ## Status do participante
 
-Um participante tem um único status, derivado do túnel dele: `offline` (registrado, sem túnel aberto), `online` (túnel aberto e ocioso) ou `busy` (atendendo uma requisição). Só participantes `online` recebem requisições. Um participante que fica `offline` por 60 segundos é removido da sala. Depois de uma queda curta, o runtime se reconecta bem antes disso: ele espera 1 segundo e dobra a espera até 30.
+O status vem do túnel e de mais nada.
 
-As salas vivem na memória do hub. Se o hub reinicia, as salas dele somem, e os participantes que tentam voltar terminam com "room not found". Crie a sala de novo e entre outra vez.
+| Status | Significado | Recebe pedidos a modelos |
+| --- | --- | --- |
+| `offline` | Registrado, sem túnel aberto | Não |
+| `online` | Túnel aberto e livre | Sim |
+| `busy` | Respondendo a um pedido a um modelo | Não |
 
-## Observabilidade
+Um participante responde a um pedido por vez. O hub não tem fila: um pedido que ninguém pode atender falha na hora.
 
-O hub emite um snapshot da sala quando você começa a acompanhá-la, um evento para cada mudança de status de um participante, e `llm.request`, `llm.complete` e `llm.error` para inferência. O `llm.complete` traz métricas de tempo e de tokens. Veja [Observabilidade](/pt-br/reference/observability/) para os campos.
+Depois de 60 segundos em `offline`, o hub remove o participante da sala. O runtime continua tentando, com esperas de 1 segundo que dobram até 30, e o próximo registro o coloca de volta com o mesmo ID.
+
+O runtime para de vez em três casos: o hub recusa a volta, outro runtime entra com o mesmo ID (o túnel fecha com o código `4001`) ou alguém remove o participante (código `4002`).
+
+## Protocolo do túnel
+
+O runtime abre o WebSocket. Dentro dele os papéis se invertem: o hub faz chamadas e o participante responde, pela biblioteca de RPC do [Effect](https://effect.website).
+
+| Chamada do hub | Para quem | O que faz |
+| --- | --- | --- |
+| Boas-vindas | Todos | Diz que o participante está `online` e com que frequência o hub faz ping |
+| Inferência | Participantes de modelo | Uma por pedido. O status e o corpo voltam em streaming; interromper a chamada aborta a requisição ao provedor |
+| Eventos do harness | Participantes de harness | Um stream longo. Por ele sobem mensagens ACP, status das sessões e cópias dos arquivos |
+| Enviar, abrir sessão, fechar sessão | Participantes de harness | Uma chamada por mensagem ou sessão |
+
+O hub faz ping a cada 5 segundos e derruba o túnel quando falta uma resposta. O runtime derruba um túnel cujo hub ficou 15 segundos em silêncio.
+
+O formato na rede pertence à biblioteca de RPC e não tem versão própria. Por isso o hub só aceita participantes da mesma minor. Trate o túnel como interno: para escrever um participante, use [`createParticipantSession()`](/pt-br/guides/custom-participant/).
+
+## O que o hub guarda
+
+Tudo fica na memória: as salas, os participantes e qual participante criou cada resposta armazenada. Reiniciar o hub apaga tudo, e os runtimes que tentam voltar param com `RoomNotFound`. Os eventos da sala são um stream ao vivo, sem histórico; veja [Observabilidade](/pt-br/reference/observability/).
 
 ## O que o Gambi não faz
 
-- Ele não hospeda modelos.
-- O hub não tem autenticação embutida. Rode-o em uma rede confiável, ou atrás do seu próprio proxy e camada de autenticação.
-- O hub não orquestra modelos nem harnesses. Os apps podem coordenar o trabalho pelo SDK sem levar essa política para dentro do hub.
-
-Para saber onde a coordenação acima do hub está sendo explorada, veja [O que vem por aí](/pt-br/concepts/whats-next/).
+- Ele não roda modelos nem agentes. Ele alcança os que as pessoas já têm.
+- Ele não autentica ninguém. A senha da sala só controla quem entra com um modelo ou um agente; para chamá-los, não é preciso senha. Mantenha o hub em uma rede confiável, ou coloque seu próprio proxy com autenticação na frente dele.
+- Ele não isola um agente. O workspace é uma pasta, e o agente pode usar o que as próprias permissões deixarem.
+- Ele não decide quem fala, em que ordem, nem o que fazer com as respostas. Isso é do seu app. Veja [O que vem a seguir](/pt-br/concepts/whats-next/).

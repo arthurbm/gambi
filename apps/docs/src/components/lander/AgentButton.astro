@@ -4,14 +4,14 @@ import Claude from "../../assets/lander/agent-claude.svg";
 import Cursor from "../../assets/lander/agent-cursor.svg";
 import OpenAI from "../../assets/lander/agent-openai.svg";
 import OpenCode from "../../assets/lander/agent-opencode.svg";
-import { setupPrompt } from "../../prompts";
+import { agentPrompt } from "../../prompts";
 import Copy from "./Copy.astro";
 
 const { t } = Astro.locals;
 const { locale } = Astro.locals.starlightRoute;
 ---
 
-<Copy class="agent-button" source="#agent-text" text={setupPrompt(locale)} label={t("landing.agent.label")} done={t("landing.agent.done")} failed={t("landing.agent.failed")}>
+<Copy class="agent-button" source="#agent-text" text={agentPrompt("setup", locale)} label={t("landing.agent.label")} done={t("landing.agent.done")} failed={t("landing.agent.failed")}>
   <span class="agents" aria-hidden="true">
     <span><Claude /></span><span><OpenAI /></span><span><OpenCode /></span><span><Cursor /></span>
   </span>

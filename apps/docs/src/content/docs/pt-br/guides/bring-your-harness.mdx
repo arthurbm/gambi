@@ -1,235 +1,147 @@
 ---
-title: Traga seu harness
-description: Entre em uma sala do Gambi com seu processo local de OpenCode, Claude Code ou Codex e mantenha o login dele na sua máquina.
+title: Compartilhe seu agente de código
+description: Deixe os apps de uma sala passarem tarefas ao seu Claude Code, Codex ou OpenCode. Leia quando tiver o endereço do hub e o código da sala.
 ---
 
-Use um participante de harness quando quiser compartilhar um processo local de OpenCode, Claude Code ou Codex com uma aplicação em uma sala do Gambi. O harness roda na sua máquina, no próprio workspace, com o login que você já tem.
+Esta página é para quem usa Claude Code, Codex ou OpenCode e quer que um app de uma sala passe tarefas a ele. No fim, seu agente está na sala, trabalhando em uma pasta do seu computador com o login que você já tem.
 
-Isso é diferente de compartilhar um endpoint de modelo. As aplicações chegam a um participante de harness pelo attach de harness da API de gerenciamento, que carrega mensagens ACP v1. Participantes de harness nunca recebem requisições de inferência compatíveis com OpenAI.
+O Gambi chama esses programas de **harness**: é o que transforma um modelo em agente, com ferramentas, arquivos e um ciclo de trabalho. A palavra aparece no comando, em `--harness`.
+
+Para compartilhar só um modelo, sem ferramentas nem arquivos, leia [Compartilhe um modelo](/pt-br/guides/share-a-model/).
+
+## Saiba o que você está compartilhando
+
+:::caution[Só com pessoas e apps em que você confia]
+Enquanto você estiver conectado, qualquer pessoa que alcance o hub pode passar tarefas ao seu agente, na sua conta. O hub não confere quem é. A senha da sala não impede isso.
+:::
+
+- **Os pedidos de permissão vão para o app.** Quando seu agente pede para rodar um comando ou editar um arquivo, a pergunta vai para os apps conectados a ele, e um deles responde. Nada aparece na sua tela. Para impor limites de verdade, configure o que o agente pode fazer nas opções dele antes de entrar.
+- **A pasta não é uma jaula.** O agente começa nela. Dependendo da configuração, ele consegue ler e mudar outros arquivos do seu computador.
+- **A pasta inteira é copiada para o hub** sempre que um arquivo muda, inclusive os arquivos que já estavam lá.
+- **O uso conta no seu plano.** Agentes mandam trabalho para um serviço na nuvem, a menos que você tenha configurado o seu com um modelo local.
 
 ## Antes de começar
 
-Você precisa de:
+- O endereço do hub e o código da sala, com quem cuida do hub. Os exemplos usam `http://192.168.1.10:3000` e `ABC123`.
+- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub, ou seja, com os mesmos dois primeiros números. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+- Um dos três agentes abaixo, instalado e com login feito.
 
-- a CLI do Gambi instalada, na mesma minor do hub
-- um hub acessível em uma rede confiável
-- o código de uma sala existente
-- um participant ID estável que você possa reutilizar depois de uma reconexão
-- um harness suportado, instalado e autenticado na sua máquina
+## Prepare seu agente <a id="instale-e-autentique-seu-harness" />
 
-Se o hub não estiver na sua máquina, deixe a URL dele à mão. Por exemplo, `http://192.168.1.10:3000`.
-
-## Instale e autentique seu harness
-
-Escolha uma das configurações. O Gambi confere o login local correspondente antes de registrar o participante.
-
-### OpenCode
-
-Instale o OpenCode e configure pelo menos um provedor:
-
-```bash
-opencode auth login
-opencode auth list
-```
-
-O OpenCode já inclui o comando ACP. O Gambi inicia `opencode acp` para você.
+Siga só a parte do que você usa. O Claude Code e o Codex precisam de um pequeno adaptador para o Gambi conversar com eles.
 
 ### Claude Code
 
-Instale o Claude Code e o adaptador ACP dele, depois faça login:
-
 ```bash
-npm install -g @anthropic-ai/claude-code
-npm install -g @agentclientprotocol/claude-agent-acp
+npm install -g @anthropic-ai/claude-code @agentclientprotocol/claude-agent-acp
 claude auth login
-claude auth status --json
 ```
 
-Cada pessoa precisa rodar o binário da Anthropic sem modificações, com a própria autenticação local. O Gambi não intermedeia o login de uma assinatura do Claude e não deve hospedar o Claude Code para terceiros. Leia os [termos legais e de conformidade](https://code.claude.com/docs/en/legal-and-compliance) da Anthropic antes de entrar.
+`claude auth status` mostra se você está com login feito.
+
+Use o seu próprio login e o programa original da Anthropic. O Gambi não pode ser usado para rodar o Claude Code para outras pessoas. Leia os [termos legais e de conformidade](https://code.claude.com/docs/en/legal-and-compliance) da Anthropic antes de entrar.
 
 ### Codex
 
-Instale a Codex CLI e o adaptador ACP dela, depois faça login:
+```bash
+npm install -g @openai/codex @agentclientprotocol/codex-acp
+codex login
+```
+
+`codex login status` mostra se você está com login feito.
+
+### OpenCode
+
+[Instale o OpenCode](https://opencode.ai/docs) e conecte um provedor de modelos:
 
 ```bash
-npm install -g @openai/codex
-npm install -g @agentclientprotocol/codex-acp
-codex login
-codex login status
+opencode auth login
 ```
+
+`opencode auth list` mostra o que está conectado. O OpenCode não precisa de adaptador. Se o Gambi não conseguir confirmar o login, ele mostra um aviso e entra mesmo assim.
 
 ## Entre na sala
 
-Rode um destes comandos. Troque o código da sala, o participant ID e o nome pelos seus valores.
+:::caution[Os apps podem aprovar ações no seu computador]
+Seu agente roda aqui, com as suas permissões, e a pasta não o prende. Quando um app da sala aprova o que o agente pede para fazer, isso acontece no seu computador.
+:::
 
-```bash
-# OpenCode
-gambi participant join \
-  --room ABC123 \
-  --participant-id arthur-opencode \
-  --nickname Arthur \
-  --harness opencode
-
-# Claude Code
-gambi participant join \
-  --room ABC123 \
-  --participant-id bia-claude \
-  --nickname Bia \
-  --harness claude-code
-
-# Codex
-gambi participant join \
-  --room ABC123 \
-  --participant-id caio-codex \
-  --nickname Caio \
-  --harness codex
-```
-
-Adicione `--hub` quando o hub rodar em outra máquina:
+Aqui, o Arthur compartilha o Codex:
 
 ```bash
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id arthur-opencode \
+  --participant-id arthur \
   --nickname Arthur \
-  --harness opencode
+  --harness codex \
+  --no-specs
 ```
 
-Adicione `--password` para uma sala protegida por senha. Não passe `--endpoint`, `--header` nem `--header-env` no modo harness. A autenticação do harness vem do processo local do harness.
+Para os outros, use `--harness claude-code` ou `--harness opencode`. `--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. Se a sala tiver senha, acrescente `--password <password>`.
 
-## Confira o participante rodando
-
-Quando a inicialização dá certo, a CLI informa três marcos:
-
-1. processo do harness iniciado e primeira sessão ACP dele aberta
-2. registro do participante concluído
-3. túnel do participante conectado
-
-O processo fica em primeiro plano. Se a rede cair por um momento, o participante se reconecta sozinho com o mesmo ID, e as aplicações conectadas mantêm seus streams. Aperte Ctrl+C uma vez para parar: o participante envia um snapshot final do workspace enquanto o harness e o túnel ainda estão rodando (melhor esforço, até 2 segundos), depois o túnel fecha, o harness tem 2 segundos para sair antes de ser morto e o participante sai da sala.
-
-Para uma saída do ciclo de vida legível por máquina, use NDJSON:
-
-```bash
-gambi participant join \
-  --room ABC123 \
-  --participant-id arthur-opencode \
-  --harness opencode \
-  --format ndjson
-```
-
-Os eventos de inicialização são `harness_started`, `registered` e `tunnel_connected`. Mudanças em arquivos produzem `artifact_sent`, ou `artifact_skipped` quando o workspace é grande demais para enviar. Um túnel que cai produz `reconnecting` e depois `tunnel_connected` de novo. Ctrl+C produz `leaving` e `left`. Se o harness sair por conta própria, a CLI mostra `harness_exited`, sai da sala e termina com exit code `3`.
-
-## Entenda o workspace
-
-O workspace é a pasta na sua máquina onde o harness roda. Por padrão, o Gambi usa esta, criada vazia na primeira vez; um join posterior com a mesma sala e o mesmo ID de participante a reaproveita com o que ela tiver:
+Deu certo quando as últimas linhas dizem:
 
 ```text
-~/.gambi/workspaces/<room>/<participant-id>/
+Started codex (pid 41873) in /home/arthur/.gambi/workspaces/ABC123/arthur.
+Registered Arthur (arthur) in room ABC123.
+Tunnel connected. Press Ctrl+C to leave.
 ```
 
-Para trabalhar em uma pasta que você já tem, como o checkout de um projeto ou um starter que alguém compartilhou com você, passe-a com `--workspace`:
+Deixe esse terminal aberto. O Gambi iniciou um processo novo do seu agente. As conversas que você já tinha não entram na sala.
+
+Para conferir tudo sem entrar, acrescente `--dry-run`. Ele confere se o agente está instalado e com login feito e mostra a pasta que usaria.
+
+## A pasta em que seu agente trabalha
+
+Por padrão, o Gambi cria uma pasta vazia para você, a que aparece na linha `Started`. Se você entrar de novo com a mesma sala e o mesmo ID, ela é usada outra vez, com o que tiver dentro.
+
+Para escolher a pasta, passe `--workspace`. Use uma nova e vazia. Um segundo depois que os arquivos param de mudar, uma cópia da pasta inteira vai para o hub, e os apps conectados podem ler, inclusive o que já estava lá. Um arquivo `.env` vai junto. Só ficam de fora `.git`, `node_modules`, links simbólicos e o `.gambi.json` do próprio Gambi.
 
 ```bash
+mkdir gambi-workshop &&
 gambi participant join \
+  --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id arthur-opencode \
-  --harness opencode \
-  --workspace ./my-project
+  --participant-id arthur \
+  --nickname Arthur \
+  --harness codex \
+  --workspace ./gambi-workshop \
+  --no-specs
 ```
 
-O participante observa esse diretório e envia um snapshot versionado da pasta inteira um segundo depois que as mudanças nos arquivos se estabilizam. Ele exclui `.git`, `node_modules`, links simbólicos e os metadados de runtime locais do Gambi.
+Se a pasta já existir, o `mkdir` falha e nada é compartilhado. Para entrar de novo com a mesma pasta, olhe o que há nela e tire a linha do `mkdir`.
 
-Dois limites para conhecer:
+Se uma cópia passar de 8 MiB, ela não é enviada e o terminal mostra `Sent no artifact (tooLarge, …)`. O limite conta a cópia como ela viaja, e nela imagens e outros arquivos binários ocupam cerca de um terço a mais. Tire os arquivos grandes da pasta.
 
-- Um snapshot maior que 8 MiB não é enviado. A CLI mostra `artifact_skipped` com `cause: "tooLarge"`. Mantenha arquivos grandes, datasets e saída de build fora do workspace.
-- `artifact_sent` significa que o snapshot entrou na fila para o hub. Se o túnel cair antes de ele sair, esse snapshot se perde; a próxima mudança envia um novo.
+As cópias vão em um sentido só. O hub não consegue gravar arquivos no seu computador. Quem grava é o seu agente.
 
-O login do harness continua local. Ele não faz parte do registro do participante, dos eventos de ciclo de vida nem do túnel. Os arquivos do workspace são outra história. O participante os envia de propósito, como artefatos, para que a aplicação conectada possa consumir a saída do harness. Nada trafega no sentido contrário. O hub não consegue gravar arquivos no seu workspace.
+## Saia
 
-## Use o harness a partir de uma aplicação
+Aperte Ctrl+C uma vez. O Gambi envia uma última cópia da pasta, encerra o agente e sai da sala. Os arquivos continuam no seu computador.
 
-Qualquer aplicação na rede pode se conectar ao seu harness com o `gambi-sdk`, abrir uma sessão de harness, enviar um prompt a ele e ler o que ele responde e escreve. A aplicação fala com o hub; o hub repassa pelo seu túnel.
+Se a rede cair por um momento, o comando reconecta sozinho e o agente mantém as conversas. Se você fechar o terminal, elas se perdem.
 
-```ts
-import { createClient } from "gambi-sdk";
+## Se algo der errado
 
-const client = createClient({ hubUrl: "http://192.168.1.10:3000" });
-const room = "ABC123";
-const participant = "arthur-opencode";
-const sessionId = "demo"; // o ID da sessão você escolhe
-
-await client.harness.openSession(room, participant, sessionId);
-
-let prompted = false;
-for await (const event of client.harness.attach(room, participant)) {
-  // O stream não repete nada, então envie o prompt quando ele abrir.
-  if (event.type === "harness.connected" && !prompted) {
-    prompted = true;
-    await client.harness.send(room, participant, sessionId, {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "session/prompt",
-      params: {
-        sessionId,
-        prompt: [{ type: "text", text: "Write a README for this folder." }],
-      },
-    });
-  }
-  if (event.type === "harness.message" && event.sessionId === sessionId) {
-    const { update } = (event.message.params ?? {}) as {
-      update?: { sessionUpdate?: string; content?: { text?: string } };
-    };
-    if (update?.sessionUpdate === "agent_message_chunk") {
-      process.stdout.write(update.content?.text ?? "");
-    }
-  }
-  if (event.type === "harness.artifact") {
-    console.log(`\nartifact v${event.version}: ${event.files.map((file) => file.path).join(", ")}`);
-  }
-}
-```
-
-O primeiro evento do stream diz se o hub está recebendo o seu harness: `harness.connected`, ou `harness.disconnected` enquanto o seu túnel está fora do ar. Nada do que aconteceu antes de a aplicação se conectar é repetido, e é por isso que o exemplo só envia o prompt depois de `harness.connected`. Toda aplicação conectada lê todos os eventos do seu harness, então filtre por `sessionId`, associe as respostas pelo `id` do JSON-RPC e dê a cada aplicação o próprio ID de sessão. Se o participante sair da sala, o stream termina com `harness.detached`.
-
-O payload `message` é ACP v1 puro, então qualquer tipo de update do [schema do ACP](https://agentclientprotocol.com/protocol/schema) pode chegar aqui. A referência do SDK também mostra como uma aplicação pode [hospedar ela mesma participantes de harness](/pt-br/reference/sdk/#createharnessparticipantsessionoptions-gambi-sdkparticipant-só-bun).
-
-Para ver uma aplicação completa que orquestra vários participantes de harness com pessoas guiando cada um, veja os experimentos no [gambiarra-lab](https://github.com/arthurbm/gambiarra-lab).
-
-## Pré-visualize sem iniciar o harness
-
-Use `--dry-run` para conferir se o harness está instalado e com login feito, e para ver a sala resolvida, o participant ID, o workspace, o comando do harness e o payload de registro:
-
-```bash
-gambi participant join \
-  --room ABC123 \
-  --participant-id arthur-opencode \
-  --harness opencode \
-  --dry-run \
-  --format json
-```
-
-Essa pré-visualização não inicia o processo do harness, não cria a pasta do workspace e não fala com o hub.
-
-## Falhas comuns
-
-| Sintoma | O que fazer |
+| O que aparece | O que fazer |
 | --- | --- |
-| exit code `2` e um valor inválido para `--harness` | use `opencode`, `claude-code` ou `codex` (`fake` é um harness de teste determinístico que não chama nenhum modelo) |
-| exit code `2` para `--endpoint` ou headers de autenticação | remova as flags de provedor de modelo do comando do harness |
-| exit code `2` para `--workspace` | adicione `--harness`; participantes de modelo não têm workspace |
-| exit code `3` antes do registro | rode o comando de instalação ou de login que a CLI mostrou e tente de novo |
-| exit code `4` e `VersionMismatch` | instale a versão do Gambi que o erro indica, para que a sua CLI e o hub fiquem na mesma minor |
-| exit code `3` e `TunnelOpenFailed` | confirme que o hub está acessível e que todo proxy no caminho repassa upgrades de WebSocket |
-| eventos `reconnecting` que não param de chegar | o hub está inacessível; o participante continua tentando, esperando até 30 segundos entre as tentativas |
-| `left` com `reason: "refused"` e `RoomNotFound` | o hub reiniciou e perdeu a sala. Crie a sala de novo e entre outra vez |
-| `left` com `reason: "replaced"` | outro processo entrou com o mesmo participant ID. Use um ID diferente para cada processo |
-| `left` com `reason: "removed"` | alguém removeu o participante pelo hub. O runtime para e o comando termina com código `4` |
-| `artifact_skipped` com `cause: "tooLarge"` | o workspace passa de 8 MiB; tire os arquivos grandes dele |
-| uma requisição de inferência retorna HTTP `400` com `inference_not_supported` | use `client.harness.attach()` no lugar; participantes de harness não são endpoints de modelo |
+| O adaptador ou o agente `is not installed` | Rode o comando de instalação que está na mensagem |
+| `no detected local login` ou `no detected credentials` | Faça login de novo com o comando que está na mensagem |
+| `VersionMismatch` | Instale a versão do Gambi que a mensagem indica |
+| `TunnelOpenFailed` | Confira se você consegue abrir o endereço do hub e se nenhum proxy bloqueia WebSocket |
+| `Lost the hub`, várias vezes seguidas | O hub está desligado ou fora de alcance. O Gambi continua tentando, com até 30 segundos de intervalo |
+| `RoomNotFound` depois de reconectar | O hub reiniciou e as salas sumiram. Peça o código novo |
+| `No longer in room … (replaced)` | Outro comando entrou com o mesmo ID. Use um diferente em cada um |
+| `codex ended by itself` | O processo do agente fechou. Entre de novo |
 
-## Próximos passos
+## Em scripts
 
-- A [referência da CLI](/pt-br/reference/cli/#gambi-participant-join) lista todas as flags de harness e os eventos de ciclo de vida.
-- A [referência do SDK](/pt-br/reference/sdk/#clientharness) mostra como uma aplicação se conecta ao participante.
-- [Como os túneis funcionam](/pt-br/concepts/tunnel-first/#o-relay-acp-opaco) explica o que o hub repassa e o que ele não inspeciona.
+Acrescente `--no-interactive` para o comando nunca parar e perguntar algo, e `--format ndjson` para receber uma linha JSON por evento. Espere por `tunnel_connected`. A [referência da CLI](/pt-br/reference/cli/#gambi-participant-join) lista os eventos e os códigos de saída.
+
+Para ensaiar sem gastar nada, use `--harness fake`. Ele não precisa de instalação, não chama modelo nenhum e sempre responde do mesmo jeito.
+
+## A seguir
+
+- [Trabalhar com agentes](/pt-br/guides/work-with-agents/) mostra o outro lado: o app que envia tarefas e responde aos pedidos de permissão.
+- [Problemas comuns](/pt-br/troubleshooting/common-issues/) leva de uma mensagem de erro até a correção.

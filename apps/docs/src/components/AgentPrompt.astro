@@ -5,15 +5,15 @@
  * can read what they paste. Labels come from Starlight's UI strings
  * (src/content/i18n), the prompt from src/prompts.ts.
  */
-import { setupPrompt } from "../prompts";
+import { type AgentTask, agentPrompt } from "../prompts";
 
 interface Props {
-  /** Overrides the default lede under the label. */
-  lede?: string;
+  /** Which of the prompts in src/prompts.ts to show. */
+  task?: AgentTask;
 }
 
 const { t } = Astro.locals;
-const lede = Astro.props.lede ?? t("agentPrompt.lede");
+const { task = "setup" } = Astro.props;
 // starlight-llms-txt renders pages outside a Starlight route, where reading
 // starlightRoute throws; those renders get the English prompt.
 let locale: string | undefined;
@@ -22,8 +22,8 @@ try {
 } catch {
   locale = undefined;
 }
-const prompt = setupPrompt(locale);
-const id = "agent-prompt-title";
+const prompt = agentPrompt(task, locale);
+const id = `agent-prompt-${task}`;
 ---
 
 <section class="agent-prompt not-content" aria-labelledby={id} data-agent-prompt>
@@ -34,9 +34,9 @@ const id = "agent-prompt-title";
           <path d="M4 6.5h16M4 12h10M4 17.5h7"></path>
           <path d="m15.5 15 2.5 2.5-2.5 2.5"></path>
         </svg>
-        {t("agentPrompt.label")}
+        {t(`agentPrompt.${task}`)}
       </p>
-      <p class="ap-lede">{lede}</p>
+      <p class="ap-lede">{t("agentPrompt.lede")}</p>
     </div>
     <button
       class="ap-button"
@@ -47,7 +47,7 @@ const id = "agent-prompt-title";
       <span class="ap-button-label">{t("agentPrompt.copy")}</span>
     </button>
   </div>
-  <pre class="ap-prompt" tabindex="0" aria-label={t("agentPrompt.label")}><code>{prompt}</code></pre>
+  <pre class="ap-prompt" tabindex="0" aria-labelledby={id}><code>{prompt}</code></pre>
   <span class="ap-status sr-only" aria-live="polite"></span>
 </section>
 

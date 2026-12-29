@@ -524,7 +524,7 @@ export const join = Command.make(
   Command.withExamples([
     {
       command:
-        "gambi participant join --room ABC123 --participant-id worker-1 --model llama3",
+        "gambi participant join --room ABC123 --participant-id worker-1 --model qwen3:8b",
       description: "Share a model of the local Ollama with a room",
     },
     {
@@ -545,7 +545,7 @@ export const join = Command.make(
     },
     {
       command:
-        "gambi participant join --room ABC123 --participant-id worker-1 --model llama3 --dry-run",
+        "gambi participant join --room ABC123 --participant-id worker-1 --model qwen3:8b --dry-run",
       description: "Check the endpoint and print what would be registered",
     },
   ])

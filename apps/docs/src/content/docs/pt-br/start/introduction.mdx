@@ -1,80 +1,69 @@
 ---
 title: O que é o Gambi?
-description: O que é o Gambi, as peças que o compõem e qual página ler primeiro para o que você quer fazer.
+description: O que o Gambi faz, quem faz o quê, as palavras usadas na documentação e qual página ler para cada tarefa. Comece por aqui.
 sidebar:
   label: Introdução
 ---
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-import AgentPrompt from '../../../../components/AgentPrompt.astro';
 
-O Gambi permite que um grupo compartilhe os modelos de IA e os agentes de código que já rodam na máquina de cada pessoa. Uma máquina roda um **hub**. Todo o resto entra em uma **sala** nesse hub e compartilha o que tem: um modelo servido pelo Ollama, pelo vLLM ou por uma API na nuvem, ou um agente de código como Claude Code, Codex ou OpenCode. Seu app então alcança todos eles pelo hub.
+O Gambi permite que um app use IAs que as pessoas rodam nos próprios computadores. Uma pessoa tem o Qwen no Ollama, outra tem o Codex com o próprio login. Elas se conectam ao Gambi, e seu app pode pedir algo a qualquer uma e receber a resposta.
 
-Chaves e logins nunca saem da máquina a que pertencem, e o hub nunca se conecta à máquina de ninguém. Cada participante abre uma conexão com o hub, e o hub envia o trabalho de volta por ela.
+Funciona como um filtro de linha. As pessoas plugam a IA que já usam, e seu app alcança todas por um endereço só.
 
-## As peças
+## Quem faz o quê
 
-```mermaid title="Seu app fala com o hub. Cada participante abriu o próprio túnel até o hub."
-flowchart LR
-  app["Seu app"] -->|"HTTP"| hub(("Hub")):::hub
-  subgraph room["sala ABC123"]
-    m1["participante: llama3 no Ollama"]:::model
-    h1["participante: Claude Code"]:::harness
-  end
-  m1 -->|"túnel"| hub
-  h1 -->|"túnel"| hub
-  classDef hub stroke-width:1px
-  classDef model stroke-width:1.5px
-  classDef harness stroke-width:1.5px
-```
+- **Cada pessoa** conecta uma IA e continua dona dela. O modelo, as chaves e o login ficam no computador da pessoa.
+- **O Gambi** leva o pedido do seu app até a IA certa e traz a resposta. Ele roda em um computador da rede e não precisa de GPU.
+- **Seu app** decide o que pedir, a quem pedir e o que fazer com a resposta. Votação, turnos, revisões e telas são código seu.
 
-| Peça | O que é |
-| --- | --- |
-| **Hub** | O processo iniciado por `gambi hub serve`. Ele mantém a lista de salas e participantes e roteia as requisições. Não precisa de GPU. |
-| **Sala** | Um grupo dentro do hub, identificado por um código curto como `ABC123`. Toda requisição tem como alvo uma sala. |
-| **Participante** | Uma coisa que alguém compartilha em uma sala. É um **modelo** ou um **harness**. |
-| **Participante de modelo** | Um modelo por trás de um servidor compatível com OpenAI na máquina da pessoa: Ollama, LM Studio, vLLM ou uma API na nuvem como o OpenRouter. Os apps o chamam pela API da OpenAI. |
-| **Participante de harness** | Um agente de código (Claude Code, Codex ou OpenCode) rodando na máquina da pessoa, com o login dela. Os apps se conectam a ele e trocam mensagens ACP. |
-| **Túnel** | O WebSocket que um participante abre até o hub. Todo o tráfego dele passa por ali, então o provedor pode ficar em `localhost`. |
-| **Seu app** | Seu código. Ele chama a sala pelo [SDK](/pt-br/reference/sdk/) ou por qualquer cliente compatível com OpenAI e decide o que o grupo faz. |
+Uma pessoa só pode fazer todos os papéis. Experimente sozinho primeiro, com um modelo e um computador.
 
-:::caution[Somente redes confiáveis]
-O hub não tem autenticação embutida. Rode-o em uma rede onde você confia em todo mundo: sua casa, seu laboratório, a sala onde seu grupo se reúne.
-:::
-
-## Por onde começar
-
-Todo mundo começa pela [Instalação](/pt-br/start/installation/) e pelo [Início rápido](/pt-br/start/quickstart/). O início rápido sobe um hub, cria uma sala e compartilha um modelo em quatro comandos. Depois, siga a página do que você quer fazer:
+## O que você quer fazer?
 
 <CardGrid>
   <LinkCard
-    title="Compartilhar um modelo"
-    description="Ollama, LM Studio, vLLM ou qualquer servidor compatível com OpenAI na sua máquina."
-    href="/pt-br/start/quickstart/#3-entre-com-seu-modelo"
+    title="Experimentar no meu computador"
+    description="Inicie o Gambi, conecte um modelo que você já roda e receba uma resposta por ele."
+    href="/pt-br/start/quickstart/"
   />
   <LinkCard
-    title="Compartilhar um agente de código"
-    description="Seu próprio Claude Code, Codex ou OpenCode, com o seu login."
+    title="Conectar minha IA à sala de alguém"
+    description="Você tem um endereço e um código de sala. Compartilhe um modelo do Ollama, LM Studio, vLLM ou de uma conta na nuvem."
+    href="/pt-br/guides/share-a-model/"
+  />
+  <LinkCard
+    title="Compartilhar meu agente de código"
+    description="Deixe um app passar tarefas ao seu Claude Code, Codex ou OpenCode."
     href="/pt-br/guides/bring-your-harness/"
   />
   <LinkCard
-    title="Compartilhar um modelo na nuvem"
-    description="OpenRouter, Groq, Together AI ou OpenAI, com a chave guardada na sua máquina."
-    href="/pt-br/guides/remote-providers/"
-  />
-  <LinkCard
-    title="Criar um app sobre uma sala"
-    description="Chame a sala pelo AI SDK, pelo SDK da OpenAI, por Python ou por curl."
-    href="/pt-br/guides/ai-tools/"
+    title="Criar um app com isso"
+    description="Faça perguntas a modelos com a API da OpenAI que você já conhece, ou passe trabalho a agentes."
+    href="/pt-br/guides/call-models/"
   />
 </CardGrid>
 
-Para ver como as partes se encaixam, leia [Como os túneis funcionam](/pt-br/concepts/tunnel-first/) e a [Visão geral da arquitetura](/pt-br/concepts/architecture/).
+Prefere que seu agente de código faça isso? [Com seu agente](/pt-br/start/with-your-agent/) tem instruções prontas para colar em cada um desses casos.
 
-## Configure com seu agente
+## As palavras que você vai encontrar
 
-Se você já usa um agente de código, ele pode fazer a configuração com você. Ele pergunta o que você quer compartilhar e confere no final se tudo responde.
+| Palavra | O que significa |
+| --- | --- |
+| **Hub** | O programa que fica no meio, iniciado com `gambi hub serve`. É o filtro de linha. |
+| **Sala** | Um grupo dentro do hub, com um código curto como `ABC123`. Todo pedido vai para uma sala. |
+| **Participante** | Uma IA conectada a uma sala, com um ID escolhido por quem a trouxe. É um modelo ou um agente de código. |
+| **Harness** | O programa que executa um agente de código: Claude Code, Codex ou OpenCode. A documentação diz *harness* quando fala desse programa. |
+| **Túnel** | A conexão que um participante abre com o hub e mantém aberta. Os pedidos chegam por ela, então quem compartilha não precisa abrir uma porta. Só o hub recebe conexões. |
 
-<AgentPrompt />
+[Como funciona](/pt-br/how-it-works/) mostra essas peças se conectando, uma de cada vez.
 
-Toda página desta documentação também está disponível em Markdown: adicione `.md` ao endereço dela, por exemplo [`/pt-br/start/quickstart.md`](/pt-br/start/quickstart.md).
+## Antes de conectar
+
+:::caution[Só em uma rede em que você confia]
+O hub não confere quem está enviando pedidos. Quem consegue alcançá-lo pode usar o que as pessoas compartilham ali. Rode em casa, no laboratório ou em um encontro, e nunca o deixe aberto à internet.
+:::
+
+- Um modelo local usa o computador de quem o trouxe. Um modelo na nuvem ou um agente pago usa os créditos dessa pessoa. Combine antes.
+- Compartilhar um agente de código envia ao hub cópias dos arquivos da pasta dele. Use uma pasta nova e vazia.
+- O Gambi não guarda conversas, não roda modelos e não decide quem fala. O papel dele termina em levar pedidos e respostas.

@@ -1,59 +1,73 @@
 ---
 title: Installation
-description: Install the Gambi CLI on every machine that joins, and the SDK in the apps that call a room.
+description: Install, check, update, or remove the Gambi CLI, and add the SDK to an app. Start here when the gambi command is missing or versions do not match.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Gambi has two parts you install:
+This page is for anyone who needs the `gambi` command on a computer. For most people it is one line. Building an app may also take the SDK, a library for TypeScript and JavaScript.
 
-- **The CLI** (`gambi`), on every machine that runs the hub or shares a model or harness.
-- **The SDK** (`gambi-sdk`), only in TypeScript or JavaScript apps that call a room. Apps in other languages can use any OpenAI-compatible client instead.
+| You want to | Install |
+| --- | --- |
+| Run the hub, the program in the middle that passes requests along | The CLI. It needs no GPU. |
+| Share a model | The CLI, plus the model server you already use, such as Ollama, LM Studio, or vLLM, or a cloud API key. See [Share a model](/guides/share-a-model/). |
+| Share a coding agent | The CLI, plus Claude Code, Codex, or OpenCode with your login. Claude Code and Codex also need a small adapter. See [Share a coding agent](/guides/bring-your-harness/). |
+| Call a room from your app | The SDK, or any OpenAI-compatible client to call models. Agents need the SDK or the [HTTP API](/reference/api/#harness-attach). |
 
-## CLI
-
-Pre-built binaries are available for **Linux** (x64/arm64), **macOS** (Apple Silicon and Intel), and **Windows** (x64).
+## Install the CLI
 
 <Tabs>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.sh | bash
+    curl -fsSL https://gambi.sh/install | bash
     ```
-    The script detects your OS and architecture, downloads the matching binary, and installs it to `~/.local/bin`. Set `GAMBI_INSTALL_DIR` to install somewhere else.
+    Installs the latest release to `~/.local/bin`, for x64 and arm64. Set `GAMBI_INSTALL_DIR` to use another folder. If that folder is not on your `PATH`, the script prints the line to add.
   </TabItem>
   <TabItem label="Windows" icon="laptop">
     ```powershell
-    irm https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/install.ps1 | iex
+    irm https://gambi.sh/install.ps1 | iex
     ```
-    The script downloads the binary to `%LOCALAPPDATA%\gambi\` and adds it to your user PATH.
+    Installs the latest release (x64) to `%LOCALAPPDATA%\gambi\` and adds it to your user `PATH`. Open a new terminal afterwards.
   </TabItem>
   <TabItem label="npm / bun" icon="seti:npm">
     ```bash
-    # Via npm
     npm install -g gambi
-
-    # Via bun
+    # or
     bun add -g gambi
     ```
-    The published `gambi` package is a wrapper that installs only the matching platform binary for your machine. npm users only need Node.js; Bun is not required at runtime.
+    Downloads only the binary for your system. With npm you need Node.js; you do not need Bun to run Gambi.
   </TabItem>
 </Tabs>
 
-Verify the installation:
+Check it:
 
 ```bash
 gambi --version
 ```
 
-To update later, run `gambi self update`.
+It prints a line such as `gambi v0.8.1`. Continue with the [Quick start](/start/quickstart/).
 
-:::note[Same minor version everywhere]
-The hub and every machine that joins it must run the same minor version of Gambi: any `0.8.x` works with any other `0.8.x`, but a `0.7.x` participant cannot join a `0.8.x` hub. The hub refuses it with `VersionMismatch` and names the version to install. When you update the hub, update every participant too.
-:::
+## Use the same version as the hub
 
-## SDK
+The hub and every computer that joins it need the same minor version, the first two numbers. Any `0.8.x` works with any other `0.8.x`. A `0.7.x` cannot join a `0.8.x` hub: the join stops with `VersionMismatch` and names the version to install.
 
-The SDK is a [Vercel AI SDK](https://sdk.vercel.ai/) provider for using shared models in TypeScript and JavaScript applications. It defaults to the Responses API and also supports Chat Completions. It also includes the management client and the harness attach, and runs in Node and Bun. Two more entries, `gambi-sdk/hub` and `gambi-sdk/participant`, host a hub or a participant inside your own program; those need Bun, and a participant hosted that way follows the same version rule as the CLI.
+The scripts above always install the latest release. To install a given minor version, use a package manager:
+
+```bash
+npm install -g gambi@0.8
+```
+
+## Update
+
+```bash
+gambi self update
+```
+
+It updates to the latest release, the same way Gambi was installed. Add `--yes` to skip the question. Update the hub and the people connected to it together.
+
+On Windows, versions `0.8.0` and older report success without updating. If you used the install script, run it once more; after that, `self update` works.
+
+## Add the SDK to an app
 
 ```bash
 npm install gambi-sdk
@@ -61,21 +75,14 @@ npm install gambi-sdk
 bun add gambi-sdk
 ```
 
-## What each machine needs
-
-| Machine | Needs |
-| --- | --- |
-| The hub | The CLI. No GPU, because the hub only routes traffic. |
-| Someone sharing a model | The CLI and a running OpenAI-compatible server, such as Ollama, LM Studio, or vLLM, or a cloud API key. |
-| Someone sharing a harness | The CLI and Claude Code, Codex, or OpenCode, installed and logged in. See [Bring your harness](/guides/bring-your-harness/). |
-| An app that calls the room | The SDK, or any OpenAI-compatible client. |
+The SDK calls models through the [Vercel AI SDK](https://ai-sdk.dev/) and works with agents and rooms. It runs in Node and Bun. The parts that start a hub or a participant inside your own program, `gambi-sdk/hub` and `gambi-sdk/participant`, need Bun, and a participant follows the same version rule as the CLI. See the [SDK reference](/reference/sdk/).
 
 ## Uninstall
 
 <Tabs>
   <TabItem label="Linux / macOS" icon="linux">
     ```bash
-    curl -fsSL https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/uninstall.sh | bash
+    curl -fsSL https://gambi.sh/uninstall | bash
     ```
   </TabItem>
   <TabItem label="Windows" icon="laptop">
@@ -85,15 +92,11 @@ bun add gambi-sdk
   </TabItem>
   <TabItem label="npm / bun" icon="seti:npm">
     ```bash
-    # If installed via npm
     npm uninstall -g gambi
-
-    # If installed via bun
+    # or
     bun remove -g gambi
     ```
   </TabItem>
 </Tabs>
 
-## Next step
-
-Run a hub and share your first model in the [Quick start](/start/quickstart/).
+This leaves the `~/.gambi` folder in place. It can hold work: agents shared without `--workspace` write their files under `~/.gambi/workspaces/`. Look inside before you delete it.

@@ -162,12 +162,9 @@ starlight-lang-select select {
 
 .sidebar-content .large,
 .sidebar-content .group-label {
-  color: var(--e-ink-3);
-  font-size: 0.78rem;
+  color: var(--e-ink);
+  font-size: 0.94rem;
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .sidebar-content ul ul li {
@@ -188,9 +185,9 @@ starlight-lang-select select {
 .sidebar-content a[aria-current="page"],
 .sidebar-content a[aria-current="page"]:hover,
 .sidebar-content a[aria-current="page"]:focus {
-  background: var(--e-panel);
-  color: var(--e-ink);
-  font-weight: 600;
+  background: var(--g-here);
+  color: var(--g-on-here);
+  font-weight: 650;
 }
 
 /* ---------- table of contents ---------- */
@@ -198,11 +195,8 @@ starlight-lang-select select {
 starlight-toc h2,
 mobile-starlight-toc .toggle {
   color: var(--e-ink-3);
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 mobile-starlight-toc .toggle {
@@ -345,7 +339,7 @@ h1#_top {
   border-top: 1px solid var(--e-line);
 }
 
-/* Tables: a Line 2 top edge, Line between rows, condensed uppercase headers. */
+/* Tables: a Line 2 top edge and Line between rows. */
 .sl-markdown-content table:not(:where(.not-content *)) {
   border-collapse: collapse;
   font-size: 0.95rem;
@@ -370,11 +364,8 @@ h1#_top {
   border-top: 1px solid var(--e-line-2);
   border-bottom-color: var(--e-line-2);
   color: var(--e-ink-3);
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 /* ---------- asides ---------- */
@@ -402,12 +393,15 @@ h1#_top {
   color: var(--e-ink);
 }
 
-/* The Red Stops Rule: caution and danger are the warning recipe. */
+/* A warning carries the landing's thick red bar, with no tint behind it. */
 .starlight-aside--caution,
 .starlight-aside--danger {
   --sl-color-asides-text-accent: var(--e-stop);
-  border-color: color-mix(in oklab, var(--e-stop) 55%, transparent);
-  background: color-mix(in oklab, var(--e-stop) 7%, var(--e-ground));
+  border: 0;
+  border-inline-start: 8px solid var(--e-stop);
+  border-radius: 0;
+  background: none;
+  padding-block: 0.15rem;
 }
 
 /* ---------- tabs ---------- */
@@ -466,9 +460,6 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   color: var(--e-ink-3);
   font-family: var(--e-text);
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* ---------- pagination and footer ---------- */
@@ -478,11 +469,8 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   border-radius: 12px;
   box-shadow: none;
   color: var(--e-ink-3);
-  font-size: 0.78rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
   transition: border-color 160ms ease;
 }
 
@@ -498,7 +486,6 @@ starlight-tabs .tab > [role="tab"][aria-selected="true"] {
   font-weight: 650;
   font-variation-settings: "wdth" 106;
   letter-spacing: -0.01em;
-  text-transform: none;
 }
 
 footer .meta {
@@ -510,6 +497,17 @@ footer .meta {
 
 .expressive-code {
   margin-block: 1.25rem 1.5rem;
+}
+
+/* A command needs no pretend window around it. Frames stay for titled blocks. */
+.expressive-code .frame.is-terminal:not(.has-title) .header {
+  display: none;
+}
+
+.expressive-code .frame.is-terminal:not(.has-title) pre {
+  border-top: var(--ec-brdWd) solid var(--ec-brdCol);
+  border-start-start-radius: var(--ec-brdRad);
+  border-start-end-radius: var(--ec-brdRad);
 }
 
 /* ---------- diagrams (Mermaid rendered by Pele at build time) ---------- */
@@ -596,7 +594,7 @@ footer .meta {
   }
 }
 
-/* The Track Color Rule: yellow is a model, cyan is a harness, red is a stop. */
+/* Same cord colours as the landing: a model like Bibi's, an agent like Arthur's. */
 .diagram .model > :is(rect, path, circle, polygon) {
   stroke: var(--e-model);
   stroke-width: 1.5;
@@ -625,7 +623,4 @@ footer .meta {
 .diagram .pele-cluster-label {
   font-size: 12px;
   font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }

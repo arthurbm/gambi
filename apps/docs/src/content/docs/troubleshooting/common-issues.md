@@ -1,205 +1,354 @@
 ---
 title: Common issues
-description: Fixes for common problems with Gambi hubs, participants, and harnesses.
+description: Find an error by its exact name, exit code, or HTTP status, with its cause and the command that fixes it. Search here first when a step fails.
 ---
 
-## Participant shows as offline
+This page is for whoever just got an error, person or agent. Search it for the exact name you see, such as `VersionMismatch` or `participant_busy`.
 
-Symptoms:
+| Where it failed | Where the name is |
+| --- | --- |
+| A `gambi` command | On stderr: `Error (Name): message`, usually with a `Hint:`. With `--format json`, in `error.name` |
+| An HTTP request to a model | In `error.code` of the JSON body |
+| The OpenAI SDK | In `error.code` of the error it throws. The HTTP status is in `error.status` (`status_code` in Python) |
+| The AI SDK, with `createGambi()` | In the JSON text of `error.responseBody`, with the status in `error.statusCode` (`AI_APICallError`). After retries, `AI_RetryError` has them in `error.lastError` |
+| `createClient()` | In `error.code` of the `ClientError` it throws |
 
-- participant joined successfully but shows as offline
-- requests fail because no participant is available
+The exit code of a `gambi` command says what to do next:
 
-Causes and solutions:
+| Exit code | Meaning | What to do |
+| --- | --- | --- |
+| `1` | A failure inside Gambi, or a package manager that failed | Read the message, then [report it](#report-a-problem) |
+| `2` | The command is wrong, or the port is taken | Fix the command. Repeating it will not help |
+| `3` | Something it needs is missing: the hub, the model server, the agent's login | Fix that, then try again |
+| `4` | The hub refused, or ended this participant's stay | Read the name of the error |
 
-A participant's status comes from its tunnel alone: `offline` means the hub has no open tunnel from it.
+The examples use `http://192.168.1.10:3000` as the hub and `ABC123` as the room. Replace both with yours.
 
-1. The participant is reconnecting.
-   - After a drop, the participant runtime tries again by itself, waiting 1 second and doubling up to 30. Watch for `reconnecting` events in `gambi participant join --format ndjson`.
-   - If it stays offline for 60 seconds, the hub removes it from the room. The runtime keeps trying, and its next registration brings it back with the same ID.
+## The command does not run
 
-2. The tunnel cannot open.
-   - Check whether the `gambi participant join` process is still running.
-   - Check whether a firewall or proxy is blocking WebSocket upgrades.
+### `gambi: command not found`
 
-3. The hub is unreachable.
-
-```bash
-curl http://hub-ip:3000/v1/health
-```
-
-## Connection timeout
-
-Symptoms:
-
-- requests hang and eventually time out
-- you see `ETIMEDOUT` or `ECONNREFUSED`
-
-Causes and solutions:
-
-1. The hub is not running.
+The folder with the binary is not on your `PATH`. For the install script on Linux and macOS:
 
 ```bash
-gambi hub serve --port 3000
+export PATH="$HOME/.local/bin:$PATH"
+gambi --version
 ```
 
-2. The participant can reach the hub over HTTP, but the tunnel upgrade is blocked.
-   - Test without an intermediate reverse proxy.
-   - If you are using nginx, Caddy, or another proxy, ensure WebSocket upgrade headers are passed through.
+Add the first line to your shell's startup file to keep it. On Windows, open a new terminal. If Gambi is not installed, see [Installation](/start/installation/).
 
-3. The wrong hub URL is configured.
+### `MissingOption`, `InvalidValue`, `UnrecognizedOption`
 
-## mDNS discovery not working
+Exit code `2`. The message names the flag. Two common ones:
 
-Symptoms:
+- `Expected an http:// or https:// URL`: `--hub` and `--endpoint` need the full address, as in `http://192.168.1.10:3000`.
+- `Expected: the environment variable NAME to be set`: `--header-env` takes the name of a variable, and that variable is empty in this terminal.
 
-- discovery helpers do not find any hubs
-- no rooms are discovered on the local network
+```bash
+gambi participant join --help
+```
 
-Causes and solutions:
+### `FlagsDoNotCombine`
 
-1. mDNS is not enabled.
+Exit code `2`. `--endpoint`, `--header`, and `--header-env` are for models; `--workspace` is for agents (`--harness`). Remove the ones that do not belong.
+
+## Joining a room fails
+
+### `HubUnreachable`
+
+```text
+Error (HubUnreachable): Could not reach a hub at http://localhost:3000.
+```
+
+Exit code `3`. Nothing answered at that address. Check from the computer that is joining:
+
+```bash
+curl http://192.168.1.10:3000/v1/health
+```
+
+- **The message says `localhost`, and the hub is on another computer.** Pass `--hub http://192.168.1.10:3000`. `gambi hub serve` prints `http://localhost:3000` even when others can reach it. To find the address of the hub's computer, run `hostname -I` (Linux), `ipconfig getifaddr en0` (macOS), or `ipconfig` (Windows) there.
+- **The hub was started with `--host 127.0.0.1`.** Then only its own computer can reach it. Start it with `gambi hub serve`.
+- **It works on the hub's computer and nowhere else.** A firewall is blocking port 3000, or the Wi-Fi keeps devices apart, as guest networks do. See [What the network must allow](/concepts/tunnel-first/#what-the-network-must-allow).
+
+### `NotAHub`
+
+Exit code `3`. Something else answered at that address: another program on the same port, a proxy, or a hub of a different version. Check the port, and compare `gambi --version` on both computers.
+
+### `VersionMismatch`
+
+```text wrap
+Error (VersionMismatch): This hub runs Gambi 0.8.1 and expects participants on 0.8.x; this participant runs 0.7.1.
+```
+
+Exit code `4`, or HTTP `409` with `VERSION_MISMATCH`. Install the minor version the message names on this computer:
+
+```bash
+npm install -g gambi@0.8
+```
+
+Or update the hub and everyone else to the latest release with `gambi self update`.
+
+### `RoomNotFound`
+
+Exit code `4`, or HTTP `404` with `ROOM_NOT_FOUND` or `room_not_found`. The code is wrong, `--hub` points at another hub, or the [hub restarted](#rooms-disappeared-after-the-hub-restarted). See which rooms exist:
+
+```bash
+gambi room list --hub http://192.168.1.10:3000
+```
+
+### `InvalidPassword`
+
+Exit code `4`, or HTTP `401` with `INVALID_PASSWORD`. The room has a password, and it is missing or wrong. Add `--password <password>`.
+
+### `EndpointUnreachable`
+
+```text wrap
+Error (EndpointUnreachable): No provider answered at http://localhost:11434.
+```
+
+Exit code `3`. The model server on your own computer did not answer as one. Test it there:
+
+```bash
+curl http://localhost:11434/v1/models
+```
+
+- **Connection refused:** start the server, for example `ollama serve`, or pass its address with `--endpoint`.
+- **The endpoint ends in `/v1`:** remove it. Gambi adds `/v1` itself, so use `http://localhost:1234`.
+- **The server needs a key:** a refused key looks the same as no server. Pass it with `--header-env`, as in [Share a model](/guides/share-a-model/).
+
+### `ModelNotOnEndpoint`
+
+Exit code `3`. The name must match exactly. The `Hint:` lists the names the server has. Ollama names include a tag, as in `qwen3:8b`:
+
+```bash
+ollama list
+```
+
+### `TunnelOpenFailed`
+
+```text wrap
+Error (TunnelOpenFailed): Participant 'bibi' could not open its tunnel to the hub at http://192.168.1.10:3000.
+```
+
+Exit code `3`. The hub answered over HTTP, but the WebSocket did not open. A proxy or firewall in between is usually blocking it. Try without the proxy, or make it forward `Upgrade: websocket`. It also happens when someone removes or replaces the participant at that same moment; join again.
+
+## Sharing an agent fails
+
+### `HarnessNotReady`
+
+Exit code `3`. The agent, its adapter, or its login is missing on this computer. An adapter is a small program that lets Gambi talk to the agent. Run the command in the message, then join again:
+
+| Message starts with | Run |
+| --- | --- |
+| `Codex CLI is not installed` | `npm install -g @openai/codex` |
+| `The Codex ACP adapter is not installed` | `npm install -g @agentclientprotocol/codex-acp` |
+| `Codex has no detected local login` | `codex login` |
+| `Claude Code is not installed` | `npm install -g @anthropic-ai/claude-code` |
+| `The Claude Code ACP adapter is not installed` | `npm install -g @agentclientprotocol/claude-agent-acp` |
+| `Claude Code has no detected local login` | `claude auth login` |
+| `OpenCode is not installed` | See [opencode.ai/docs](https://opencode.ai/docs) |
+| `OpenCode has no detected credentials` | `opencode auth login` |
+
+`Warning: Gambi could not confirm OpenCode credentials` does not stop the join. If the agent then fails, run `opencode auth login` and join again.
+
+To check without joining:
+
+```bash wrap
+gambi participant join --room ABC123 --participant-id arthur --harness codex --dry-run
+```
+
+`Claude Code cannot run as a Gambi-hosted harness for third parties` comes from an app that passed `hosted: true` with `claude-code`. Each person has to run Claude Code with their own login.
+
+### `HarnessStartFailed` and `HarnessFailed`
+
+Exit code `3`. The agent's program did not start, did not answer in time, or ended. The message carries what the program said. Run the agent by itself on the same computer to see if it works, and update the agent and its adapter.
+
+### `WorkspaceFailed`
+
+Exit code `2`. Gambi could not create or write to the folder in `--workspace`. Choose a folder you own.
+
+## A participant drops or ends
+
+### The status is `offline`
+
+The hub has no open connection to that participant. See every status in the room:
+
+```bash
+curl http://192.168.1.10:3000/v1/rooms/ABC123/participants
+```
+
+`gambi participant join` must still be running on the computer that shares. If it shows `Lost the hub (...). Trying again in ... s`, it comes back alone once the network does. After 60 seconds offline the hub takes the participant off the list; the next successful attempt puts it back with the same ID.
+
+### `left` with `reason: "refused"`
+
+The hub was reached again and refused the return. The error that follows says why. `RoomNotFound` means the [hub restarted](#rooms-disappeared-after-the-hub-restarted).
+
+### `ParticipantReplaced`
+
+Exit code `4`, with `reason: "replaced"`. Another `participant join` used the same ID in the same room, and the hub kept the newer one. Give each one its own `--participant-id`.
+
+### `ParticipantRemoved`
+
+Exit code `4`, with `reason: "removed"`. Someone ran `gambi participant leave` for this ID. Join again to return.
+
+### A participant you removed comes back
+
+It was offline and waiting to reconnect when you removed it, so nothing told it to stop. Remove it again once it is `online`, or press Ctrl+C on its own computer.
+
+```bash wrap
+gambi participant leave --hub http://192.168.1.10:3000 --room ABC123 --participant-id bibi
+```
+
+### The agent is still running after Gambi was killed
+
+Ctrl+C stops the agent too. `kill -9` gives Gambi no chance to do it. Find the agent's process and stop it by hand.
+
+## A model request fails
+
+Start with who can answer now. `status` is `online` for free and `busy` for occupied:
+
+```bash
+curl http://192.168.1.10:3000/rooms/ABC123/v1/models
+```
+
+### `model_not_found`
+
+```text
+No participant of room 'ABC123' is available for model '*'.
+```
+
+HTTP `404`. Nobody who is free matches what you asked for. Either no model is connected, everyone who has it is busy, or the name differs from the one in the list. Agents never answer these requests. Gambi does not queue, so wait and send it again.
+
+### `participant_busy`
+
+HTTP `409`. That person's AI is answering another request. It takes one at a time. Try again shortly, ask for `model:<name>`, or use `*` for anyone who is free.
+
+### `participant_offline`
+
+HTTP `503`. The ID is in the room, but its connection is down. See [The status is `offline`](#the-status-is-offline).
+
+### `inference_not_supported`
+
+HTTP `400`. The ID belongs to a coding agent, which works in sessions instead of answering model requests. See [Work with agents](/guides/work-with-agents/).
+
+### `provider_unreachable` and `provider_response_interrupted`
+
+HTTP `502`. The participant is connected, but the model server behind it did not answer or stopped halfway. On that person's computer, check that it is running with `curl http://localhost:11434/v1/models`.
+
+When the model server answers with its own error, such as `401` for a bad key, you get its status and body unchanged.
+
+### `participant_disconnected`
+
+HTTP `502`. The connection dropped during the answer. Send the request again once the participant is back.
+
+### `inference_timeout`
+
+HTTP `504`. Nothing arrived for 5 minutes. A large model may still be loading. Send it one short request on its own computer first, then try again.
+
+### `responses_not_supported`
+
+HTTP `501`. The model server has neither the Responses API nor Chat Completions, so Gambi cannot use it for this request. On that person's computer, check that `--endpoint` points at a server with an OpenAI-compatible API, then join again.
+
+### `request_not_translatable`
+
+HTTP `400`. The model server has only Chat Completions, and the request uses a part of the Responses API that does not exist there, such as `previous_response_id`. The message names the field. Send the whole conversation in each request, or call `/chat/completions`.
+
+### `consumer_too_slow`
+
+The app read a streamed answer too slowly, and more than 8 MiB piled up on the hub. Read the stream as it arrives, or ask for an answer without streaming.
+
+### The wrong participant answers
+
+An ID is tried first and a model name second. If `bibi` is busy and someone else shares a model called `bibi`, that one answers. Give participants IDs that are not model names. A model name picks the first free participant that has it. See [Model routing](/reference/api/#model-routing).
+
+### Answers are slow
+
+Watch the room while you send a request:
+
+```bash wrap
+gambi events watch --hub http://192.168.1.10:3000 --room ABC123 --format ndjson
+```
+
+In `llm.complete`, a high `ttftMs` means the model took long to start, often because it was loading. A low `tokensPerSecond` means the computer is slow for that model.
+
+## An agent session fails
+
+### `PARTICIPANT_UNREACHABLE`
+
+HTTP `409`. The agent's participant is offline. Stay attached and wait for `harness.connected`, then send again.
+
+### `NOT_A_HARNESS_PARTICIPANT`
+
+HTTP `409`. That ID shares a model. Call it as in [Call models](/guides/call-models/).
+
+### `HARNESS_SESSION_NOT_OPEN`
+
+HTTP `409`. Open the session before you send a message, and use the same `sessionId` in both.
+
+### The agent stops and says nothing
+
+It may be asking for permission. Agents send a `session/request_permission` message and wait for the answer, and Gambi passes it to your app without answering. Print every `harness.message` to see it, then reply to it or change the agent's own permission settings. Also check that you sent the request after `harness.connected`: earlier events are not replayed.
+
+### Files do not arrive
+
+Look at the terminal of the person sharing the agent. Each copy prints a line such as `Sent artifact v2 (3 files, watch).`
+
+- **No line at all:** the agent wrote outside the shared folder, or the folder has not been still for one second yet.
+- **`Sent no artifact (tooLarge, watch).`** In JSON, `artifact_skipped`. The copy has more than 8 MiB, and Gambi never sends part of it. Binary files count about a third more than their size on disk, because they travel as base64. Move the large files out.
+- **The line is there, and the app received nothing:** the app attached later. Attach before you send the task.
+- **The app filters files by its own `sessionId`:** `harness.artifact` carries the ID of the session Gambi opened when the agent started. Do not filter files by session.
+- **One file is missing:** `.git`, `node_modules`, `.gambi.json`, and symbolic links are never sent.
+- **The app received `harness.dropped`:** it read too slowly and lost events. The next `harness.artifact` has the whole folder again.
+
+Files that are not text arrive with `encoding: "base64"`.
+
+## The hub has a problem
+
+### `PortInUse`
+
+```text wrap
+Error (PortInUse): Port 3000 is already in use on 0.0.0.0. Stop the process that holds it or choose another port.
+```
+
+Exit code `2`. Many web projects also use port 3000. Choose another, and use it in every address:
+
+```bash
+gambi hub serve --port 3001
+```
+
+### Rooms disappeared after the hub restarted
+
+Rooms exist only while the hub runs. Create a new one, send everyone the new code, and have them join again:
+
+```bash
+gambi room create --hub http://192.168.1.10:3000 --name "Workshop"
+```
+
+### `NO_HUBS_FOUND` or `NO_ROOMS_FOUND`
+
+Discovery found nothing on the network. The hub announces itself only when you ask it to:
 
 ```bash
 gambi hub serve --mdns
 ```
 
-2. Machines are on different network segments.
+Both computers must be on the same network, with UDP port 5353 open. If it still fails, pass the hub's address directly. Nothing else in Gambi needs discovery.
 
-3. UDP port 5353 is blocked.
+### The browser reports a CORS or mixed content error
 
-## CORS errors
+The hub accepts requests from any origin. For a CORS error, look at a proxy that removes the headers, or a hub that is not running. For mixed content, the page is on `https://` and the hub is on `http://`; open the app over `http://` on the local network, or call the hub from the app's server.
 
-Symptoms:
+## Report a problem
 
-- browser console shows CORS errors
-- Node.js usage works but browser usage does not
-
-Causes and solutions:
-
-The hub answers CORS for any origin, on both APIs.
-
-1. A custom proxy is stripping CORS headers.
-2. A custom proxy is also stripping WebSocket upgrade headers needed for participant tunnels.
-
-## Request goes to the wrong participant
-
-Symptoms:
-
-- a request routes to a different participant than expected
-
-Causes and solutions:
-
-1. `gambi.model("llama3")` routes to the first available participant with that model.
-   - Use `gambi.participant("worker-1")` to ask for one participant. It is not an exact target: when `worker-1` is busy or offline, another available participant serving a model named `worker-1` would take the request. Give participants IDs that are not model names.
-
-2. The intended participant is offline or busy. Only `online` participants are picked.
-
-3. A plain `model` value that is not a participant ID is treated as a model name. If no available participant has the ID you sent, the hub routes to the first available participant serving a model with that name. See [Model routing](/reference/api/#model-routing).
-
-## Participant joins and is refused
-
-Symptoms:
-
-- `gambi participant join` exits with code `4` before it is online
-- a custom runtime built on `createParticipantSession()` rejects with a `ParticipantError`
-
-Read the error name (`--format json` puts it in `error.name`) or the `code`:
-
-1. `VersionMismatch` / `VERSION_MISMATCH`: the participant runs another minor version of Gambi than the hub. The message names the version the hub expects. Install a release of that minor on the participant, or update both the hub and the participant to the latest release, so both are on the same minor (any `0.8.x` with any other `0.8.x`). `gambi self update` always installs the latest release.
-2. `RoomNotFound` / `ROOM_NOT_FOUND`: check the room code with `gambi room list`.
-3. `InvalidPassword` / `INVALID_PASSWORD`: pass the room password with `--password`.
-
-Exit code `3` instead means the participant could not reach what it depends on: the hub (`HubUnreachable`, `NotAHub`), its provider (`EndpointUnreachable`, `ModelNotOnEndpoint`), the tunnel (`TunnelOpenFailed`), or its harness. The message says which.
-
-## Participant stops after the hub restarts
-
-Symptoms:
-
-- the hub process was restarted, and `gambi participant join` ends with `left` and `reason: "refused"`, printing `RoomNotFound` and exiting with code `4`
-- a custom runtime's `session.ended` resolves with `reason: "refused"`
-
-Rooms live in the hub's memory, and room codes are random. A restarted hub comes back without its rooms, so a participant that tries to come back hears that the room does not exist and stops on purpose. Create the room again, share the new code, and join again.
-
-The participant only comes back by itself when the hub was unreachable for a while (a Wi-Fi blink, a sleeping laptop) and returns with its rooms.
-
-## Participant ends with `replaced`
-
-Symptoms:
-
-- `gambi participant join` ends with `left` and `reason: "replaced"`, exit code `4`
-- a custom runtime's `session.ended` resolves with `reason: "replaced"`
-
-Another runtime joined the same room with the same participant ID, and the hub kept the newer one. The replaced runtime does not try again, so the two never take the tunnel from each other. Give each running participant its own ID.
-
-## A participant you removed comes back
-
-When `gambi participant leave` removes a connected participant, the hub closes its tunnel with `4002`. Its `participant join` reports `left` with `reason: "removed"` and exits with code `4`.
-
-If someone removes the participant while its runtime is waiting between retries, there is no open or pending tunnel to receive `4002`. Its next attempt registers it again. Run `participant leave` once it is online, or stop `participant join` with Ctrl+C on its own machine.
-
-## Streaming request ends with `consumer_too_slow`
-
-The app read a streamed answer too slowly, and more than 8 MiB of it piled up on the hub. The hub cancels the request on the participant and ends the stream with this error. Read the stream as it arrives, or ask for an answer that is not a stream.
-
-## Request fails with `inference_timeout`
-
-The participant sent nothing for 5 minutes, before the first chunk or between two. The hub cancelled the request on the participant. A provider that takes longer than that to start answering (a very large model loading, for example) needs to be warmed up first.
-
-## High latency
-
-Symptoms:
-
-- requests take much longer than expected
-- streaming feels slow
-
-Causes and solutions:
-
-1. Network latency between participant and hub.
-2. Slow provider or model.
-3. Too many requests targeting too few participants.
-
-Watch room events and look at `llm.complete.metrics` to inspect:
-
-- `ttftMs`
-- `durationMs`
-- `tokensPerSecond`
-
-## Harness participant fails to start or is rejected
-
-Symptoms and fixes for `gambi participant join --harness`:
-
-1. Exit code `3` before registration, with a message to install or log in.
-   - The harness binary or its ACP adapter is missing, or there is no local login. Run the command the CLI prints, for example `opencode auth login`, `claude auth login`, or `codex login`, then retry. See [Bring your harness](/guides/bring-your-harness/#install-and-authenticate-your-harness).
-
-2. Exit code `2` and an error that says the flags `cannot be used with --harness`.
-   - Remove `--endpoint`, `--header`, and `--header-env`. The harness uses its own local login.
-
-3. `Claude Code cannot run as a Gambi-hosted harness for third parties.`
-   - An application called `createHarnessParticipantSession()` with `harness: "claude-code"` and `hosted: true`. The SDK rejects that combination. Each person must run Claude Code with their own login.
-
-4. An inference request returns HTTP `400` with the code `inference_not_supported`.
-   - The `model` value names a harness participant. Harness participants do not take OpenAI-compatible requests. Attach with `client.harness.attach()` instead.
-
-5. `artifact_skipped` with `cause: "tooLarge"`.
-   - The workspace snapshot is larger than 8 MiB, so it was not sent. Move large files out of the workspace.
-
-6. A harness process keeps running after the participant is gone.
-   - If `gambi participant join` (or your program) was killed with `kill -9`, it could not stop the harness. A harness that does not watch its standard input keeps running. Find it and stop it by hand. Ctrl+C and `SIGTERM` stop it normally.
-
-## Still having issues?
-
-1. Check the hub output. `gambi hub serve` writes its log lines to stderr (`--log-level debug` shows more), and `gambi events watch --room <code>` shows room events. An error from the CLI or the SDK may carry a `requestId`; look for it in the hub's log.
-
-2. Test the provider endpoint directly:
+Collect three things:
 
 ```bash
-curl http://localhost:11434/v1/responses \
-  -H "Content-Type: application/json" \
-  -d '{"model": "llama3", "input": "Hi"}'
+gambi --version
+gambi hub serve --log-level debug
 ```
 
-3. Open an issue on GitHub with:
-   - the error message
-   - steps to reproduce
-   - environment details
+- the full error, with its `request_id` if there is one
+- the hub's log lines with that ID, from stderr
+- what you ran, on which system
+
+Then [open an issue](https://github.com/arthurbm/gambi/issues). Remove passwords and keys first.

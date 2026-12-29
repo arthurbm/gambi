@@ -1,0 +1,13 @@
+---
+/** Starlight's head, plus the Markdown version of the page for agents. */
+import { getCollection } from "astro:content";
+import Default from "@astrojs/starlight/components/Head.astro";
+
+const id = Astro.locals.starlightRoute.id || "index";
+// The 404 page is Starlight's own, so it has no Markdown version.
+const pages = await getCollection("docs");
+const hasMarkdown = pages.some((page) => page.id === id);
+---
+
+<Default><slot /></Default>
+{hasMarkdown && <link rel="alternate" type="text/markdown" href={`/${id}.md`} />}

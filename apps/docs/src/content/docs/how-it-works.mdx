@@ -1,6 +1,6 @@
 ---
 title: How Gambi works
-description: See Gambi one connection at a time. Start a hub, connect Bibi's model and Arthur's agent, call both from your app, and see what stays on each computer.
+description: Follow one request through Gambi, connection by connection. Read this to understand what the hub does and what stays on each computer.
 template: splash
 ---
 
@@ -50,7 +50,7 @@ Bibi already runs Qwen in Ollama. She installs Gambi, copies the exact model nam
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id bibi-qwen \
+  --participant-id bibi \
   --nickname Bibi \
   --model qwen3:8b \
   --no-specs
@@ -64,14 +64,14 @@ Her computer opens a connection to the hub and keeps it open while the command r
   The question goes down the wire. The answer comes back up.
 </Wiring>
 
-Your app sends a normal OpenAI-style request to the hub. The `model` field says who should answer. Here it is `bibi-qwen`, the ID Bibi picked when joining.
+Your app sends a normal OpenAI-style request to the hub. The `model` field says who should answer. Here it is `bibi`, the ID Bibi picked when joining.
 
 ```bash wrap frame="none"
 curl -sS \
   http://127.0.0.1:3000/rooms/ABC123/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
-    "model": "bibi-qwen",
+    "model": "bibi",
     "messages": [{
       "role": "user",
       "content": "Suggest a short name for an AI meetup."
@@ -91,14 +91,16 @@ You can also ask for a model by name, or for any model that is free. See [model 
 
 An agent can use tools and write files. The program that runs it, such as Codex or Claude Code, is called a **harness**.
 
-Arthur first [sets up Codex and its adapter](/guides/bring-your-harness/#codex), then joins with an empty folder.
+Arthur first [sets up Codex and its adapter](/guides/bring-your-harness/#codex), then joins with a new, empty folder.
+
+**Keep the folder empty and free of secrets.** When a file changes, Gambi sends a copy of the whole folder, including files that were there before. The folder is only where Codex starts working. It does not lock Codex inside, and apps in the room can approve what it asks to do on Arthur's computer.
 
 ```bash wrap frame="none"
 mkdir gambi-workshop &&
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
-  --participant-id arthur-codex \
+  --participant-id arthur \
   --nickname Arthur \
   --harness codex \
   --workspace ./gambi-workshop \
@@ -106,8 +108,6 @@ gambi participant join \
 ```
 
 Gambi starts a new Codex process with the login already on Arthur's computer. Conversations Arthur had open stay out of the room.
-
-**Keep the folder empty and free of secrets.** When a file changes, Gambi sends a copy of the whole folder, including files that were there before. The folder is only where Codex starts working. It does not lock Codex inside.
 
 ## 5. Your app gets a file back
 
@@ -125,7 +125,7 @@ const client = createClient({
 });
 const { harness } = client;
 const room = "ABC123";
-const agent = "arthur-codex";
+const agent = "arthur";
 const sessionId = crypto.randomUUID();
 const signal = AbortSignal.timeout(120_000);
 const text = "Write an AI meetup invitation in invite.md.";
@@ -163,7 +163,9 @@ try {
 
 The app waits for `harness.connected` and sends the task once. When Codex writes `invite.md`, a copy arrives in a `harness.artifact` event and the app prints it. The example gives up after two minutes.
 
-All sessions of this agent share the same folder. A file name alone does not tell you which session wrote it, so use this folder only for the test. [Learn about sessions and files](/guides/bring-your-harness/).
+An agent may ask for permission before it uses a tool, and it waits for an answer. This short program does not answer, so the turn can stop there. [Work with agents](/guides/work-with-agents/) has the complete program, which does.
+
+All sessions of this agent share the same folder. A file name alone does not tell you which session wrote it, so use this folder only for the test. [Learn about sessions and files](/guides/work-with-agents/).
 
 ## 6. What stays on each computer
 

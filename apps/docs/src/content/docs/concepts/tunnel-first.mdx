@@ -1,109 +1,69 @@
 ---
-title: How tunnels work
-description: Why Gambi participants open a tunnel to the hub instead of publishing a network-reachable provider endpoint.
+title: Why tunnels
+description: Why each person's computer connects out to the hub, what that gains, what it costs, and which ports to open. Read it to plan a network or a proxy.
 sidebar:
   order: 2
 ---
 
-This page explains Gambi's tunnel-first transport: why the participant, not the hub, opens the connection.
+This page is for anyone deciding whether Gambi fits their network, or making it work on one. It covers the reasons and the limits. To see the parts working together, read [How it works](/how-it-works/); for the exact protocol, [Architecture](/concepts/architecture/).
 
-## The old shape
+One computer runs the **hub**, the program that passes requests along. Whoever shares an AI opens a connection from their own computer to the hub and keeps it open. That connection is the **tunnel**, and requests travel back through it. The hub never connects to anyone's computer.
 
-An earlier version of Gambi treated each participant as a small HTTP server:
-
-1. The participant ran a local provider (Ollama, LM Studio, etc.).
-2. It told the hub, "my endpoint is reachable at `http://host:port`".
-3. The hub routed each inference request by making an HTTP call back to that address.
-
-This worked on a flat LAN, but it leaked several constraints into the participant:
-
-- the participant had to be reachable from the hub
-- NAT, Wi-Fi isolation, and VPN split-tunneling often blocked that path
-- the participant had to expose a port, which is a lot to ask of a teammate on a laptop
-- the hub had to rewrite or trust provider addresses it never owned
-
-The result was a system that demanded network symmetry where there wasn't any.
-
-## The tunnel-first shape
-
-Gambi now inverts the connection. The participant opens a WebSocket to the hub. Inference requests travel over that tunnel.
-
-```mermaid title="Both connections point at the hub. The provider stays on localhost."
+```mermaid title="Both connections point at the hub. The model stays on localhost."
 flowchart LR
   app["Your app"]
   hub(("Hub")):::hub
-  subgraph machine["Participant machine"]
-    rt["Participant runtime"]
-    prov[("Local provider<br/>Ollama, LM Studio, vLLM")]:::model
+  subgraph machine["Bibi's computer"]
+    rt["gambi<br/>participant join"]
+    prov[("Ollama<br/>on localhost")]:::model
   end
   app -->|HTTP| hub
-  rt ==>|opens WebSocket| hub
+  rt ==>|opens the tunnel| hub
   rt -->|HTTP on localhost| prov
   classDef hub stroke-width:1px
   classDef model stroke-width:1.5px
 ```
 
-What changes:
-
-- the hub never initiates a connection to the participant
-- the participant can keep its provider endpoint on `localhost`
-- authentication headers stay on the participant runtime
-- the hub routes by `participant-id`, model name, `model:<name>`, or `*`, and forwards the request through the tunnel the participant already opened
-
-Harness participants use the same connection direction. Their harness process stays local and sends messages and artifacts through the participant-opened tunnel. A harness client attaches to that participant through the hub, with an event stream and plain HTTP requests. The hub only relays between connections it did not originate. Harness participants are not candidates for inference routing.
-
-## The opaque ACP relay
-
-```mermaid title="The hub relays ACP messages between two connections it did not open."
-flowchart LR
-  client["Harness client<br/>or application"]
-  hub(("Hub")):::hub
-  subgraph machine["Participant machine"]
-    rt["Participant runtime"]
-    acp["Harness<br/>ACP v1 process"]:::harness
-  end
-  client ==>|HTTP and SSE| hub
-  rt ==>|participant tunnel| hub
-  rt <-->|stdio| acp
-  classDef hub stroke-width:1px
-  classDef harness stroke-width:1.5px
-```
-
-Each ACP message travels with a `sessionId`. The hub checks that pair, then forwards the message without reading the ACP JSON-RPC method or parameters. Opening and closing a harness session go through the same relay. Workspace artifacts go up as separate, versioned snapshots.
-
-The local harness login never enters participant registration, lifecycle events, or the tunnel. This is separate from workspace artifacts, which the participant sends deliberately so an attached application can use the harness output.
+Coding agents such as Codex use the same tunnel. Their messages and copies of their files go up through it.
 
 ## What you gain
 
-- **Localhost stays localhost.** The provider URL you pass to `gambi participant join` or `createParticipantSession()` can be `http://localhost:11434`, even when the hub runs on another machine. The hub never needs to reach that address.
-- **Credentials stay local.** `authHeaders` and API keys only leave the participant runtime when the runtime itself calls the provider, never through the hub.
-- **Fewer network prerequisites for participants.** A participant needs outbound connectivity to the hub, and nothing else. No port forwarding, no mDNS advertising, no firewall exceptions.
-- **Retry-safe registration.** Participant registration is idempotent, and the tunnel bootstrap token is single-use. Restarting a participant with the same ID is safe.
-- **Reconnection.** When the tunnel drops, the participant runtime registers again and reopens it with the same participant ID, waiting 1 second and doubling up to 30. Apps that route to it by ID keep their target.
-- **Cancellation.** When an app abandons a request, the hub cancels the call in the tunnel and the runtime aborts the request to the provider, so nobody's machine keeps generating for nothing.
+- **The model stays on localhost.** Ollama does not have to listen on the network, and nobody opens a port on the computer that shares.
+- **Keys and logins stay where they are.** They are used on the computer that owns them and are never sent to the hub.
+- **It works behind most home and office networks.** The person sharing only has to reach the hub, as they would reach a website.
+- **It comes back alone.** After a drop, Gambi reconnects with the same ID, so your app keeps the same address for that person.
+- **Giving up stops the work.** When your app cancels a model request, Gambi cancels it on the other computer too.
 
 ## What you give up
 
-- **WebSocket upgrade must pass.** Any proxy between the participant and the hub has to forward `Upgrade: websocket`. Some corporate proxies block it.
-- **One direction, not two.** The participant needs to reach the hub. The hub does not need to reach the participant, but nothing gets through if outbound is blocked.
-- **Same minor version on both ends.** The tunnel speaks the wire format of the RPC library Gambi is built on, which can change between minor versions. A hub refuses a participant from another minor at registration and names the version it expects.
-- **Requests in flight do not survive a drop.** A request the participant was answering when its tunnel dropped fails with `participant_disconnected`. The runtime comes back for the next one.
-- **A restarted hub forgets its rooms.** Rooms live in the hub's memory. A participant that tries to come back to a restarted hub hears that the room does not exist and stops (`left` with `reason: "refused"`). Create the room again and rejoin.
-- **Removal between retries.** `participant leave` closes a connected runtime's tunnel with `4002` and the runtime stops. If someone removes it while it waits between retries, there is no tunnel to receive the close code. Its next registration brings it back.
+- **Everything depends on one computer.** When the hub stops, nobody is reachable, and its rooms are gone. Create a new room and join again.
+- **The hub sees the traffic.** Prompts, answers, and file copies pass through it as plain HTTP. It has no login either, so use it only on a network you trust.
+- **A drop loses the request in progress.** Your app gets the error `participant_disconnected` and can ask again.
+- **Versions have to match.** The hub and everyone connected to it need the [same minor version](/start/installation/#use-the-same-version-as-the-hub).
 
-## Guarantees
+## What the network must allow
 
-The tunnel is the only transport the hub uses to reach participants. That gives you two guarantees:
+Only the hub accepts connections. With the default port:
 
-1. A participant's status comes from its tunnel alone. If the tunnel is not open, the participant is `offline` and not available. No stale DNS, no half-open sockets pretending to be live.
-2. If a request names a participant whose tunnel is not open, the hub answers at once with HTTP `503` and the code `participant_offline` instead of waiting for a timeout.
+| From | To | Allow |
+| --- | --- | --- |
+| Your app | The hub | HTTP on TCP port 3000 |
+| The computer that shares | The hub | HTTP and WebSocket on TCP port 3000 |
+| The computer that shares | Its own model or agent | Local access, or internet access for a cloud service |
+| Any computer looking for a hub by itself | The local network | mDNS on UDP port 5353. Optional |
 
-Attached harness clients do not depend on the participant tunnel. If the participant's tunnel drops and comes back, existing attach streams stay open, receive `harness.disconnected` and then `harness.connected`, and relaying resumes. A message a client sends while no tunnel is open is refused with `PARTICIPANT_UNREACHABLE`.
+To test the path, run this on the computer that will share. A JSON answer with `"status":"ok"` means it reaches the hub.
 
-## Further reading
+```bash
+curl http://192.168.1.10:3000/v1/health
+```
 
-- [Architecture overview](/concepts/architecture/#tunnel-protocol): the full picture, including what travels through the tunnel.
-- [API reference: the tunnel route](/reference/api/#get-v1roomscodeparticipantsidtunnel): the exact HTTP and WebSocket contract.
-- [SDK reference: `createParticipantSession()`](/reference/sdk/#createparticipantsessionoptions-gambi-sdkparticipant-bun-only): the programmatic runtime that manages a tunnel for you.
-- [Bring your harness](/guides/bring-your-harness/): how to join with OpenCode, Claude Code, or Codex.
-- [Custom participant runtime](/guides/custom-participant/): how to build your own runtime on top of `createParticipantSession()`.
+If it fails, check three things: that the hub is not running with `--host 127.0.0.1`, that the hub computer's firewall allows port 3000, and that the Wi-Fi lets devices talk to each other. Guest networks often do not.
+
+A proxy in front of the hub must forward WebSocket upgrades (`Upgrade: websocket`). Without them, joining fails with [`TunnelOpenFailed`](/troubleshooting/common-issues/#tunnelopenfailed).
+
+## Next
+
+- [Architecture](/concepts/architecture/): the calls inside the tunnel, the timeouts, and the states of a participant.
+- [Share a model](/guides/share-a-model/) or [a coding agent](/guides/bring-your-harness/).
+- [Custom participant](/guides/custom-participant/): open the tunnel from your own program.

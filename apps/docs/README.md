@@ -1,49 +1,38 @@
-# Starlight Starter Kit: Basics
+# gambi.sh
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The landing page and the public documentation of Gambi, in English and Brazilian Portuguese. Built with [Astro](https://docs.astro.build) and [Starlight](https://starlight.astro.build).
 
-```
-bun create astro@latest -- --template starlight
-```
+To read the docs, go to [gambi.sh](https://gambi.sh). This file is for people and agents who change them.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Run it
 
-## 🚀 Project Structure
+From the repository root:
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```bash
+bun install
+bun run --cwd apps/docs dev          # http://localhost:4321
+bun run --cwd apps/docs check:i18n   # every page and string exists in both languages
+bun run --cwd apps/docs build        # also fails on a broken link or #anchor
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+## Where things are
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+| Path | What it holds |
+| --- | --- |
+| `src/content/docs/` | English pages. The path of the file is the address of the page |
+| `src/content/docs/pt-br/` | The same pages in Portuguese, at the same paths |
+| `src/content/i18n/` | Text of the landing and of the components |
+| `src/components/lander/`, `src/components/how/` | The landing and the wiring diagram of "How it works" |
+| `src/prompts.ts` | The instructions people paste into their coding agent |
+| `src/pages/[...slug].md.ts` | Every page as Markdown, at its address plus `.md` |
+| `src/lib/llms-index.mjs` | The list of pages in `llms.txt`, made from the sidebar and each `description` |
+| `astro.config.mjs` | Sidebar, redirects, and the introduction of `llms.txt` |
+| `vercel.json` | Short addresses of the install scripts |
 
-Static assets, like favicons, can be placed in the `public/` directory.
+## Before you change a page
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command               | Action                                           |
-| :-------------------- | :----------------------------------------------- |
-| `bun install`         | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+- Write for two readers: a person who skims, and an agent that fetched only that page. Start with who the page is for.
+- `description` is also the page's line in `llms.txt`. Say what the page is for and when to read it, in under 160 characters.
+- Change both languages together. The rules are in [`translation-pt-br.md`](../../docs/reference/translation-pt-br.md).
+- Check each claim against the code. [`docs-update.md`](../../docs/reference/docs-update.md) says which pages follow which part of it.
+- The visual rules are in [`DESIGN.md`](DESIGN.md), and the story of the landing is in [`landing.md`](../../docs/product/landing.md) (Portuguese).

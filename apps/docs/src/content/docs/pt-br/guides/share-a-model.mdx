@@ -1,0 +1,171 @@
+---
+title: Compartilhe um modelo
+description: Conecte um modelo do Ollama, LM Studio, vLLM ou de uma conta na nuvem a uma sala do Gambi. Leia quando tiver o endereço do hub e o código da sala.
+---
+
+Esta página é para quem recebeu o endereço de um hub e o código de uma sala e quer compartilhar um modelo. No fim, os apps dessa sala conseguem mandar perguntas ao seu modelo, e o seu computador devolve as respostas.
+
+Dois termos que você precisa conhecer: o **hub** é o programa que repassa os pedidos e roda no computador de alguém da sua rede. A **sala** é um grupo dentro do hub, com um código curto.
+
+Os exemplos usam o hub `http://192.168.1.10:3000` e a sala `ABC123`. Troque pelos seus.
+
+:::caution[Só em uma rede em que você confia]
+O hub não confere quem envia os pedidos. Enquanto você estiver conectado, qualquer pessoa que alcance o hub pode usar seu modelo, mesmo em uma sala com senha.
+:::
+
+## Antes de começar
+
+- O endereço do hub e o código da sala, com quem cuida do hub.
+- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub, ou seja, com os mesmos dois primeiros números. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+- Um modelo que você já consegue rodar. Os passos abaixo usam o [Ollama](https://ollama.com). Para outros casos, veja [Outros servidores locais](#outros-servidores-locais) ou [Modelos na nuvem](#modelos-na-nuvem).
+
+## Compartilhe um modelo do Ollama
+
+### 1. Descubra o nome exato do modelo
+
+```bash
+ollama list
+```
+
+Copie o nome como aparece, com a parte depois dos dois-pontos, por exemplo `qwen3:8b`.
+
+### 2. Entre na sala
+
+Aqui, a Bibi compartilha o `qwen3:8b`:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --model qwen3:8b \
+  --no-specs
+```
+
+`--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. `--nickname` é o que as pessoas veem. Se a sala tiver senha, acrescente `--password <password>`.
+
+Deu certo quando as últimas linhas dizem:
+
+```text
+Registered Bibi (bibi) in room ABC123.
+Tunnel connected. Press Ctrl+C to leave.
+```
+
+Deixe esse terminal aberto. Você fica na sala enquanto o comando estiver rodando.
+
+### 3. Confira se ele responde
+
+Em outro terminal, mande uma pergunta pelo hub para o seu próprio ID:
+
+```bash
+curl -sS http://192.168.1.10:3000/rooms/ABC123/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "bibi", "messages": [{"role": "user", "content": "Say hello."}]}'
+```
+
+A resposta está em `choices[0].message.content`. Se vier um erro, procure o `code` dele em [Erros de inferência](/pt-br/reference/api/#erros-de-inferência).
+
+### 4. Saia
+
+Aperte Ctrl+C no terminal em que você entrou. Ele mostra `Left room ABC123.`, e seu modelo para de receber pedidos.
+
+## Outros servidores locais
+
+Qualquer servidor com uma API compatível com a da OpenAI funciona. O comando para entrar é o mesmo, com `--endpoint` apontando para o servidor no seu computador. A porta dele é diferente da porta do hub: `--hub` leva a porta do hub (`3000`), e `--endpoint` leva a porta do servidor de modelos.
+
+| Servidor | `--endpoint` com a porta padrão |
+| --- | --- |
+| Ollama | não precisa (`http://localhost:11434`) |
+| LM Studio | `http://localhost:1234` |
+| vLLM | `http://localhost:8000` |
+| llama.cpp (`llama-server`) | `http://localhost:8080` |
+
+Por exemplo, com o LM Studio:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --endpoint http://localhost:1234 \
+  --model qwen/qwen3-8b \
+  --no-specs
+```
+
+- **Deixe o `/v1` fora do endereço.** O Gambi acrescenta. Com `http://localhost:1234/v1`, o comando diz que nenhum provedor respondeu.
+- **Use o nome que o servidor lista.** `curl http://localhost:1234/v1/models` mostra qual é. Se o nome estiver errado, o erro traz os certos.
+- **O servidor pode ficar em `localhost`.** Quem chama é o Gambi, no seu próprio computador. Você não precisa abrir porta nenhuma.
+
+## Modelos na nuvem
+
+Dá para compartilhar o modelo de uma conta na nuvem, sem GPU. Seu computador chama o serviço com a sua chave, e ela nunca vai para o hub.
+
+:::caution[Quem paga o que a sala pede é você]
+Todo pedido que chega até você usa a sua conta. Escolha um modelo gratuito ou barato e, antes de entrar, defina um limite de gasto no serviço.
+:::
+
+Guarde a chave em uma variável de ambiente, para ela não ficar no histórico do terminal. Funciona no bash e no zsh. Cole a chave e aperte Enter; nada aparece na tela.
+
+```bash
+read -rs KEY && export OPENROUTER_AUTH="Bearer $KEY"
+```
+
+Depois, entre na sala. `--header-env` recebe o nome do cabeçalho e o nome da variável:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --endpoint https://openrouter.ai/api \
+  --model google/gemma-4-26b-a4b-it:free \
+  --header-env Authorization=OPENROUTER_AUTH \
+  --no-specs
+```
+
+Os modelos gratuitos do OpenRouter mudam bastante. A [lista de modelos](https://openrouter.ai/models) mostra os atuais.
+
+| Serviço | `--endpoint` |
+| --- | --- |
+| OpenRouter | `https://openrouter.ai/api` |
+| Groq | `https://api.groq.com/openai` |
+| Fireworks | `https://api.fireworks.ai/inference` |
+| OpenAI | `https://api.openai.com` |
+| Mistral | `https://api.mistral.ai` |
+
+Outro serviço funciona se aceitar pedidos em `<endpoint>/v1/chat/completions` ou `<endpoint>/v1/responses` e listar os modelos em `<endpoint>/v1/models`.
+
+Sempre [confira se ele responde](#3-confira-se-ele-responde) depois de entrar. O OpenRouter mostra a lista de modelos para qualquer um, então uma chave errada só aparece no primeiro pedido. Outros serviços recusam a lista, e o comando diz que nenhum provedor respondeu.
+
+## O que o grupo consegue ver
+
+**Vai para o hub**
+
+- Seu ID, seu apelido, o nome do modelo e o endereço em `--endpoint`.
+- Se você está livre, ocupado ou offline.
+- As perguntas enviadas a você e as respostas do seu modelo. Elas passam pela rede sem criptografia.
+- Seu processador, sua GPU e sua memória, a menos que você use `--no-specs`.
+
+**Fica no seu computador**
+
+- O modelo e as chaves que você passa com `--header-env` ou `--header`.
+- Todo o resto. Os apps só conseguem mandar perguntas ao modelo que você compartilhou.
+
+Com um modelo na nuvem, as perguntas também vão para aquele serviço.
+
+## Bom saber
+
+- **Um pedido por vez.** Enquanto seu modelo responde, os novos pedidos vão para outra pessoa ou falham.
+- **Quedas curtas se resolvem sozinhas.** Se a rede cair, o comando reconecta com o mesmo ID. Depois de 60 segundos fora, você some da sala até ele conseguir voltar.
+- **Se o hub reiniciar, as salas dele somem.** O comando termina com `RoomNotFound`. Peça o código novo e entre de novo.
+- **Para compartilhar dois modelos,** rode o comando duas vezes, com IDs diferentes.
+- **Para testar sem entrar,** acrescente `--dry-run`. Ele confere o servidor e o nome do modelo e mostra o que seria enviado. Em scripts, use também `--no-interactive`.
+
+## A seguir
+
+- [Compartilhe seu agente de código](/pt-br/guides/bring-your-harness/), se você usa Claude Code, Codex ou OpenCode.
+- [Problemas comuns](/pt-br/troubleshooting/common-issues/) leva de uma mensagem de erro até a correção.
+- [`gambi participant join`](/pt-br/reference/cli/#gambi-participant-join) tem todas as opções.

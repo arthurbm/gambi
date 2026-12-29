@@ -1,206 +1,89 @@
 ---
 title: Início rápido
-description: Suba um hub, crie uma sala, compartilhe um modelo e chame-o pelo código, em quatro comandos.
+description: Receba a primeira resposta pelo Gambi em um computador só, com quatro comandos, e depois chame outras pessoas. Leia para experimentar ou para manter uma sala.
 ---
 
-import AgentPrompt from '../../../../components/AgentPrompt.astro';
+No fim desta página, um modelo do seu computador terá respondido a um pedido que passou pelo Gambi. Você precisa de um computador e de uns quatro comandos. Depois disso, outras pessoas podem se conectar.
 
-Este tutorial roda o Gambi do zero. No final, você terá um hub rodando, uma sala e um modelo compartilhado nela que você pode chamar pelo código.
+Prefere que seu agente de código faça isso? Copie [as instruções de configuração](/pt-br/start/with-your-agent/#configure-o-gambi).
 
-## O que você vai precisar
+## Do que você precisa
 
-- **A CLI do Gambi** em cada máquina, na mesma minor do hub (qualquer `0.8.x` funciona com qualquer outra `0.8.x`). Veja [Instalação](/pt-br/start/installation/).
-- **Uma máquina para rodar o hub.** Qualquer computador da rede serve. Ele não precisa de GPU, porque o hub só roteia tráfego.
-- **Pelo menos um endpoint de modelo.** Ollama, LM Studio, vLLM ou qualquer API compatível com OpenAI.
+- **Gambi**, instalado como mostra a página de [Instalação](/pt-br/start/installation/). Confira com `gambi --version`.
+- **Um modelo que já esteja rodando.** Os exemplos usam o [Ollama](https://ollama.com) com `qwen3:8b`. Rode `ollama list` e use um nome que aparece lá, exatamente como está escrito.
 
-Para compartilhar Claude Code, Codex ou OpenCode em vez de um endpoint de modelo, siga esta página até a criação da sala e depois veja [Traga seu harness](/pt-br/guides/bring-your-harness/).
+## 1. Inicie o hub
 
-Prefere que seu agente de código faça isso? Copie o prompt em [Configure com seu agente](#configure-com-seu-agente), no fim desta página.
-
-## Passos
-
-`gambi room create` e `gambi participant join` pedem os valores que faltam quando você os roda em um terminal. Passe os valores como flags em scripts, ou adicione `--no-interactive` para desligar as perguntas.
-
-### 1. Suba o hub
-
-Escolha uma máquina da rede para ser o hub. Ela não precisa de GPU, porque o hub só roteia requisições entre participantes.
+O hub é o programa que fica no meio. Enquanto você testa sozinho, deixe-o só neste computador:
 
 ```bash
-# Padrões: host 0.0.0.0, porta 3000
-gambi hub serve
-
-# Ou escolha uma porta e ative o mDNS:
-gambi hub serve --port 3000 --mdns
+gambi hub serve --host 127.0.0.1
 ```
 
-A flag `--mdns` anuncia o hub para que outras máquinas da rede possam descobri-lo.
+Deixe rodando e abra outro terminal.
 
-As outras máquinas acessam o hub em `http://<ip-do-hub>:3000`, em que `<ip-do-hub>` é o endereço desta máquina na sua rede, como `192.168.1.10`. Todos os outros comandos recebem essa URL em `--hub` ou pela variável de ambiente `GAMBI_HUB`. Sem nenhum dos dois, a CLI usa `http://localhost:3000`, que só funciona na própria máquina do hub.
-
-:::caution[Somente redes confiáveis]
-O hub não tem autenticação embutida. Qualquer pessoa que alcance a porta dele pode criar salas e enviar requisições de inferência para qualquer sala. A senha de uma sala só protege a entrada nela. Rode o hub apenas em uma rede em que você confia. Se precisar expô-lo além disso, coloque-o atrás do seu próprio proxy e da sua própria camada de autenticação.
-:::
-
-### 2. Crie uma sala
+## 2. Crie uma sala
 
 ```bash
-# Em um terminal, pergunta o nome da sala:
-gambi room create
-
-# Ou com flags:
-gambi room create --name "My Room"
+gambi room create --name "My room"
 ```
 
-A CLI mostra o código da sala e o host ID:
+A saída traz o código da sala:
 
 ```text
-Created room ABC123 (My Room).
+Created room ABC123 (My room).
 host_id: …
 ```
 
-Passe o código da sala para todo mundo que quiser entrar.
+Use o seu código onde esta página diz `ABC123`.
 
-Para proteger a sala com uma senha, passe-a como flag. A CLI nunca pede uma senha:
-
-```bash
-gambi room create --name "Private Room" --password secret123
-```
-
-### 3. Entre com seu modelo
-
-Cada pessoa com um endpoint de modelo entra na sala:
+## 3. Conecte seu modelo
 
 ```bash
 gambi participant join \
   --room ABC123 \
-  --participant-id joao-1 \
-  --model llama3:latest
+  --participant-id my-model \
+  --model qwen3:8b \
+  --no-specs
 ```
 
-Em qualquer máquina que não seja a do hub, adicione a URL do hub:
+`--participant-id` é um nome que você escolhe. Seu app usa esse nome para dizer quem deve responder. Deixe este comando rodando também e abra um terceiro terminal. Sem `--no-specs`, o Gambi também informa à sala a CPU, a GPU e a memória deste computador.
+
+Se não conectar, a mensagem diz o motivo. A página de [Problemas comuns](/pt-br/troubleshooting/common-issues/) lista cada um.
+
+## 4. Envie um pedido
 
 ```bash
-gambi participant join \
-  --hub http://192.168.1.10:3000 \
-  --room ABC123 \
-  --participant-id joao-1 \
-  --model llama3:latest
-```
-
-`--model` precisa ser exatamente o nome que o seu provedor lista. Os nomes do Ollama incluem uma tag: rode `ollama list` e use o que ele mostra, como `llama3:latest`.
-
-O endpoint padrão é `http://localhost:11434` (Ollama). Para outros provedores, use `--endpoint`:
-
-```bash
-# LM Studio
-gambi participant join \
-  --room ABC123 \
-  --participant-id joao-lmstudio \
-  --model mistral \
-  --endpoint http://localhost:1234
-
-# vLLM
-gambi participant join \
-  --room ABC123 \
-  --participant-id joao-vllm \
-  --model llama3 \
-  --endpoint http://localhost:8000
-```
-
-A CLI sonda seu endpoint local, confere se o modelo existe, detecta quais protocolos ele suporta, registra o participante e abre um túnel até o hub. Pressione Ctrl+C para sair ou use `gambi participant leave` em outro terminal. Se a rede cair por um instante, o participante se reconecta sozinho com o mesmo ID.
-
-Se o hub rodar outra minor do Gambi, a entrada falha com `VersionMismatch` e informa a versão a instalar.
-
-O endpoint do seu provedor pode ficar em `localhost`, mesmo quando o hub roda em outra máquina da mesma rede confiável. O hub nunca se conecta a ele. Para entender o motivo, veja [Como os túneis funcionam](/pt-br/concepts/tunnel-first/).
-
-A CLI também compartilha as especificações da sua máquina (CPU, RAM, GPU). Use `--no-specs` para mantê-las privadas.
-
-Depois de entrar, seu modelo fica disponível para todo mundo na sala.
-
-### 4. Use o SDK
-
-Agora qualquer pessoa pode usar os modelos compartilhados no próprio código:
-
-```typescript
-import { createGambi } from "gambi-sdk";
-import { generateText } from "ai";
-
-const gambi = createGambi({
-  roomCode: "ABC123",
-  hubUrl: "http://localhost:3000",
-});
-
-// Envia para qualquer participante disponível
-const result = await generateText({
-  model: gambi.any(),
-  prompt: "Hello, Gambi!",
-});
-
-console.log(result.text);
-```
-
-Se o seu código roda em outra máquina, defina `hubUrl` com o endereço do hub na rede, como `http://192.168.1.10:3000`.
-
-Você também pode escolher um modelo ou um participante específico:
-
-```typescript
-// Qualquer participante que sirva este modelo
-const explained = await generateText({
-  model: gambi.model("llama3:latest"),
-  prompt: "Explain quantum computing",
-});
-
-// O participante que entrou como joao-1
-const haiku = await generateText({
-  model: gambi.participant("joao-1"),
-  prompt: "Write a haiku",
-});
-```
-
-Para usar Chat Completions em vez da Responses API, que é o padrão:
-
-```typescript
-const gambi = createGambi({
-  roomCode: "ABC123",
-  hubUrl: "http://localhost:3000",
-  defaultProtocol: "chatCompletions",
-});
-```
-
-### 5. Chame a API diretamente
-
-Você não precisa do SDK. O hub fala a API da OpenAI, então qualquer linguagem ou cliente HTTP funciona:
-
-```bash
-curl -X POST http://localhost:3000/rooms/ABC123/v1/responses \
+curl -X POST http://127.0.0.1:3000/rooms/ABC123/v1/responses \
   -H "Content-Type: application/json" \
-  -d '{
-    "model": "*",
-    "input": "Hello!"
-  }'
+  -d '{"model": "my-model", "input": "Suggest a short name for an AI meetup."}'
 ```
 
-Qualquer ferramenta que aceite uma base URL customizada da OpenAI funciona, como o Open WebUI ou a biblioteca `openai` do Python. Aponte-a para:
+A resposta volta em JSON, no formato da Responses API da OpenAI. O texto está em `output[].content[].text`. O modelo rodou no seu computador, e o pedido passou pelo hub.
 
-```
-http://<hub-ip>:<port>/rooms/<ROOM_CODE>/v1
-```
+O papel do Gambi é só esse. O mesmo pedido funciona em um cliente da OpenAI criado para o Gambi, com uma chave fictícia: veja [Chamar modelos](/pt-br/guides/call-models/).
 
-A ferramenta precisa alcançar o hub pela sua rede. Ferramentas hospedadas que chamam o modelo a partir dos próprios servidores não conseguem alcançar um hub em uma rede privada.
+## Chame outras pessoas
 
-Veja a [referência da API](/pt-br/reference/api/) para todas as rotas.
+:::caution[Só em uma rede em que você confia]
+Quem consegue alcançar o hub pode criar salas e enviar pedidos a qualquer sala. A senha de uma sala só protege a entrada. Nunca deixe o hub aberto à internet.
+:::
 
-## Configure com seu agente
+1. Pare o hub com Ctrl+C e inicie de novo sem `--host`, para que outros computadores o alcancem:
 
-Seu agente de código pode fazer estes mesmos passos com você, perguntando antes de instalar ou iniciar qualquer coisa.
+   ```bash
+   gambi hub serve
+   ```
 
-<AgentPrompt />
+   As salas ficam na memória do hub, então a sua sumiu. Repita os passos 2 e 3 com o código novo.
 
-## Próximos passos
+2. Descubra o endereço deste computador na rede, como `192.168.1.10`. Rode `hostname -I` (Linux), `ipconfig getifaddr en0` (macOS) ou `ipconfig` (Windows). O hub fica em `http://192.168.1.10:3000`.
 
-- Compartilhe Claude Code, Codex ou OpenCode: [Traga seu harness](/pt-br/guides/bring-your-harness/)
-- Aprenda os [comandos da CLI](/pt-br/reference/cli/)
-- Explore o [uso do SDK](/pt-br/reference/sdk/)
-- Leia a [referência da API](/pt-br/reference/api/) completa
-- Usa modelos na nuvem? Veja [Provedores remotos](/pt-br/guides/remote-providers/)
-- Vai trabalhar com vários modelos? Veja [Padrões multi-LLM](/pt-br/guides/patterns/)
+3. Envie às pessoas esse endereço, o código da sala e uma destas páginas: [Compartilhar um modelo](/pt-br/guides/share-a-model/) ou [Compartilhar um agente](/pt-br/guides/bring-your-harness/). Elas acrescentam `--hub http://192.168.1.10:3000` ao comando de entrada.
+
+Todo mundo precisa da mesma versão minor do Gambi que o hub, ou seja, dos mesmos dois primeiros números: qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+
+## A seguir
+
+- Use no seu código o que as pessoas compartilham: [Chamar modelos](/pt-br/guides/call-models/) e [Trabalhar com agentes](/pt-br/guides/work-with-agents/).
+- Veja o que acontece no meio do caminho: [Como funciona](/pt-br/how-it-works/).

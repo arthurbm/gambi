@@ -1,241 +1,193 @@
 ---
-title: Multi-LLM patterns
-description: Build arenas, juries, debates, NPC personas, and multi-step reasoning chains using the Gambi SDK.
+title: Several AIs together
+description: "Short examples that combine several models in a Gambi room: compare, judge, revise, debate, play characters, and vote. Read when designing an app."
 ---
 
-Six patterns for building experiences where several LLMs work together. Each one is a few lines of TypeScript on top of the [Gambi SDK](/reference/sdk/). Gambi handles routing, room events, and participants on several machines. Your code decides who speaks and when.
+This page is for someone building an app where several models take part. Each example is a few lines you can run and change. Gambi carries the requests. Who speaks, when, and what counts as winning is your code.
 
-All snippets below assume:
+## Before you start
 
-```ts
-import { createGambi } from "gambi-sdk";
+- A room with [models shared](/guides/share-a-model/) in it. The examples use three people: `bibi`, `caio`, and `ana`. To try them alone, join three times with different IDs. The same model can be used in all three.
+- The packages: `npm install gambi-sdk ai@6`.
+
+Every example uses these two functions. Put them at the top of an `.mjs` file:
+
+```js
 import { generateText } from "ai";
+import { createGambi } from "gambi-sdk";
 
 const gambi = createGambi({
+  hubUrl: "http://192.168.1.10:3000",
   roomCode: "ABC123",
-  hubUrl: "http://localhost:3000",
 });
+
+// Ask one person's model. `system` says how it should behave.
+async function ask(id, prompt, system) {
+  const model = gambi.participant(id);
+  const { text } = await generateText({ model, prompt, system });
+  return text;
+}
+
+// The people whose models are free now. Agents do not answer these requests.
+async function whoIsFree() {
+  const everyone = await gambi.listParticipants();
+  return everyone.filter((p) => p.status === "online" && !p.harness);
+}
 ```
+
+Someone can leave or become busy between the list and the question. [When nobody can answer](/guides/call-models/#when-nobody-can-answer) explains the errors.
 
 ## Model arena <a id="model-arena" />
 
-Same prompt, every model in the room. Use it for evals, A/B comparisons, or picking a model for a task.
+Everyone answers the same question at the same time. Use it to compare models.
 
-```ts
-const prompt = "Explain TLS handshakes in one sentence.";
+```js
+const question = "Explain how a password manager works in one sentence.";
+const people = await whoIsFree();
 
-// Model participants that can take a request now
-const participants = (await gambi.listParticipants()).filter(
-  (p) => !p.harness && p.status === "online"
+const answers = await Promise.allSettled(
+  people.map((p) => ask(p.id, question))
 );
 
-const results = await Promise.all(
-  participants.map((p) =>
-    generateText({ model: gambi.participant(p.id), prompt })
+for (const [i, answer] of answers.entries()) {
+  const { nickname, model } = people[i];
+  console.log(`${nickname} (${model}): ${answer.value ?? "no answer"}`);
+}
+```
+
+`allSettled` keeps the other answers when one computer fails. Do not use `gambi.any()` here. It picks at random, so someone could answer twice and someone else never.
+
+## Jury <a id="jury-panel" />
+
+One model answers and the others judge. Use it when you want more than one opinion before trusting an answer.
+
+```js
+const question = "Is it safe to charge a card again after a timeout?";
+const [author, ...jury] = await whoIsFree();
+const answer = await ask(author.id, question);
+
+const prompt = `Question: ${question}
+Answer: ${answer}
+
+Is the answer correct? Start with YES or NO.
+Then give the reason in one sentence.`;
+const verdicts = await Promise.all(jury.map((judge) => ask(judge.id, prompt)));
+
+const yes = verdicts.filter((v) => /^\W*yes\b/i.test(v)).length;
+console.log(answer);
+console.log(`${yes} of ${jury.length} approved`);
+```
+
+Models also agree on wrong answers. Show a person the reasons along with the count.
+
+## Draft, critique, polish <a id="draft-critique-polish" />
+
+One model writes, another points out problems, and the first one revises. Use it for text, code review, or translation.
+
+```js
+const task = "Write a 100-word invitation to an AI meetup for beginners.";
+
+const draft = await ask("bibi", task);
+const critique = await ask(
+  "caio",
+  `List the 3 most important problems in this text:\n\n${draft}`
+);
+const final = await ask(
+  "bibi",
+  `Rewrite the text and fix these problems. Return only the text.
+
+TEXT:
+${draft}
+
+PROBLEMS:
+${critique}`
+);
+
+console.log(final);
+```
+
+A person can take the middle step. Show the critique and let them choose what to accept.
+
+## Debate <a id="debate-club" />
+
+Two models argue in turns and a third decides. Your code keeps the conversation and sends all of it on each turn, because models do not remember the previous request.
+
+```js
+const topic = "Every school should ban phones.";
+const sides = [
+  { id: "bibi", system: `Argue FOR: ${topic} Use at most 3 sentences.` },
+  { id: "caio", system: `Argue AGAINST: ${topic} Use at most 3 sentences.` },
+];
+const transcript = [];
+
+for (let turn = 0; turn < 4; turn++) {
+  const { id, system } = sides[turn % 2];
+  const soFar = transcript.join("\n") || "You speak first.";
+  const speech = await ask(id, soFar, system);
+  transcript.push(`${id}: ${speech}`);
+  console.log(transcript.at(-1));
+}
+
+console.log(
+  await ask(
+    "ana",
+    `Who argued better, and why?\n\n${transcript.join("\n")}`,
+    "You are the moderator of a debate. Be brief and fair."
   )
 );
-
-results.forEach((r, i) => console.log(`${participants[i].model}: ${r.text}`));
 ```
 
-Each call targets a different participant, so they run in parallel. A participant can still pick up someone else's request between the list and your call; that call fails with HTTP `409`. Don't build an arena from repeated `gambi.any()` calls. `any()` picks a random available participant, not the next one in turn, and a participant handling a request is not available. When more `any()` calls run at once than there are free participants, the extra calls fail with HTTP `404`.
+## Characters in a game <a id="multi-persona-npcs" />
 
-## Jury / judge panel <a id="jury-panel" />
+Each character has its own model and its own way of speaking. The person who brings the model brings the character.
 
-Generate the answer once. Send it to N other models with a judging prompt. Count the verdicts. This is the LLM-as-judge pattern (as in G-Eval).
-
-```ts
-const question = "Is this code thread-safe? <code>...</code>";
-
-const answer = await generateText({
-  model: gambi.model("llama3"),
-  prompt: question,
-});
-
-const judgePrompt = `
-Question: ${question}
-Answer: ${answer.text}
-
-Reply with YES or NO and one sentence why.
-`;
-
-const judges = ["gpt-4o-mini", "claude-haiku-4-5", "mistral"];
-
-const verdicts = await Promise.all(
-  judges.map((model) =>
-    generateText({ model: gambi.model(model), prompt: judgePrompt }),
-  ),
-);
-
-const yesVotes = verdicts.filter((v) => v.text.startsWith("YES")).length;
-console.log(`Verdict: ${yesVotes}/${judges.length} say yes`);
-```
-
-Mix providers as you like. The answer can come from a local Ollama and the judges from cloud APIs, all in the same room.
-
-## Draft → critique → polish <a id="draft-critique-polish" />
-
-A small, fast model drafts, a bigger one critiques, a third polishes. On long-form content this costs less than running the strongest model for every step.
-
-```ts
-const topic = "How to write a good incident report.";
-
-const draft = await generateText({
-  model: gambi.model("llama3"),
-  prompt: `Draft a 200-word essay: ${topic}`,
-});
-
-const critique = await generateText({
-  model: gambi.model("gpt-4o"),
-  prompt: `Critique this draft. List 3 specific improvements:\n\n${draft.text}`,
-});
-
-const polished = await generateText({
-  model: gambi.model("claude-haiku-4-5"),
-  prompt: `Apply these improvements to the draft.
-
-DRAFT:
-${draft.text}
-
-FEEDBACK:
-${critique.text}
-
-Return only the revised essay.`,
-});
-
-console.log(polished.text);
-```
-
-The same shape works for code review, translation, or any loop of draft, feedback, and clean copy.
-
-## Debate club <a id="debate-club" />
-
-Two models argue, a third moderates. Alternate turns between participants with opposing system prompts, then ask the moderator for a verdict. Room events let an audience follow each turn.
-
-```ts
-const topic = "Is it OK to lie for a good cause?";
-const turns = 4;
-const transcript: Array<{ speaker: string; text: string }> = [];
-
-const personas = {
-  pro: { id: "pro", system: "You argue strongly FOR the proposition." },
-  con: { id: "con", system: "You argue strongly AGAINST the proposition." },
+```js
+const characters = {
+  merchant: { id: "bibi", system: "You are a greedy merchant. Always haggle." },
+  guard: { id: "caio", system: "You are a tired guard. Use at most 5 words." },
+  oracle: { id: "ana", system: "You are an oracle. Answer in riddles." },
 };
 
-for (let i = 0; i < turns; i++) {
-  const persona = i % 2 === 0 ? personas.pro : personas.con;
-  const prior = transcript.map((t) => `${t.speaker}: ${t.text}`).join("\n");
-
-  const turn = await generateText({
-    model: gambi.participant(persona.id),
-    system: persona.system,
-    prompt: `TOPIC: ${topic}\nDEBATE SO FAR:\n${prior}\n\nYour turn (3 sentences max).`,
-  });
-
-  transcript.push({ speaker: persona.id, text: turn.text });
+function talkTo(name, line) {
+  const { id, system } = characters[name];
+  return ask(id, line, system);
 }
 
-const verdict = await generateText({
-  model: gambi.participant("moderator"),
-  prompt: `As moderator, summarize who made the stronger case:\n${transcript
-    .map((t) => `${t.speaker}: ${t.text}`)
-    .join("\n")}`,
-});
+console.log(await talkTo("merchant", "Do you have any potions?"));
+console.log(await talkTo("guard", "Let me through."));
 ```
 
-Watch the room's SSE stream (`gambi events watch --room ABC123 --format ndjson`) to see each turn's `llm.request` and `llm.complete` as it happens.
+Decide what happens if someone leaves in the middle of the game, such as giving the character to someone else who is free.
 
-## Multi-persona NPCs <a id="multi-persona-npcs" />
+## Blind vote with the whole room <a id="lan-debate-club" />
 
-A game where each character has its own model. Register one participant per persona, each on the provider that fits: a small, fast model for the guard, a larger one for the oracle.
+The answers appear without names, people vote, and only then does the app reveal who brought each one. It works well at a meetup or in a classroom, and people without a model can vote.
 
-```ts
-const SYSTEM_PROMPTS = {
-  merchant: "You are a greedy merchant. Always try to upsell.",
-  guard: "You are a tired city guard. You speak in 5 words or fewer.",
-  oracle: "You are an ancient oracle. Speak in cryptic verse.",
-};
+```js
+const question = "Explain recursion to a ten-year-old.";
+const people = await whoIsFree();
 
-const npcs = {
-  merchant: gambi.participant("merchant"),
-  guard: gambi.participant("guard"),
-  oracle: gambi.participant("oracle"),
-};
+const answers = await Promise.all(
+  people.map(async (p) => ({
+    from: `${p.nickname} (${p.model})`,
+    order: Math.random(),
+    text: await ask(p.id, question),
+  }))
+);
+answers.sort((a, b) => a.order - b.order);
 
-async function npcSays(npc: keyof typeof npcs, playerInput: string) {
-  const result = await generateText({
-    model: npcs[npc],
-    system: SYSTEM_PROMPTS[npc],
-    prompt: playerInput,
-  });
-  return result.text;
+for (const [i, { text }] of answers.entries()) {
+  console.log(`\nAnswer ${i + 1}: ${text}`);
 }
 
-console.log(await npcSays("merchant", "Got any potions?"));
-console.log(await npcSays("guard", "Let me through."));
-console.log(await npcSays("oracle", "Will I survive?"));
+// Collect the votes in your app, then reveal.
+console.log("\n", answers.map(({ from }, i) => `${i + 1}: ${from}`).join("\n"));
 ```
 
-Your game logic owns turn-taking and state. Gambi makes "this character speaks now" one call.
+The voting screen is yours to build. Keep the names on your server until the vote ends.
 
-## Classroom arena on a LAN <a id="lan-debate-club" />
+## Next
 
-Pool the models of everyone in a room, such as friends or students. Each person joins with their own provider (Ollama, OpenRouter, OpenAI). You build the UI; the models stay on their machines.
-
-Set up the hub and create a room:
-
-```bash
-gambi hub serve --mdns
-gambi room create --name "Class arena"
-# Created room ABC123 (Class arena).
-```
-
-Each participant joins separately, with whatever provider they brought:
-
-```bash
-# alice
-gambi participant join --room ABC123 --participant-id alice --model llama3
-
-# bob
-gambi participant join --room ABC123 --participant-id bob --model mistral \
-  --endpoint http://localhost:1234
-
-# carol (using OpenRouter)
-gambi participant join --room ABC123 --participant-id carol \
-  --endpoint https://openrouter.ai/api \
-  --model meta-llama/llama-3.1-8b-instruct:free \
-  --header-env Authorization=OPENROUTER_AUTH
-```
-
-Then the app fans out the same prompt and renders responses side-by-side, votes, or runs blind comparisons:
-
-```ts
-// createClient handles management operations (listing participants, rooms).
-// createGambi (from the setup above) handles inference. This example needs both.
-import { createClient } from "gambi-sdk";
-
-const client = createClient({ hubUrl: "http://localhost:3000" });
-const all = await client.participants.list("ABC123");
-
-// The list includes harness, busy, and offline participants.
-// Keep model participants that can take a request now.
-const participants = all.filter((p) => !p.harness && p.status === "online");
-
-const responses = await Promise.all(
-  participants.map((p) =>
-    generateText({
-      model: gambi.participant(p.id),
-      prompt: "Explain monads in one sentence.",
-    }),
-  ),
-);
-```
-
-The room is shared; every model stays on the machine that brought it.
-
-## Next steps
-
-- [SDK reference](/reference/sdk/): every routing helper and option
-- [How tunnels work](/concepts/tunnel-first/): why the participant endpoint can stay on `localhost`
-- [Remote providers](/guides/remote-providers/): joining with cloud APIs (OpenAI, OpenRouter, Together, Groq)
-- [Observability](/reference/observability/): the SSE event shape and built-in metrics
+- [Call models](/guides/call-models/) has what to do when someone is busy or leaves.
+- [Work with agents](/guides/work-with-agents/) for the same ideas with Claude Code, Codex, or OpenCode.
+- [Observability](/reference/observability/) shows how to follow who is answering, live.

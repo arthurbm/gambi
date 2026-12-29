@@ -3,7 +3,7 @@
  * Two ways in, side by side: the command, or the visitor's own agent. Each is
  * one object with one action.
  */
-import { setupPrompt } from "../../prompts";
+import { agentPrompt } from "../../prompts";
 import soloEn from "../../assets/lander/solo-en.webp";
 import soloEnDark from "../../assets/lander/solo-en-dark.webp";
 import soloPt from "../../assets/lander/solo-pt.webp";
@@ -80,8 +80,9 @@ const next = [
         <p>{t("landing.start.agentText")}</p>
         <details id="agent-text">
           <summary>{t("landing.start.read")}</summary>
-          <pre tabindex="0">{setupPrompt(locale)}</pre>
+          <pre tabindex="0">{agentPrompt("setup", locale)}</pre>
         </details>
+        <p>{t("landing.start.more")} <a class="more" href={href("/start/with-your-agent/")}>{t("landing.start.moreLink")}</a>.</p>
       </div>
     </div>
   </div>
@@ -138,6 +139,9 @@ const next = [
   }
   .way > p {
     max-width: 44ch;
+  }
+  .more {
+    font-weight: 650;
   }
   .install {
     position: relative;

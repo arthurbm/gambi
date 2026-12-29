@@ -23,6 +23,22 @@
     {
       "source": "/migrate",
       "destination": "https://raw.githubusercontent.com/arthurbm/gambi/main/scripts/migrate-from-gambiarra.sh"
+    },
+    {
+      "source": "/guides/ai-tools.md",
+      "destination": "/guides/call-models.md"
+    },
+    {
+      "source": "/pt-br/guides/ai-tools.md",
+      "destination": "/pt-br/guides/call-models.md"
+    },
+    {
+      "source": "/guides/remote-providers.md",
+      "destination": "/guides/share-a-model.md"
+    },
+    {
+      "source": "/pt-br/guides/remote-providers.md",
+      "destination": "/pt-br/guides/share-a-model.md"
     }
   ]
 }

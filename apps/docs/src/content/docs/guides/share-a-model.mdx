@@ -1,0 +1,171 @@
+---
+title: Share a model
+description: Connect a model from Ollama, LM Studio, vLLM, or a cloud account to a Gambi room. Read this when you have a hub address and a room code.
+---
+
+This page is for someone who was given a hub address and a room code and wants to share a model. At the end, apps in that room can send questions to your model, and your computer sends back the answers.
+
+Two words you need: the **hub** is the program that passes requests along, running on someone's computer in your network. A **room** is a group inside the hub, with a short code.
+
+The examples use the hub `http://192.168.1.10:3000` and the room `ABC123`. Replace them with yours.
+
+:::caution[Only on a network you trust]
+The hub does not check who sends requests. Anyone who can reach it can use your model while you are connected, even in a room with a password.
+:::
+
+## Before you start
+
+- The address of the hub and the code of the room, from whoever runs it.
+- [Gambi installed](/start/installation/) on your computer, in the same minor version as the hub, which means the same first two numbers. Any `0.8.x` works with any other `0.8.x`.
+- A model you can already run. The steps below use [Ollama](https://ollama.com). For anything else, see [Other local servers](#other-local-servers) or [Cloud models](#cloud-models).
+
+## Share a model from Ollama
+
+### 1. Find the exact name of the model
+
+```bash
+ollama list
+```
+
+Copy the name as it appears, with the part after the colon, such as `qwen3:8b`.
+
+### 2. Join the room
+
+Here, Bibi shares `qwen3:8b`:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --model qwen3:8b \
+  --no-specs
+```
+
+`--participant-id` is the name apps use to reach you, so it must be unique in the room. `--nickname` is what people see. If the room has a password, add `--password <password>`.
+
+It worked when the last lines say:
+
+```text
+Registered Bibi (bibi) in room ABC123.
+Tunnel connected. Press Ctrl+C to leave.
+```
+
+Leave this terminal open. You are in the room while the command runs.
+
+### 3. Check that it answers
+
+In another terminal, send a question through the hub to your own ID:
+
+```bash
+curl -sS http://192.168.1.10:3000/rooms/ABC123/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "bibi", "messages": [{"role": "user", "content": "Say hello."}]}'
+```
+
+The answer is in `choices[0].message.content`. If you get an error instead, look for its `code` in [Inference errors](/reference/api/#inference-errors).
+
+### 4. Leave
+
+Press Ctrl+C in the terminal where you joined. It says `Left room ABC123.`, and your model stops receiving requests.
+
+## Other local servers
+
+Any server with an OpenAI-compatible API works. The join command is the same, with `--endpoint` pointing to the server on your computer. Its port is different from the hub's: `--hub` has the port of the hub (`3000`), and `--endpoint` has the port of the model server.
+
+| Server | `--endpoint` with its default port |
+| --- | --- |
+| Ollama | not needed (`http://localhost:11434`) |
+| LM Studio | `http://localhost:1234` |
+| vLLM | `http://localhost:8000` |
+| llama.cpp (`llama-server`) | `http://localhost:8080` |
+
+For example, with LM Studio:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --endpoint http://localhost:1234 \
+  --model qwen/qwen3-8b \
+  --no-specs
+```
+
+- **Leave `/v1` out of the address.** Gambi adds it. With `http://localhost:1234/v1`, the command says that no provider answered.
+- **Use the name the server lists.** `curl http://localhost:1234/v1/models` shows it. If the name is wrong, the error lists the right ones.
+- **The server can stay on `localhost`.** Gambi calls it from your own computer, so you do not have to open a port.
+
+## Cloud models
+
+You can share a model from a cloud account without a GPU. Your computer calls the service with your key, and the key never goes to the hub.
+
+:::caution[You pay for what the room asks]
+Every request that reaches you uses your account. Pick a free or cheap model, and set a spending limit with the service first.
+:::
+
+Put the key in an environment variable, so it stays out of your shell history. This works in bash and zsh. Paste the key and press Enter; nothing appears on the screen.
+
+```bash
+read -rs KEY && export OPENROUTER_AUTH="Bearer $KEY"
+```
+
+Then join. `--header-env` takes the name of the header and the name of the variable:
+
+```bash
+gambi participant join \
+  --hub http://192.168.1.10:3000 \
+  --room ABC123 \
+  --participant-id bibi \
+  --nickname Bibi \
+  --endpoint https://openrouter.ai/api \
+  --model google/gemma-4-26b-a4b-it:free \
+  --header-env Authorization=OPENROUTER_AUTH \
+  --no-specs
+```
+
+Free models on OpenRouter change often. [Its model list](https://openrouter.ai/models) shows the current ones.
+
+| Service | `--endpoint` |
+| --- | --- |
+| OpenRouter | `https://openrouter.ai/api` |
+| Groq | `https://api.groq.com/openai` |
+| Fireworks | `https://api.fireworks.ai/inference` |
+| OpenAI | `https://api.openai.com` |
+| Mistral | `https://api.mistral.ai` |
+
+Another service works if it accepts requests at `<endpoint>/v1/chat/completions` or `<endpoint>/v1/responses` and lists its models at `<endpoint>/v1/models`.
+
+Always [check that it answers](#3-check-that-it-answers) after joining. OpenRouter lists its models to anyone, so a wrong key only shows up on the first request. Other services refuse the list, and the command says that no provider answered.
+
+## What the group can see
+
+**Goes to the hub**
+
+- Your ID, your nickname, the model name, and the address in `--endpoint`.
+- Whether you are free, busy, or offline.
+- Questions sent to you and the answers your model gives. They cross the network without encryption.
+- Your CPU, GPU, and memory, unless you pass `--no-specs`.
+
+**Stays on your computer**
+
+- The model, and the keys you pass with `--header-env` or `--header`.
+- Everything else. Apps can only send questions to the model you shared.
+
+With a cloud model, the questions also go to that service.
+
+## Good to know
+
+- **One request at a time.** While your model is answering, new requests go to someone else or fail.
+- **Short drops fix themselves.** If the network fails, the command reconnects with the same ID. After 60 seconds away you disappear from the room until it gets back.
+- **If the hub restarts, its rooms are gone.** The command ends with `RoomNotFound`. Ask for the new code and join again.
+- **To share two models,** run the command twice with different IDs.
+- **To check without joining,** add `--dry-run`. It tests the server and the model name and shows what would be sent. In scripts, also add `--no-interactive`.
+
+## Next
+
+- [Share your coding agent](/guides/bring-your-harness/) if you use Claude Code, Codex, or OpenCode.
+- [Common issues](/troubleshooting/common-issues/) goes from an error message to its fix.
+- [`gambi participant join`](/reference/cli/#gambi-participant-join) has every option.

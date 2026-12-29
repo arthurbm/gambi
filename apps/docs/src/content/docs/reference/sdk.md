@@ -1,9 +1,13 @@
 ---
 title: SDK reference
-description: Reference for the Gambi SDK provider, management client, hosting entries, and discovery helpers.
+description: Every function, option, event, and error of gambi-sdk for TypeScript and JavaScript. Read it when you know the task and need the exact signature.
 ---
 
-The Gambi SDK (`gambi-sdk`) has four entries. Each one is a separate file, so importing one never loads another:
+This page is for people and agents writing TypeScript or JavaScript with `gambi-sdk`. For a working program to start from, use [Call models](/guides/call-models/) or [Work with agents](/guides/work-with-agents/). For another language, use the [HTTP API](/reference/api/).
+
+Most apps need two functions: `createGambi()` asks models through the AI SDK, and `createClient()` manages rooms and works with coding agents, which the API calls **harnesses**. The rest is for hosting a hub or a participant inside your program and for finding hubs on the network.
+
+The package has four entries. Each one is a separate file, so importing one never loads another:
 
 | Entry | Exports | Runs on |
 | --- | --- | --- |
@@ -129,7 +133,7 @@ Return management-plane participant summaries for the room. Rejects with a `Clie
 
 ### `gambi.baseURL`
 
-Return the room-scoped OpenAI-compatible base URL.
+Return the room-scoped OpenAI-compatible base URL. A client you point at it needs its own placeholder key, such as `apiKey: "gambi"`: [never send a real one](/guides/call-models/#keep-your-real-key-out).
 
 ## `createClient(options)`
 
@@ -295,7 +299,7 @@ Every client attached to a participant reads every event of that participant, in
 
 Attach events: `harness.connected`, `harness.disconnected`, `harness.message`, `harness.session`, `harness.artifact`, `harness.dropped`, `harness.detached`. See [Harness attach](/reference/api/#harness-attach) for their fields. Nothing is replayed for a client that attaches late, and a client that reads too slowly gets `harness.dropped` with the number of events it lost. The hub treats the ACP `message` object as opaque.
 
-Harness participants do not appear in model routing and cannot receive `createGambi()` inference calls. See [Bring your harness](/guides/bring-your-harness/) for the participant setup.
+Harness participants do not appear in model routing and cannot receive `createGambi()` inference calls. See [Work with agents](/guides/work-with-agents/) for a complete program and [Share a coding agent](/guides/bring-your-harness/) for the other side.
 
 ## `createHub(options)` (`gambi-sdk/hub`, Bun only)
 
@@ -407,7 +411,7 @@ The session creates its own runtime ID and names it when asking the hub to remov
 
 The SDK installs no signal handlers. To leave on Ctrl+C, call `leave()` from your own handler.
 
-For a walkthrough, see [Custom participant runtime](/guides/custom-participant/).
+For a walkthrough, see [Custom participant](/guides/custom-participant/).
 
 ## `createHarnessParticipantSession(options)` (`gambi-sdk/participant`, Bun only)
 
@@ -543,7 +547,7 @@ Common options (`DiscoveryOptions`):
 | Option | Type | Description |
 | --- | --- | --- |
 | `hubUrl` | `string` | a hub to query in addition to the ones mDNS finds (default `http://localhost:3000`) |
-| `timeoutMs` | `number` | how long to wait for mDNS responses |
+| `timeoutMs` | `number` | how long to wait for mDNS responses (default `1500`) |
 | `fetchFn` | `typeof fetch` | custom fetch (tests, proxies) |
 | `browseServices` | `BrowseServicesLike` | custom mDNS browser |
 
