@@ -35,7 +35,7 @@ Para um app que já existe. Abra o projeto no agente primeiro. Ele propõe a men
 
 Leia isto antes de agir por alguém.
 
-- **Use saída estruturada.** `--format json` entrega um documento JSON, e `--format ndjson` entrega uma linha por evento em `participant join` e `events watch`. Fora de um terminal, JSON já é o padrão. Erros vão para o stderr como `{"error": {"name", "message", "hint", "exitCode"}}`.
+- **Use saída estruturada.** Com `--format json`, um comando que termina entrega um documento JSON, e um que fica rodando (`hub serve`, `participant join`, `events watch`) entrega uma linha JSON por evento. Fora de um terminal, JSON já é o padrão. Erros vão para o stderr como `{"error": {"name", "message", "hint", "exitCode"}}`.
 - **Nunca fique esperando uma pergunta.** Acrescente `--no-interactive`. Um valor que falta vira um erro que diz qual é.
 - **Confira antes de agir.** `hub serve` e `participant join` aceitam `--dry-run`. Em `participant join`, ele confere o modelo ou o login do agente e mostra o que seria registrado.
 - **Conte com comandos que ficam rodando.** `hub serve`, `participant join` e `events watch` rodam até o Ctrl+C. Inicie em segundo plano e leia a saída.

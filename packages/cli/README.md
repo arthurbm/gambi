@@ -45,9 +45,10 @@ gambi participant join --hub http://192.168.1.10:3000 --room ABC123 \
   --participant-id bibi --model qwen3:8b --no-specs
 ```
 
-Or a coding agent, in a new, empty folder. Gambi sends copies of the files in that folder to the hub.
+Or a coding agent, in a new, empty folder. Gambi sends copies of the files in that folder to the hub, including any that were already there, such as a `.env`. Apps in the room can approve what the agent asks to do on your computer.
 
 ```bash
+mkdir gambi-workshop &&
 gambi participant join --hub http://192.168.1.10:3000 --room ABC123 \
   --participant-id arthur --harness codex --workspace ./gambi-workshop --no-specs
 ```

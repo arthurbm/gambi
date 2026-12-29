@@ -56,7 +56,7 @@ irm https://gambi.sh/install.ps1 | iex
 
 Or with a package manager: `npm install -g gambi` or `bun add -g gambi`. Check it with `gambi --version`.
 
-Everyone who connects needs the same minor version as the hub: any `0.8.x` works with any other `0.8.x`. [Installation](https://gambi.sh/start/installation/) covers updating and uninstalling.
+Everyone who connects needs the same minor version as the hub, which means the same first two numbers: any `0.8.x` works with any other `0.8.x`. [Installation](https://gambi.sh/start/installation/) covers updating and uninstalling.
 
 ## First request, on one computer
 
@@ -101,10 +101,12 @@ To let other people in, start the hub without `--host`. They add `--hub http://1
 
 ## Bring a coding agent
 
-Claude Code, Codex, and OpenCode can join a room with the login already on your computer. Codex and Claude Code need a small adapter, and Gambi names the command to install it. Give the agent a new, empty folder:
+Claude Code, Codex, and OpenCode can join a room with the login already on your computer. Codex and Claude Code need a small adapter, and Gambi names the command to install it. Give the agent a new, empty folder.
+
+When a file in the folder changes, Gambi sends a copy of the whole folder to the hub, including files that were there before, such as a `.env`. The folder does not lock the agent in, and apps in the room can approve what it asks to do on your computer.
 
 ```bash
-mkdir gambi-workshop
+mkdir gambi-workshop &&
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
@@ -114,13 +116,13 @@ gambi participant join \
   --no-specs
 ```
 
-Gambi starts a new agent process. Conversations you had open stay out of the room. When a file in the folder changes, Gambi sends a copy of the whole folder to the hub, including files that were there before. The folder does not lock the agent in: it can use whatever its own permissions allow.
+Gambi starts a new agent process. Conversations you had open stay out of the room.
 
 [Share a coding agent](https://gambi.sh/guides/bring-your-harness/) has the setup for each one and the terms that apply to Claude Code.
 
 ## Build an app
 
-**Ask models** with the OpenAI client you already use, pointed at `http://192.168.1.10:3000/rooms/ABC123/v1`, or with the SDK and the Vercel AI SDK:
+**Ask models** with the OpenAI library you already use, or with the SDK and the Vercel AI SDK. For the OpenAI library, create a separate client with the base URL `http://192.168.1.10:3000/rooms/ABC123/v1` and `apiKey: "gambi"`, or any placeholder. Always set the placeholder: without it the library sends the real key from your environment to the hub, unencrypted.
 
 ```bash
 npm install gambi-sdk ai

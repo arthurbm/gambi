@@ -363,7 +363,7 @@ Nothing is replayed for a client that attaches late. Each artifact is the whole 
 
 ## Inference API
 
-The inference API is room-scoped and OpenAI-compatible.
+The inference API is room-scoped and OpenAI-compatible. It needs no API key and ignores the one a client sends, so give the client a placeholder such as `gambi`, never a real key.
 
 Base URL:
 

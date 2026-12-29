@@ -35,7 +35,7 @@ For an app that already exists. Open the project in your agent first. It propose
 
 Read this before you act for someone.
 
-- **Use structured output.** `--format json` gives one JSON document, and `--format ndjson` gives one line per event for `participant join` and `events watch`. Outside a terminal, JSON is already the default. Errors go to stderr as `{"error": {"name", "message", "hint", "exitCode"}}`.
+- **Use structured output.** With `--format json`, a command that finishes gives one JSON document, and one that keeps running (`hub serve`, `participant join`, `events watch`) gives one JSON line per event. Outside a terminal, JSON is already the default. Errors go to stderr as `{"error": {"name", "message", "hint", "exitCode"}}`.
 - **Never wait on a prompt.** Add `--no-interactive`. A missing value then fails and names what is missing.
 - **Check before you act.** `hub serve` and `participant join` accept `--dry-run`. For `participant join`, it checks the model or the agent's login and prints what would be registered.
 - **Expect long-running commands.** `hub serve`, `participant join`, and `events watch` run until Ctrl+C. Start them in the background and read their output.

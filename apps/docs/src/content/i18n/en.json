@@ -106,7 +106,7 @@
   "landing.connect.model.ask": "Suggest a short name for an AI meetup.",
   "landing.connect.agent.text": "He uses his own login and picks an empty folder for the agent to work in.",
   "landing.connect.agent.ask": "Write the invitation in invite.md.",
-  "landing.connect.tech": "Models answer through an OpenAI-compatible API, so the client you already use works. Agents work in sessions, through the Gambi SDK.",
+  "landing.connect.tech": "Models answer through an OpenAI-compatible API, so the library you already use works, with a placeholder key. Agents work in sessions, through the Gambi SDK.",
   "landing.hero.role": "Gambi is the power strip.",
   "landing.hero.roleText": "It takes your app’s requests to each AI and brings the answers back. The app and the rules are yours.",
   "landing.app.kept": "{{name}} left. The app keeps the answer.",

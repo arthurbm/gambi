@@ -8,8 +8,10 @@ Esta página é para quem acabou de receber um erro, seja pessoa ou agente. Proc
 | Onde falhou | Onde está o nome |
 | --- | --- |
 | Um comando `gambi` | No stderr: `Error (Name): message`, quase sempre com um `Hint:`. Com `--format json`, em `error.name` |
-| Uma requisição HTTP ou o cliente da OpenAI | Em `error.code`, no corpo JSON |
-| O SDK | Em `error.code`, no erro que ele lança |
+| Uma requisição HTTP a um modelo | Em `error.code`, no corpo JSON |
+| O SDK da OpenAI | Em `error.code`, no erro que ele lança. O status HTTP está em `error.status` (`status_code` em Python) |
+| O AI SDK, com `createGambi()` | No texto JSON de `error.responseBody`, com o status em `error.statusCode` (`AI_APICallError`). Depois de novas tentativas, `AI_RetryError` traz os dois em `error.lastError` |
+| `createClient()` | Em `error.code`, no `ClientError` que ele lança |
 
 O código de saída de um comando `gambi` diz o que fazer em seguida:
 
@@ -147,6 +149,8 @@ Código de saída `3`. Falta neste computador o agente, o adaptador ou o login d
 | `OpenCode is not installed` | Veja [opencode.ai/docs](https://opencode.ai/docs) |
 | `OpenCode has no detected credentials` | `opencode auth login` |
 
+`Warning: Gambi could not confirm OpenCode credentials` não impede a entrada. Se o agente falhar depois, rode `opencode auth login` e entre de novo.
+
 Para conferir sem entrar na sala:
 
 ```bash wrap
@@ -241,9 +245,13 @@ HTTP `502`. A conexão caiu durante a resposta. Envie o pedido de novo quando o 
 
 HTTP `504`. Nada chegou por 5 minutos. Um modelo grande pode ainda estar carregando. Envie antes um pedido curto a ele no próprio computador e tente de novo.
 
-### `responses_not_supported` e `request_not_translatable`
+### `responses_not_supported`
 
-HTTP `501` e `400`. O servidor de modelos não tem a Responses API, ou o pedido usa uma parte dela que não existe no Chat Completions, como `previous_response_id`. Envie a conversa inteira em cada pedido, ou chame `/chat/completions`.
+HTTP `501`. O servidor de modelos não tem nem a Responses API nem o Chat Completions, então o Gambi não consegue usá-lo neste pedido. No computador daquela pessoa, confira se `--endpoint` aponta para um servidor com API compatível com a da OpenAI e entre de novo.
+
+### `request_not_translatable`
+
+HTTP `400`. O servidor de modelos só tem o Chat Completions, e o pedido usa uma parte da Responses API que não existe nele, como `previous_response_id`. A mensagem diz qual é o campo. Envie a conversa inteira em cada pedido, ou chame `/chat/completions`.
 
 ### `consumer_too_slow`
 
@@ -286,7 +294,7 @@ Ele pode estar pedindo permissão. Agentes enviam uma mensagem `session/request_
 Olhe o terminal de quem compartilha o agente. Cada cópia gera uma linha como `Sent artifact v2 (3 files, watch).`
 
 - **Nenhuma linha:** o agente escreveu fora da pasta compartilhada, ou a pasta ainda não ficou parada por um segundo.
-- **`Sent no artifact (tooLarge, watch).`** Em JSON, `artifact_skipped`. A pasta tem mais de 8 MiB, e o Gambi nunca envia só uma parte. Tire os arquivos grandes de lá.
+- **`Sent no artifact (tooLarge, watch).`** Em JSON, `artifact_skipped`. A cópia tem mais de 8 MiB, e o Gambi nunca envia só uma parte. Arquivos binários contam cerca de um terço a mais que o tamanho no disco, porque viajam em base64. Tire os arquivos grandes de lá.
 - **A linha aparece, e o app não recebeu nada:** o app se conectou depois. Conecte-se antes de enviar a tarefa.
 - **O app filtra os arquivos pelo próprio `sessionId`:** o `harness.artifact` traz o ID da sessão que o Gambi abriu quando o agente iniciou. Não filtre arquivos por sessão.
 - **Falta um arquivo:** `.git`, `node_modules`, `.gambi.json` e links simbólicos nunca são enviados.

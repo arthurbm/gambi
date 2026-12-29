@@ -38,7 +38,7 @@ Agentes de código como o Codex usam o mesmo túnel. As mensagens deles e as có
 
 - **Tudo depende de um computador.** Se o hub para, ninguém fica acessível, e as salas dele somem. Crie uma nova sala e entre outra vez.
 - **O hub vê o tráfego.** Prompts, respostas e cópias de arquivos passam por ele em HTTP comum. Ele também não tem login, então use só em uma rede em que você confia.
-- **Uma queda perde o pedido em andamento.** Seu app recebe o erro `participant_disconnected` e pode pedir de novo.
+- **Se a conexão cair, o pedido em andamento falha.** Seu app recebe o erro `participant_disconnected` e pode pedir de novo.
 - **As versões precisam bater.** O hub e todos que se conectam a ele precisam da [mesma minor](/pt-br/start/installation/#use-a-mesma-versão-do-hub).
 
 ## O que a rede precisa permitir

@@ -133,7 +133,7 @@ Return management-plane participant summaries for the room. Rejects with a `Clie
 
 ### `gambi.baseURL`
 
-Return the room-scoped OpenAI-compatible base URL.
+Return the room-scoped OpenAI-compatible base URL. A client you point at it needs its own placeholder key, such as `apiKey: "gambi"`: [never send a real one](/guides/call-models/#keep-your-real-key-out).
 
 ## `createClient(options)`
 

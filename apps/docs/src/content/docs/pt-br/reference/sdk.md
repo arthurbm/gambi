@@ -133,7 +133,7 @@ Retorna os resumos de participante do plano de gerenciamento (management plane) 
 
 ### `gambi.baseURL`
 
-Retorna a URL base compatível com OpenAI, escopada pela sala.
+Retorna a URL base compatível com OpenAI, escopada pela sala. Um cliente apontado para ela precisa de uma chave fictícia própria, como `apiKey: "gambi"`: [nunca envie uma de verdade](/pt-br/guides/call-models/#não-envie-sua-chave-de-verdade).
 
 ## `createClient(options)`
 

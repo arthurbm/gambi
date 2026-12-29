@@ -5,7 +5,7 @@ description: Send requests from your app to models people share in a Gambi room,
 
 This page is for someone writing an app that asks models for answers. At the end, your code sends a question to a model on another person's computer and prints what comes back.
 
-A room speaks the OpenAI API. If your code already uses it, change the address and the model name, and keep the rest.
+A room speaks the OpenAI API. If your code already uses it, create a second client with the hub's address and a placeholder key, change the model name, and keep the rest.
 
 To give work to Claude Code, Codex, or OpenCode, read [Work with agents](/guides/work-with-agents/). Agents do not answer the requests on this page.
 
@@ -15,12 +15,18 @@ To give work to Claude Code, Codex, or OpenCode, read [Work with agents](/guides
 - At least one [model shared](/guides/share-a-model/) in the room. In the examples, Bibi shares `qwen3:8b` with the ID `bibi`.
 - Your code must reach the hub over the network. An app hosted elsewhere cannot, and the hub must not be opened to the internet for it.
 
+## Keep your real key out
+
+:::caution[Create a separate client for Gambi]
+An OpenAI client sends its API key with every request, and it reads `OPENAI_API_KEY` by itself. If you point an existing client at the hub, your real key crosses the network unencrypted and reaches the hub. Create a client only for Gambi, with `apiKey: "gambi"` or any other placeholder. Always write the placeholder: without it, the library picks up the real key from the environment. Never reuse a client that holds one.
+:::
+
 ## What to configure
 
 | Setting | Value |
 | --- | --- |
 | Base URL | `http://192.168.1.10:3000/rooms/ABC123/v1` |
-| API key | Any text. The hub ignores it, but most libraries require one |
+| API key | `gambi`, or any placeholder. The hub ignores it, but most libraries require one. Never a real key |
 | Model | Who should answer: `*`, a model name, or a participant ID such as `bibi` |
 
 If your code runs on the same computer as the hub, `http://localhost:3000` also works.
@@ -69,7 +75,7 @@ const { text } = await generateText({
 console.log(text);
 ```
 
-`streamText` works too.
+`streamText` works too. `createGambi()` sends no key. If you use `createOpenAICompatible()` or `createOpenAI()` instead, pass `apiKey: "gambi"`.
 
 ### OpenAI SDK
 
@@ -82,7 +88,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://192.168.1.10:3000/rooms/ABC123/v1",
-  apiKey: "not-needed",
+  apiKey: "gambi",
 });
 
 const response = await client.responses.create({
@@ -104,7 +110,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://192.168.1.10:3000/rooms/ABC123/v1",
-    api_key="not-needed",
+    api_key="gambi",
 )
 
 response = client.responses.create(
@@ -180,7 +186,7 @@ People also leave in the middle of an answer. Treat a failed request as normal a
 
 ## Open WebUI and other tools
 
-A tool that accepts a custom OpenAI address works without code. In Open WebUI, add an OpenAI connection in the admin settings, with the base URL from [What to configure](#what-to-configure) and any text as the key. Participant IDs show up as the list of models.
+A tool that accepts a custom OpenAI address works without code. In Open WebUI, add an OpenAI connection in the admin settings, with the base URL from [What to configure](#what-to-configure) and `gambi` as the key. Do not reuse a connection that has a real key. Participant IDs show up as the list of models.
 
 If the tool runs in Docker, `localhost` is the container. Use the network address of the hub.
 

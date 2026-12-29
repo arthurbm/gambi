@@ -28,10 +28,10 @@ const rulesPt = `Regras:
 - Para qualquer outra página, comece pelo índice em ${SITE}/llms.txt.`;
 
 const shareEn = `   - A model: look for an OpenAI-compatible server already running (Ollama on localhost:11434, LM Studio on localhost:1234, vLLM on localhost:8000), list its models, and join with \`gambi participant join --hub <hub-url> --room <code> --participant-id <id> --model <exact-name> --endpoint <url> --no-specs\`. Details: ${SITE}/guides/share-a-model.md
-   - A coding agent (Claude Code, Codex, or OpenCode): agree with me on a new, empty folder, check that the tool is installed and logged in, and join with \`gambi participant join --hub <hub-url> --room <code> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <folder> --no-specs\`. Gambi sends copies of the files in that folder to the hub. Details: ${SITE}/guides/bring-your-harness.md`;
+   - A coding agent (Claude Code, Codex, or OpenCode): agree with me on a new, empty folder, check that the tool is installed and logged in, and join with \`mkdir <folder> && gambi participant join --hub <hub-url> --room <code> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <folder> --no-specs\`. If the folder already exists, stop and ask me. Gambi sends copies of the files in that folder to the hub. Apps in the room can approve what the agent asks to do, on its owner's computer and outside that folder too, so tell the owner before joining. Details: ${SITE}/guides/bring-your-harness.md`;
 
 const sharePt = `   - Um modelo: procure um servidor compatível com a API da OpenAI já rodando (Ollama em localhost:11434, LM Studio em localhost:1234, vLLM em localhost:8000), liste os modelos dele e entre com \`gambi participant join --hub <url-do-hub> --room <código> --participant-id <id> --model <nome-exato> --endpoint <url> --no-specs\`. Detalhes: ${SITE}/pt-br/guides/share-a-model.md
-   - Um agente de código (Claude Code, Codex ou OpenCode): combine comigo uma pasta nova e vazia, confira se a ferramenta está instalada e logada e entre com \`gambi participant join --hub <url-do-hub> --room <código> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <pasta> --no-specs\`. O Gambi envia ao hub cópias dos arquivos dessa pasta. Detalhes: ${SITE}/pt-br/guides/bring-your-harness.md`;
+   - Um agente de código (Claude Code, Codex ou OpenCode): combine comigo uma pasta nova e vazia, confira se a ferramenta está instalada e logada e entre com \`mkdir <pasta> && gambi participant join --hub <url-do-hub> --room <código> --participant-id <id> --harness <claude-code|codex|opencode> --workspace <pasta> --no-specs\`. Se a pasta já existir, pare e me pergunte. O Gambi envia ao hub cópias dos arquivos dessa pasta. Os apps da sala podem aprovar o que o agente pede para fazer, no computador do dono e também fora dessa pasta, então avise o dono antes de entrar. Detalhes: ${SITE}/pt-br/guides/bring-your-harness.md`;
 
 const setupEn = `Help me set up Gambi on this machine and get one real answer through it. Gambi is a small hub on a trusted local network: people connect the AI models and coding agents on their own computers, and an app sends requests to them through the hub.
 
@@ -50,7 +50,7 @@ Then go one step at a time:
 ${shareEn}
 5. Prove it works:
    - A model: \`curl <hub-url>/rooms/<code>/v1/models\` lists it. Then \`curl -X POST <hub-url>/rooms/<code>/v1/responses -H "Content-Type: application/json" -d '{"model":"<id>","input":"Say hello in one sentence."}'\`. Show me the answer.
-   - A coding agent: run the program in ${SITE}/guides/work-with-agents.md with one harmless request, and show me what came back. Report a timeout instead of assuming it worked.
+   - A coding agent: run the program in ${SITE}/guides/work-with-agents.md with one harmless request, and show me what came back. It asks at the terminal before the agent uses a tool and refuses when nobody can answer, so tell me where to answer. Report a timeout instead of assuming it worked.
 6. If other people will connect, write the message I should send them: the hub URL, the room code, and the link ${SITE}/start/with-your-agent/#join-someones-room
 
 ${rulesEn}`;
@@ -72,7 +72,7 @@ Depois siga um passo de cada vez:
 ${sharePt}
 5. Prove que funciona:
    - Um modelo: \`curl <url-do-hub>/rooms/<código>/v1/models\` mostra que ele está lá. Depois, \`curl -X POST <url-do-hub>/rooms/<código>/v1/responses -H "Content-Type: application/json" -d '{"model":"<id>","input":"Diga olá em uma frase."}'\`. Mostre a resposta.
-   - Um agente de código: rode o programa de ${SITE}/pt-br/guides/work-with-agents.md com um pedido inofensivo e mostre o que voltou. Se o tempo acabar, diga isso em vez de supor que funcionou.
+   - Um agente de código: rode o programa de ${SITE}/pt-br/guides/work-with-agents.md com um pedido inofensivo e mostre o que voltou. Ele pergunta no terminal antes de o agente usar uma ferramenta e recusa quando ninguém responde, então me diga onde responder. Se o tempo acabar, diga isso em vez de supor que funcionou.
 6. Se outras pessoas forem se conectar, escreva a mensagem que devo enviar a elas: a URL do hub, o código da sala e o link ${SITE}/pt-br/start/with-your-agent/#entre-na-sala-de-alguém
 
 ${rulesPt}`;
@@ -125,7 +125,7 @@ Then:
 
 1. Read this project and tell me in a few lines what it does and where an answer from someone else's AI would be useful. Ask me which idea to follow.
 2. Ask for the hub URL and the room code, and keep them in this project's configuration, not in the code. If I have no room yet, set one up first with the instructions at ${SITE}/start/with-your-agent.md.
-3. Propose the smallest change. If the project already uses the OpenAI SDK or the AI SDK, point that client at \`<hub-url>/rooms/<code>/v1\` or use \`createGambi()\` instead of adding a layer. Wait for my OK before editing.
+3. Propose the smallest change. If the project already uses the OpenAI SDK or the AI SDK, create a separate client for \`<hub-url>/rooms/<code>/v1\` with \`apiKey: "gambi"\` (any placeholder), or use \`createGambi()\`, instead of adding a layer. Always set the placeholder yourself: without it the library picks up a real key from the environment and sends it to the hub over HTTP. Never reuse a client that holds a real key. Wait for my OK before editing.
 4. Handle the cases Gambi leaves to the app: nobody connected, the person is busy, the request takes too long. Show a clear message to the user in each one.
 5. Send one small request with sample data from the project itself, show me the real answer or file, and run the project's tests. If nobody is connected, say so and tell me how to test later.
 6. List the files you changed.
@@ -144,7 +144,7 @@ Depois:
 
 1. Leia este projeto e me diga em poucas linhas o que ele faz e onde a resposta da IA de outra pessoa seria útil. Pergunte qual ideia seguir.
 2. Peça a URL do hub e o código da sala e guarde os dois na configuração deste projeto, fora do código. Se eu ainda não tiver uma sala, configure uma primeiro com as instruções de ${SITE}/pt-br/start/with-your-agent.md.
-3. Proponha a menor mudança possível. Se o projeto já usa o SDK da OpenAI ou o AI SDK, aponte esse cliente para \`<url-do-hub>/rooms/<código>/v1\` ou use \`createGambi()\`, sem criar outra camada. Espere meu OK antes de editar.
+3. Proponha a menor mudança possível. Se o projeto já usa o SDK da OpenAI ou o AI SDK, crie um cliente separado para \`<url-do-hub>/rooms/<código>/v1\` com \`apiKey: "gambi"\` (qualquer chave fictícia) ou use \`createGambi()\`, sem criar outra camada. Sempre defina a chave fictícia: sem ela, a biblioteca pega uma chave de verdade do ambiente e a envia ao hub por HTTP. Nunca reaproveite um cliente que tenha uma chave de verdade. Espere meu OK antes de editar.
 4. Trate os casos que o Gambi deixa para o app: ninguém conectado, a pessoa ocupada, o pedido demorando demais. Mostre uma mensagem clara a quem usa o app em cada um.
 5. Envie um pedido pequeno com dados de exemplo a partir do próprio projeto, me mostre a resposta ou o arquivo de verdade e rode os testes do projeto. Se ninguém estiver conectado, diga isso e como testar depois.
 6. Liste os arquivos que você mudou.

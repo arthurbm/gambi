@@ -61,9 +61,13 @@ curl -X POST http://127.0.0.1:3000/rooms/ABC123/v1/responses \
 
 The answer comes back as JSON in the format of the OpenAI Responses API. The text is in `output[].content[].text`. The model ran on your computer, and the request went through the hub.
 
-That is all of Gambi's part. The same request works from any OpenAI client: see [Call models](/guides/call-models/).
+That is all of Gambi's part. The same request works from an OpenAI client created for Gambi, with a placeholder key: see [Call models](/guides/call-models/).
 
 ## Let other people connect
+
+:::caution[Only on a network you trust]
+Anyone who can reach the hub can create rooms and send requests to any room. A room password only protects joining. Never open the hub to the internet.
+:::
 
 1. Stop the hub with Ctrl+C and start it again without `--host`, so other computers can reach it:
 
@@ -71,17 +75,13 @@ That is all of Gambi's part. The same request works from any OpenAI client: see 
    gambi hub serve
    ```
 
-   Rooms live in the hub's memory, so create the room again. The new room has a new code.
+   Rooms live in the hub's memory, so yours is gone. Repeat steps 2 and 3 with the new code.
 
-2. Find this computer's address on the network, such as `192.168.1.10`. The hub is at `http://192.168.1.10:3000`.
+2. Find this computer's address on the network, such as `192.168.1.10`. Run `hostname -I` (Linux), `ipconfig getifaddr en0` (macOS), or `ipconfig` (Windows). The hub is at `http://192.168.1.10:3000`.
 
 3. Send people that address, the room code, and one of these pages: [Share a model](/guides/share-a-model/) or [Share a coding agent](/guides/bring-your-harness/). They add `--hub http://192.168.1.10:3000` to the join command.
 
-:::caution[Only on a network you trust]
-Anyone who can reach the hub can create rooms and send requests to any room. A room password only protects joining. Never open the hub to the internet.
-:::
-
-Everyone needs the same minor version of Gambi as the hub: any `0.8.x` works with any other `0.8.x`.
+Everyone needs the same minor version of Gambi as the hub, which means the same first two numbers: any `0.8.x` works with any other `0.8.x`.
 
 ## Next
 

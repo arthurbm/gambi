@@ -22,7 +22,7 @@ A **room** is a group your app can reach, and it has a short code. A **participa
 
 | Need | Use |
 | --- | --- |
-| Output a program can read | `--format json`, or `--format ndjson` for one line per result or event. Outside a terminal, `json` is already the default. |
+| Output a program can read | `--format json`: one document for a command that finishes, one line per event for one that keeps running. `--format ndjson` puts the document on one line too. Outside a terminal, `json` is already the default. |
 | Never stop at a question | `--no-interactive`, or `GAMBI_NO_INTERACTIVE=1`. A missing flag then exits with `2`. |
 | Check before acting | `--dry-run`, on `hub serve`, `room create`, `participant join`, and `self update`. |
 | Know what went wrong | The [exit code](#exit-codes) and `error.name` on stderr. Look the name up in [Common issues](/troubleshooting/common-issues/). |
@@ -236,7 +236,7 @@ Options:
 | `--header Name=Value` | header for the requests to the provider, such as `Authorization`; repeatable. A blank name or value is invalid usage |
 | `--header-env Name=VARIABLE` | header whose value is read from an environment variable; repeatable. A missing, empty, or blank variable is invalid usage |
 | `--harness <opencode\|claude-code\|codex\|fake>` | share a local ACP harness instead of a model endpoint |
-| `--workspace <folder>` | harness mode only: the folder the harness runs in |
+| `--workspace <folder>` | harness mode only: the folder the harness runs in. Use a new, empty one: its files are copied to the hub |
 | `--nickname`, `-n` | display name (default `<model>@<first six characters of the participant id>`) |
 | `--password`, `-p` | room password |
 | `--config <file\|->` | runtime config of the participant as JSON: a file, or `-` for stdin |

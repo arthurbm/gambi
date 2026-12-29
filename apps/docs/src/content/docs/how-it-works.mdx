@@ -91,7 +91,9 @@ You can also ask for a model by name, or for any model that is free. See [model 
 
 An agent can use tools and write files. The program that runs it, such as Codex or Claude Code, is called a **harness**.
 
-Arthur first [sets up Codex and its adapter](/guides/bring-your-harness/#codex), then joins with an empty folder.
+Arthur first [sets up Codex and its adapter](/guides/bring-your-harness/#codex), then joins with a new, empty folder.
+
+**Keep the folder empty and free of secrets.** When a file changes, Gambi sends a copy of the whole folder, including files that were there before. The folder is only where Codex starts working. It does not lock Codex inside, and apps in the room can approve what it asks to do on Arthur's computer.
 
 ```bash wrap frame="none"
 mkdir gambi-workshop &&
@@ -106,8 +108,6 @@ gambi participant join \
 ```
 
 Gambi starts a new Codex process with the login already on Arthur's computer. Conversations Arthur had open stay out of the room.
-
-**Keep the folder empty and free of secrets.** When a file changes, Gambi sends a copy of the whole folder, including files that were there before. The folder is only where Codex starts working. It does not lock Codex inside.
 
 ## 5. Your app gets a file back
 

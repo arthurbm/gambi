@@ -23,7 +23,7 @@ While you are connected, anyone who can reach the hub can give your agent tasks,
 ## Before you start
 
 - The address of the hub and the code of the room, from whoever runs it. The examples use `http://192.168.1.10:3000` and `ABC123`.
-- [Gambi installed](/start/installation/) on your computer, in the same minor version as the hub. Any `0.8.x` works with any other `0.8.x`.
+- [Gambi installed](/start/installation/) on your computer, in the same minor version as the hub, which means the same first two numbers. Any `0.8.x` works with any other `0.8.x`.
 - One of the three agents below, installed and logged in.
 
 ## Set up your agent <a id="install-and-authenticate-your-harness" />
@@ -58,9 +58,13 @@ codex login
 opencode auth login
 ```
 
-`opencode auth list` shows what is connected. OpenCode needs no adapter.
+`opencode auth list` shows what is connected. OpenCode needs no adapter. If Gambi cannot confirm the login, it shows a warning and joins anyway.
 
 ## Join the room
+
+:::caution[Apps can approve actions on your computer]
+Your agent runs here, with your permissions, and its folder does not confine it. When an app in the room approves what the agent asks to do, it happens on your computer.
+:::
 
 Here, Arthur shares Codex:
 
@@ -74,7 +78,7 @@ gambi participant join \
   --no-specs
 ```
 
-For the others, use `--harness claude-code` or `--harness opencode`. `--participant-id` is the name apps use to reach you, so it must be unique in the room. If the room has a password, add `--password`.
+For the others, use `--harness claude-code` or `--harness opencode`. `--participant-id` is the name apps use to reach you, so it must be unique in the room. If the room has a password, add `--password <password>`.
 
 It worked when the last lines say:
 
@@ -86,28 +90,29 @@ Tunnel connected. Press Ctrl+C to leave.
 
 Leave this terminal open. Gambi started a new process of your agent. Conversations you already had are not part of the room.
 
-To check everything without joining, add `--dry-run`. It confirms that the agent is installed and logged in, and shows the folder it would use.
+To check everything without joining, add `--dry-run`. It checks that the agent is installed and logged in, and shows the folder it would use.
 
 ## The folder your agent works in
 
 By default, Gambi creates an empty folder for you, the one in the `Started` line. If you join again with the same room and ID, it is used again with what is inside.
 
-To use another folder, pass `--workspace`:
+To choose the folder, pass `--workspace`. Use a new, empty one. One second after files stop changing, a copy of the whole folder goes to the hub, and connected apps can read it, including files that were already there. A `.env` file goes along. Only `.git`, `node_modules`, symbolic links, and Gambi's own `.gambi.json` stay out.
 
 ```bash
+mkdir gambi-workshop &&
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
   --participant-id arthur \
   --nickname Arthur \
   --harness codex \
-  --workspace ./meetup-site \
+  --workspace ./gambi-workshop \
   --no-specs
 ```
 
-Look inside it first. One second after files stop changing, a copy of the whole folder goes to the hub, and connected apps can read it. Only `.git`, `node_modules`, symbolic links, and Gambi's own `.gambi.json` stay out. A `.env` file goes along.
+If the folder already exists, `mkdir` fails and nothing is shared. To join again with the same folder, look inside it and leave out the `mkdir` line.
 
-If the folder has more than 8 MiB, no copy is sent and the terminal shows `Sent no artifact (tooLarge, …)`. Move large files out.
+If a copy has more than 8 MiB, it is not sent and the terminal shows `Sent no artifact (tooLarge, …)`. The limit counts the copy as it travels, where images and other binary files take about a third more space. Move large files out.
 
 Copies travel in one direction. The hub cannot write files on your computer. Only your agent does.
 

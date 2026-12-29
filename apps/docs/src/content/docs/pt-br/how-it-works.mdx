@@ -91,7 +91,9 @@ Você também pode pedir um modelo pelo nome, ou qualquer um que esteja livre. V
 
 Um agente usa ferramentas e escreve arquivos. O programa que o executa, como o Codex ou o Claude Code, se chama **harness**.
 
-O Arthur primeiro [configura o Codex e o adaptador](/pt-br/guides/bring-your-harness/#codex). Depois entra na sala com uma pasta vazia.
+O Arthur primeiro [configura o Codex e o adaptador](/pt-br/guides/bring-your-harness/#codex). Depois entra na sala com uma pasta nova e vazia.
+
+**Use uma pasta vazia e sem segredos.** Quando um arquivo muda, o Gambi manda uma cópia da pasta inteira, inclusive do que já estava lá. A pasta é só o lugar onde o Codex começa a trabalhar. Ela não prende o Codex ali dentro, e os apps da sala podem aprovar o que ele pede para fazer no computador do Arthur.
 
 ```bash wrap frame="none"
 mkdir gambi-workshop &&
@@ -106,8 +108,6 @@ gambi participant join \
 ```
 
 O Gambi inicia um novo processo do Codex com o login que já está no computador do Arthur. As conversas que ele tinha abertas ficam fora da sala.
-
-**Use uma pasta vazia e sem segredos.** Quando um arquivo muda, o Gambi manda uma cópia da pasta inteira, inclusive do que já estava lá. A pasta é só o lugar onde o Codex começa a trabalhar. Ela não prende o Codex ali dentro.
 
 ## 5. Seu app recebe um arquivo
 

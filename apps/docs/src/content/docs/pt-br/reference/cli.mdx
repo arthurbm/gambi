@@ -22,7 +22,7 @@ Uma **sala** (room) é um grupo que seu app consegue alcançar, e tem um código
 
 | Necessidade | Use |
 | --- | --- |
-| Uma saída que um programa consiga ler | `--format json`, ou `--format ndjson` para uma linha por resultado ou evento. Fora de um terminal, `json` já é o padrão. |
+| Uma saída que um programa consiga ler | `--format json`: um documento para um comando que termina, uma linha por evento para um que fica rodando. `--format ndjson` põe o documento em uma linha também. Fora de um terminal, `json` já é o padrão. |
 | Nunca parar em uma pergunta | `--no-interactive`, ou `GAMBI_NO_INTERACTIVE=1`. Uma flag que falta termina então com `2`. |
 | Conferir antes de agir | `--dry-run`, em `hub serve`, `room create`, `participant join` e `self update`. |
 | Saber o que deu errado | O [código de saída](#códigos-de-saída) e o `error.name` no stderr. Procure o nome em [Problemas comuns](/pt-br/troubleshooting/common-issues/). |
@@ -236,7 +236,7 @@ Opções:
 | `--header Name=Value` | header das requisições ao provedor, como `Authorization`; pode repetir. Um nome ou valor em branco é uso inválido |
 | `--header-env Name=VARIABLE` | header cujo valor é lido de uma variável de ambiente; pode repetir. Uma variável ausente, vazia ou em branco é uso inválido |
 | `--harness <opencode\|claude-code\|codex\|fake>` | compartilha um harness ACP local em vez de um endpoint de modelo |
-| `--workspace <folder>` | só no modo harness: a pasta em que o harness roda |
+| `--workspace <folder>` | só no modo harness: a pasta em que o harness roda. Use uma nova e vazia: os arquivos dela são copiados para o hub |
 | `--nickname`, `-n` | nome de exibição (padrão `<model>@<seis primeiros caracteres do ID do participante>`) |
 | `--password`, `-p` | senha da sala |
 | `--config <file\|->` | configuração de runtime do participante em JSON: um arquivo, ou `-` para stdin |

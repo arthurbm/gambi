@@ -5,7 +5,7 @@ description: Envie pedidos do seu app aos modelos de uma sala do Gambi com AI SD
 
 Esta página é para quem está escrevendo um app que pede respostas a modelos. No fim, seu código manda uma pergunta a um modelo no computador de outra pessoa e mostra o que voltou.
 
-Uma sala fala a API da OpenAI. Se seu código já usa essa API, mude o endereço e o nome do modelo e mantenha o resto.
+Uma sala fala a API da OpenAI. Se seu código já usa essa API, crie um segundo cliente com o endereço do hub e uma chave fictícia, mude o nome do modelo e mantenha o resto.
 
 Para passar trabalho ao Claude Code, Codex ou OpenCode, leia [Trabalhar com agentes](/pt-br/guides/work-with-agents/). Agentes não respondem aos pedidos desta página.
 
@@ -15,12 +15,18 @@ Para passar trabalho ao Claude Code, Codex ou OpenCode, leia [Trabalhar com agen
 - Pelo menos um [modelo compartilhado](/pt-br/guides/share-a-model/) na sala. Nos exemplos, a Bibi compartilha o `qwen3:8b` com o ID `bibi`.
 - Seu código precisa alcançar o hub pela rede. Um app hospedado em outro lugar não consegue, e o hub não deve ser aberto à internet por causa disso.
 
+## Não envie sua chave de verdade
+
+:::caution[Crie um cliente separado para o Gambi]
+Um cliente da OpenAI envia a chave de API em todo pedido e lê `OPENAI_API_KEY` sozinho. Se você apontar um cliente que já existe para o hub, sua chave de verdade passa pela rede sem criptografia e chega ao hub. Crie um cliente só para o Gambi, com `apiKey: "gambi"` ou outra chave fictícia. Sempre escreva a chave fictícia: sem ela, a biblioteca pega a chave de verdade do ambiente. Nunca reaproveite um cliente que tenha uma.
+:::
+
 ## O que configurar
 
 | Configuração | Valor |
 | --- | --- |
 | URL base | `http://192.168.1.10:3000/rooms/ABC123/v1` |
-| Chave de API | Qualquer texto. O hub ignora, mas a maioria das bibliotecas exige |
+| Chave de API | `gambi` ou outra chave fictícia. O hub ignora, mas a maioria das bibliotecas exige. Nunca uma de verdade |
 | Modelo | Quem deve responder: `*`, o nome de um modelo ou o ID de um participante, como `bibi` |
 
 Se seu código roda no mesmo computador que o hub, `http://localhost:3000` também funciona.
@@ -69,7 +75,7 @@ const { text } = await generateText({
 console.log(text);
 ```
 
-`streamText` também funciona.
+`streamText` também funciona. `createGambi()` não envia chave. Se você usar `createOpenAICompatible()` ou `createOpenAI()` no lugar, passe `apiKey: "gambi"`.
 
 ### SDK da OpenAI
 
@@ -82,7 +88,7 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   baseURL: "http://192.168.1.10:3000/rooms/ABC123/v1",
-  apiKey: "not-needed",
+  apiKey: "gambi",
 });
 
 const response = await client.responses.create({
@@ -104,7 +110,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://192.168.1.10:3000/rooms/ABC123/v1",
-    api_key="not-needed",
+    api_key="gambi",
 )
 
 response = client.responses.create(
@@ -155,8 +161,8 @@ Cada participante cuida de um pedido por vez. O erro diz o que aconteceu:
 | Status | `code` | Significado |
 | --- | --- | --- |
 | `404` | `model_not_found` | Ninguém livre corresponde ao pedido. Podem estar todos ocupados, ou o nome está errado |
-| `409` | `participant_busy` | A pessoa que você pediu está respondendo a outro pedido |
-| `503` | `participant_offline` | A pessoa que você pediu perdeu a conexão |
+| `409` | `participant_busy` | A pessoa que você escolheu está respondendo a outro pedido |
+| `503` | `participant_offline` | A pessoa que você escolheu perdeu a conexão |
 | `404` | `room_not_found` | O código da sala está errado, ou o hub reiniciou |
 
 O AI SDK e os SDKs da OpenAI tentam de novo sozinhos duas vezes em caso de `409` e `503`. Com `404` eles não insistem, então esperar por um modelo livre é tarefa do seu código:
@@ -180,7 +186,7 @@ As pessoas também saem no meio de uma resposta. Trate um pedido que falhou como
 
 ## Open WebUI e outras ferramentas
 
-Uma ferramenta que aceita um endereço próprio compatível com a OpenAI funciona sem código. No Open WebUI, adicione uma conexão OpenAI nas configurações de administrador, com a URL base de [O que configurar](#o-que-configurar) e qualquer texto como chave. Os IDs dos participantes aparecem como a lista de modelos.
+Uma ferramenta que aceita um endereço próprio compatível com a OpenAI funciona sem código. No Open WebUI, adicione uma conexão OpenAI nas configurações de administrador, com a URL base de [O que configurar](#o-que-configurar) e `gambi` como chave. Não reaproveite uma conexão que tenha uma chave de verdade. Os IDs dos participantes aparecem como a lista de modelos.
 
 Se a ferramenta roda no Docker, `localhost` é o próprio contêiner. Use o endereço do hub na rede.
 

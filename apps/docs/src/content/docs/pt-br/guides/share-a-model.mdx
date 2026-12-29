@@ -5,7 +5,7 @@ description: Conecte um modelo do Ollama, LM Studio, vLLM ou de uma conta na nuv
 
 Esta página é para quem recebeu o endereço de um hub e o código de uma sala e quer compartilhar um modelo. No fim, os apps dessa sala conseguem mandar perguntas ao seu modelo, e o seu computador devolve as respostas.
 
-Duas palavras que você vai precisar: o **hub** é o programa que repassa os pedidos e roda no computador de alguém da sua rede. A **sala** é um grupo dentro do hub, com um código curto.
+Dois termos que você precisa conhecer: o **hub** é o programa que repassa os pedidos e roda no computador de alguém da sua rede. A **sala** é um grupo dentro do hub, com um código curto.
 
 Os exemplos usam o hub `http://192.168.1.10:3000` e a sala `ABC123`. Troque pelos seus.
 
@@ -16,7 +16,7 @@ O hub não confere quem envia os pedidos. Enquanto você estiver conectado, qual
 ## Antes de começar
 
 - O endereço do hub e o código da sala, com quem cuida do hub.
-- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub, ou seja, com os mesmos dois primeiros números. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
 - Um modelo que você já consegue rodar. Os passos abaixo usam o [Ollama](https://ollama.com). Para outros casos, veja [Outros servidores locais](#outros-servidores-locais) ou [Modelos na nuvem](#modelos-na-nuvem).
 
 ## Compartilhe um modelo do Ollama
@@ -43,7 +43,7 @@ gambi participant join \
   --no-specs
 ```
 
-`--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. `--nickname` é o que as pessoas veem. Se a sala tiver senha, acrescente `--password`.
+`--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. `--nickname` é o que as pessoas veem. Se a sala tiver senha, acrescente `--password <password>`.
 
 Deu certo quando as últimas linhas dizem:
 
@@ -72,7 +72,7 @@ Aperte Ctrl+C no terminal em que você entrou. Ele mostra `Left room ABC123.`, e
 
 ## Outros servidores locais
 
-Qualquer servidor com uma API compatível com a da OpenAI funciona. O comando para entrar é o mesmo, com `--endpoint` apontando para o servidor no seu computador:
+Qualquer servidor com uma API compatível com a da OpenAI funciona. O comando para entrar é o mesmo, com `--endpoint` apontando para o servidor no seu computador. A porta dele é diferente da porta do hub: `--hub` leva a porta do hub (`3000`), e `--endpoint` leva a porta do servidor de modelos.
 
 | Servidor | `--endpoint` com a porta padrão |
 | --- | --- |

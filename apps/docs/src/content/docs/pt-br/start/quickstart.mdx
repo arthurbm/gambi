@@ -61,9 +61,13 @@ curl -X POST http://127.0.0.1:3000/rooms/ABC123/v1/responses \
 
 A resposta volta em JSON, no formato da Responses API da OpenAI. O texto está em `output[].content[].text`. O modelo rodou no seu computador, e o pedido passou pelo hub.
 
-O papel do Gambi é só esse. O mesmo pedido funciona em qualquer cliente da OpenAI: veja [Chamar modelos](/pt-br/guides/call-models/).
+O papel do Gambi é só esse. O mesmo pedido funciona em um cliente da OpenAI criado para o Gambi, com uma chave fictícia: veja [Chamar modelos](/pt-br/guides/call-models/).
 
 ## Chame outras pessoas
+
+:::caution[Só em uma rede em que você confia]
+Quem consegue alcançar o hub pode criar salas e enviar pedidos a qualquer sala. A senha de uma sala só protege a entrada. Nunca deixe o hub aberto à internet.
+:::
 
 1. Pare o hub com Ctrl+C e inicie de novo sem `--host`, para que outros computadores o alcancem:
 
@@ -71,17 +75,13 @@ O papel do Gambi é só esse. O mesmo pedido funciona em qualquer cliente da Ope
    gambi hub serve
    ```
 
-   As salas ficam na memória do hub, então crie a sala outra vez. A nova sala tem um código novo.
+   As salas ficam na memória do hub, então a sua sumiu. Repita os passos 2 e 3 com o código novo.
 
-2. Descubra o endereço deste computador na rede, como `192.168.1.10`. O hub fica em `http://192.168.1.10:3000`.
+2. Descubra o endereço deste computador na rede, como `192.168.1.10`. Rode `hostname -I` (Linux), `ipconfig getifaddr en0` (macOS) ou `ipconfig` (Windows). O hub fica em `http://192.168.1.10:3000`.
 
 3. Envie às pessoas esse endereço, o código da sala e uma destas páginas: [Compartilhar um modelo](/pt-br/guides/share-a-model/) ou [Compartilhar um agente](/pt-br/guides/bring-your-harness/). Elas acrescentam `--hub http://192.168.1.10:3000` ao comando de entrada.
 
-:::caution[Só em uma rede em que você confia]
-Quem consegue alcançar o hub pode criar salas e enviar pedidos a qualquer sala. A senha de uma sala só protege a entrada. Nunca deixe o hub aberto à internet.
-:::
-
-Todo mundo precisa da mesma versão minor do Gambi que o hub: qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+Todo mundo precisa da mesma versão minor do Gambi que o hub, ou seja, dos mesmos dois primeiros números: qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
 
 ## A seguir
 

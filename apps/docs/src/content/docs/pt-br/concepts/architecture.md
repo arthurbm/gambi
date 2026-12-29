@@ -16,7 +16,7 @@ Esta página descreve com precisão como o Gambi funciona, para quem escreve um 
 | Provedor | O servidor que roda o modelo: Ollama, LM Studio, vLLM, OpenRouter. | Em qualquer lugar que o runtime alcance |
 | Harness | Um programa que transforma um modelo em agente: Claude Code, Codex, OpenCode. | No mesmo computador do runtime |
 
-O hub tem duas APIs HTTP. A **API de gerenciamento**, em `/v1`, cria salas, registra participantes, transmite eventos e carrega as sessões de agentes. A **API de inferência**, em `/rooms/:code/v1`, fala o formato da OpenAI, então clientes que já existem conseguem chamar os modelos.
+O hub tem duas APIs HTTP. A **API de gerenciamento**, em `/v1`, cria salas, registra participantes, transmite eventos e carrega as sessões de agentes. A **API de inferência**, em `/rooms/:code/v1`, fala o formato da OpenAI, então clientes da OpenAI conseguem chamar os modelos. Dê a eles uma [chave fictícia](/pt-br/guides/call-models/#não-envie-sua-chave-de-verdade).
 
 ```mermaid title="Os clientes chamam o hub por HTTP. Os participantes abrem o túnel; o hub nunca inicia conexões."
 flowchart LR

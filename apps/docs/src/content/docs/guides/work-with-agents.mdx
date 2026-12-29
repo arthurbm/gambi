@@ -3,7 +3,7 @@ title: Work with agents
 description: Give a task to someone's Claude Code, Codex, or OpenCode from your app and read the text and files it produces. Has a complete Node program.
 ---
 
-This page is for someone writing an app that gives tasks to agents people share in a room. At the end, you have a program that sends a task to Arthur's Codex, answers when it asks for permission, and prints the text and the file it wrote.
+This page is for someone writing an app that gives tasks to agents people share in a room. At the end, you have a program that sends a task to Arthur's Codex, asks you when it wants permission, and prints the text and the file it wrote.
 
 An agent can take minutes and reports as it goes. Your app opens a **session**, which is one conversation with the agent, and listens to events.
 
@@ -28,6 +28,10 @@ gambi participant join \
 
 ## A complete program
 
+:::caution[Approving means acting on someone else's computer]
+The agent runs on its owner's computer, with its owner's permissions, and the shared folder does not confine it. When you approve an action, it happens on their machine. Allow only what they agreed to.
+:::
+
 ```bash
 npm install gambi-sdk
 ```
@@ -35,6 +39,7 @@ npm install gambi-sdk
 Save this as `agent.mjs`, change the address and the room, and run `node agent.mjs`:
 
 ```js
+import { createInterface } from "node:readline/promises";
 import { createClient } from "gambi-sdk";
 
 const client = createClient({ hubUrl: "http://192.168.1.10:3000" });
@@ -42,11 +47,25 @@ const { harness } = client;
 const room = "ABC123";
 const agent = "arthur";
 const sessionId = crypto.randomUUID(); // a new session, only for this program
-const task = "Write a short invitation to an AI meetup in invite.md.";
+const fileName = `invite-${sessionId.slice(0, 8)}.md`; // a new file in each run
+const task = `Write a short invitation to an AI meetup in ${fileName}.`;
 
-// Allow file edits, refuse every other tool. Change this to fit your app.
-function decide({ toolCall, options }) {
-  const kind = toolCall.kind === "edit" ? "allow_once" : "reject_once";
+// Show the action and ask the person at the terminal. Only "y" allows it.
+async function approve({ title, locations }) {
+  console.log(`${agent} asks: ${title ?? "unnamed action"}`);
+  for (const { path } of locations ?? []) console.log(`  ${path}`);
+  if (!process.stdin.isTTY) return false; // nobody to ask, so refuse
+
+  const terminal = createInterface(process.stdin, process.stdout);
+  const reply = await terminal
+    .question("Allow this once? y/N ", { signal: stop.signal })
+    .catch(() => ""); // out of time, so refuse
+  terminal.close();
+  return reply.trim().toLowerCase() === "y";
+}
+
+async function decide({ toolCall, options }) {
+  const kind = (await approve(toolCall)) ? "allow_once" : "reject_once";
   const option = options.find((o) => o.kind === kind);
   return option
     ? { outcome: "selected", optionId: option.optionId }
@@ -56,13 +75,16 @@ function decide({ toolCall, options }) {
 const stop = new AbortController(); // ends the loop below
 let timer = setTimeout(() => stop.abort(), 180_000); // give up after 3 minutes
 
+let opened = false;
 let sent = false;
 let answer; // how the turn ended
 let text = ""; // what the agent said
 let files = []; // the latest copy of the folder
 
-await harness.openSession(room, agent, sessionId);
 try {
+  await harness.openSession(room, agent, sessionId);
+  opened = true;
+
   const events = harness.attach(room, agent, { signal: stop.signal });
   for await (const event of events) {
     // Nothing is replayed, so send the task only after the stream is open.
@@ -99,7 +121,7 @@ try {
       await harness.send(room, agent, sessionId, {
         jsonrpc: "2.0",
         id: message.id,
-        result: { outcome: decide(message.params) },
+        result: { outcome: await decide(message.params) },
       });
     }
 
@@ -113,9 +135,13 @@ try {
   }
 } finally {
   clearTimeout(timer);
-  await harness
-    .closeSession(room, agent, sessionId)
-    .finally(() => client.close());
+  if (opened) {
+    // Report a failed close without hiding the first error.
+    await harness
+      .closeSession(room, agent, sessionId)
+      .catch((error) => console.error("Session not closed:", error.message));
+  }
+  await client.close();
 }
 
 if (!answer) throw new Error("The agent did not finish.");
@@ -123,20 +149,20 @@ if (answer.error) throw new Error(answer.error.message);
 
 console.log(answer.result.stopReason); // "end_turn" when it finished normally
 console.log(text);
-const invite = files.find((file) => file.path === "invite.md");
-console.log(invite?.content ?? "No invite.md arrived.");
+const invite = files.find((file) => file.path === fileName);
+console.log(invite?.content ?? `No ${fileName} arrived.`);
 ```
 
-With a real agent, the output looks like this:
+This is an example of the output with a real agent, written by hand. Yours will differ:
 
 ```text
 end_turn
-I wrote a short invitation in invite.md.
+I wrote a short invitation in invite-3f9a1c2e.md.
 # AI meetup
 ...
 ```
 
-With the test agent, the last line is `No invite.md arrived.`, because it always writes `fake-output.txt`.
+With the test agent, the last line is `No invite-….md arrived.`, because it always writes `fake-output.txt`. It never asks for permission.
 
 ## What the program does
 
@@ -144,7 +170,7 @@ With the test agent, the last line is `No invite.md arrived.`, because it always
 2. **Attaches** to the agent, which means listening to its events.
 3. **Sends the task** when `harness.connected` arrives.
 4. **Collects** the text, piece by piece, and the newest copy of the folder.
-5. **Answers permission requests.**
+5. **Answers permission requests** with what you type. Without a terminal, it refuses them all.
 6. **Notices the end of the turn**, when the reply to request `1` arrives. To continue the conversation, send another `session/prompt` in the same session with a new `id`.
 7. **Closes the session.** This also stops work in progress.
 
@@ -156,7 +182,7 @@ Before some actions, such as running a command, an agent may ask for permission.
 
 **Your app has to answer.** Gambi does not decide, does not show the question to the agent's owner, and has no time limit for it. Without an answer, the agent waits and the turn does not end.
 
-The `decide` function in the program allows file edits and refuses the rest. You can also show `toolCall.title` on the screen and let a person choose. Keep in mind that:
+The program shows `toolCall.title` and the paths, and lets the person at the terminal choose. The time to answer counts in its 3 minutes. In your app, ask on the screen. Keep in mind that:
 
 - You are deciding what happens on someone else's computer. Prefer `allow_once` to `allow_always`.
 - An edit can be outside the shared folder. `toolCall.locations`, when present, has the paths.

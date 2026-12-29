@@ -363,7 +363,7 @@ Nada é reenviado para um cliente que faz attach depois. Cada artefato é o work
 
 ## API de inferência
 
-A API de inferência é escopada por sala e compatível com OpenAI.
+A API de inferência é escopada por sala e compatível com OpenAI. Ela não precisa de chave de API e ignora a que um cliente envia, então dê ao cliente uma chave fictícia, como `gambi`, nunca uma de verdade.
 
 URL base:
 

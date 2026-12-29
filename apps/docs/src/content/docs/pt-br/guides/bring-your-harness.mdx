@@ -23,7 +23,7 @@ Enquanto você estiver conectado, qualquer pessoa que alcance o hub pode passar 
 ## Antes de começar
 
 - O endereço do hub e o código da sala, com quem cuida do hub. Os exemplos usam `http://192.168.1.10:3000` e `ABC123`.
-- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
+- O [Gambi instalado](/pt-br/start/installation/) no seu computador, na mesma versão minor do hub, ou seja, com os mesmos dois primeiros números. Qualquer `0.8.x` funciona com qualquer outra `0.8.x`.
 - Um dos três agentes abaixo, instalado e com login feito.
 
 ## Prepare seu agente <a id="instale-e-autentique-seu-harness" />
@@ -58,9 +58,13 @@ codex login
 opencode auth login
 ```
 
-`opencode auth list` mostra o que está conectado. O OpenCode não precisa de adaptador.
+`opencode auth list` mostra o que está conectado. O OpenCode não precisa de adaptador. Se o Gambi não conseguir confirmar o login, ele mostra um aviso e entra mesmo assim.
 
 ## Entre na sala
+
+:::caution[Os apps podem aprovar ações no seu computador]
+Seu agente roda aqui, com as suas permissões, e a pasta não o prende. Quando um app da sala aprova o que o agente pede para fazer, isso acontece no seu computador.
+:::
 
 Aqui, o Arthur compartilha o Codex:
 
@@ -74,7 +78,7 @@ gambi participant join \
   --no-specs
 ```
 
-Para os outros, use `--harness claude-code` ou `--harness opencode`. `--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. Se a sala tiver senha, acrescente `--password`.
+Para os outros, use `--harness claude-code` ou `--harness opencode`. `--participant-id` é o nome que os apps usam para chegar até você, então não pode se repetir na sala. Se a sala tiver senha, acrescente `--password <password>`.
 
 Deu certo quando as últimas linhas dizem:
 
@@ -86,28 +90,29 @@ Tunnel connected. Press Ctrl+C to leave.
 
 Deixe esse terminal aberto. O Gambi iniciou um processo novo do seu agente. As conversas que você já tinha não entram na sala.
 
-Para conferir tudo sem entrar, acrescente `--dry-run`. Ele confirma que o agente está instalado e com login feito e mostra a pasta que usaria.
+Para conferir tudo sem entrar, acrescente `--dry-run`. Ele confere se o agente está instalado e com login feito e mostra a pasta que usaria.
 
 ## A pasta em que seu agente trabalha
 
 Por padrão, o Gambi cria uma pasta vazia para você, a que aparece na linha `Started`. Se você entrar de novo com a mesma sala e o mesmo ID, ela é usada outra vez, com o que tiver dentro.
 
-Para usar outra pasta, passe `--workspace`:
+Para escolher a pasta, passe `--workspace`. Use uma nova e vazia. Um segundo depois que os arquivos param de mudar, uma cópia da pasta inteira vai para o hub, e os apps conectados podem ler, inclusive o que já estava lá. Um arquivo `.env` vai junto. Só ficam de fora `.git`, `node_modules`, links simbólicos e o `.gambi.json` do próprio Gambi.
 
 ```bash
+mkdir gambi-workshop &&
 gambi participant join \
   --hub http://192.168.1.10:3000 \
   --room ABC123 \
   --participant-id arthur \
   --nickname Arthur \
   --harness codex \
-  --workspace ./meetup-site \
+  --workspace ./gambi-workshop \
   --no-specs
 ```
 
-Olhe o que há nela antes. Um segundo depois que os arquivos param de mudar, uma cópia da pasta inteira vai para o hub, e os apps conectados podem ler. Só ficam de fora `.git`, `node_modules`, links simbólicos e o `.gambi.json` do próprio Gambi. Um arquivo `.env` vai junto.
+Se a pasta já existir, o `mkdir` falha e nada é compartilhado. Para entrar de novo com a mesma pasta, olhe o que há nela e tire a linha do `mkdir`.
 
-Se a pasta passar de 8 MiB, nenhuma cópia é enviada e o terminal mostra `Sent no artifact (tooLarge, …)`. Tire os arquivos grandes dela.
+Se uma cópia passar de 8 MiB, ela não é enviada e o terminal mostra `Sent no artifact (tooLarge, …)`. O limite conta a cópia como ela viaja, e nela imagens e outros arquivos binários ocupam cerca de um terço a mais. Tire os arquivos grandes da pasta.
 
 As cópias vão em um sentido só. O hub não consegue gravar arquivos no seu computador. Quem grava é o seu agente.
 

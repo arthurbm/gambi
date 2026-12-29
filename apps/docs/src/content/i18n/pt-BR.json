@@ -106,7 +106,7 @@
   "landing.connect.model.ask": "Sugira um nome curto para um encontro sobre IA.",
   "landing.connect.agent.text": "Ele usa o próprio login e escolhe uma pasta vazia para o agente trabalhar.",
   "landing.connect.agent.ask": "Escreva o convite em invite.md.",
-  "landing.connect.tech": "Modelos respondem por uma API compatível com a da OpenAI, então o cliente que você já usa serve. Agentes trabalham em sessões, pelo SDK do Gambi.",
+  "landing.connect.tech": "Modelos respondem por uma API compatível com a da OpenAI, então a biblioteca que você já usa serve, com uma chave fictícia. Agentes trabalham em sessões, pelo SDK do Gambi.",
   "landing.hero.role": "O Gambi é o filtro de linha.",
   "landing.hero.roleText": "Ele leva os pedidos do seu app até cada IA e traz as respostas. O app e as regras são seus.",
   "landing.app.kept": "{{name}} saiu. A resposta fica no app.",

@@ -176,9 +176,11 @@ Before acting for someone:
 
 - The hub has no authentication. Use it only on a trusted network and never expose it to the internet.
 - API keys and logins stay on the computer that owns them. Never pass one on the command line; use \`--header-env\`.
-- Sharing an agent sends copies of every file in its workspace folder to the hub. Use a new, empty folder.
+- To call a room with an OpenAI client, create a separate one with a placeholder key such as \`gambi\`. An existing client would send its real key to the hub.
+- Sharing an agent sends copies of every file in its workspace folder to the hub. Use a new, empty folder. Apps in the room can approve what the agent asks to do on its owner's computer.
 - Hub and participants must run the same minor version.
-- Every command accepts \`--format json\` and \`--no-interactive\`; \`hub serve\` and \`participant join\` keep running and accept \`--dry-run\`.
+- Every command accepts \`--format json\` and \`--no-interactive\`. A command that finishes prints one JSON document. \`hub serve\`, \`participant join\`, and \`events watch\` keep running and print one JSON line per event.
+- \`hub serve\` and \`participant join\` accept \`--dry-run\`.
 
 Each page below is plain Markdown. Fetch only what the task needs: "Bring your AI" to share something, "Build an app" to use what others share. Portuguese versions live under \`/pt-br/\`, for example ${SITE}/pt-br/start/quickstart.md.
 
